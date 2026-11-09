@@ -14,7 +14,9 @@
 		8B1E2BC430A121D900113214 /* Exceptions for "PMF" folder in "PMF" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"DesignSystem/Components/.gitkeep",
 				Info.plist,
+				"Resources/.gitkeep",
 			);
 			target = 8B1E2BB130A121D600113214 /* PMF */;
 		};
