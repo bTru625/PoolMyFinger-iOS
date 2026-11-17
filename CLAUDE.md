@@ -26,10 +26,12 @@ Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free p
 ## 2. Repo and project setup
 
 - Xcode project `PMF.xcodeproj`, app sources in `PMF/`. Branch from `main` for each feature and merge back into `main`.
-- **SwiftUI only**, App lifecycle (`PMF/App/PMFApp.swift` is the single `@main`). No storyboards, no `AppDelegate` or `SceneDelegate`. Xcode generates the Info.plist from build settings.
+- **SwiftUI only**, App lifecycle (`PMF/App/PMFApp.swift` is the single `@main`). No storyboards, no `AppDelegate` or `SceneDelegate`. Xcode generates the Info.plist from build settings, merged with a small `PMF/Info.plist` that only holds custom keys (the Supabase URL and key, see below), because generated Info.plists can't hold custom keys.
 - **iOS 26.0 minimum** (app target and project). The UI uses iOS 26 APIs: Liquid Glass (`glassEffect`), `Tab`, `tabViewBottomAccessory`, `tabBarMinimizeBehavior`.
-- Swift language mode 5. No Swift packages yet; the Supabase Swift SDK will be added when auth is wired up.
-- Xcode **synchronized folders**: files created on disk under `PMF/` appear in Xcode automatically. Do not hand-edit `project.pbxproj` to add files.
+- Swift language mode 5. One Swift package: **supabase-swift** (Supabase Swift SDK), used for **Auth only** (see section 8).
+- **Config:** `Config/App.xcconfig` is the app target's base configuration and includes `Config/Secrets.xcconfig`, which is **gitignored** and holds `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. New machine: copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and fill it in. `Core/Config/AppConfig.swift` reads and checks the values; the app stops at launch with a clear message if they're missing.
+- **Tests:** the `PMFTests` target (Swift Testing, hosted in the app) lives in `PMFTests/`. Run with ⌘U.
+- Xcode **synchronized folders**: files created on disk under `PMF/` and `PMFTests/` appear in Xcode automatically. Do not hand-edit `project.pbxproj` to add files.
 - UI strings are in **English for now**. Whether launch is French, English or both is TBD, so don't hard-code assumptions that block localization later.
 
 ## 3. What is built today (2026-11-17)
@@ -116,9 +118,10 @@ Use these instead of raw values. Files are in `DesignSystem/`.
 - `Features/Auth/Services/AuthService` wraps Supabase Auth behind a protocol (so previews and tests can use a fake). `AuthViewModel` drives the screens and sets `AppSession.mode`. Restore the saved session on launch.
 - Supabase's confirmation and recovery emails send a link by default. For the 6-digit code flow the email templates must include the code (OTP token), and the app verifies it with the OTP verify call (signup type for A3, recovery type for A5). Check the current Supabase docs for exact names and the code length setting.
 - A `Profile` row (username, displayName, timezone) is created for each auth user. Username uniqueness should be enforced in the database (case-insensitive unique index), with an availability check in A2 for a friendly error.
-- **Account deletion cannot be done with the app's anon key.** It needs a server-side function (Supabase Edge Function or the FastAPI service, using the service role key) that verifies the user and deletes the auth user and their rows.
-- The app ships only the Supabase URL and **anon** key. Never put the service role key, Gemini key or any secret in the app or in git.
-- Every user-owned table uses row-level security keyed to `auth.uid()`. Catalog data (regions, pools, schedules, slots, exceptions) is public read, so guests can browse.
+- **Account deletion cannot be done with the app's publishable key.** It is a FastAPI endpoint (using the backend's secret key) that verifies the user and deletes the auth user and their rows.
+- The app ships only the Supabase URL and **publishable** key (`sb_publishable_...`, the replacement for the legacy anon key, which Supabase retires at the end of 2026). Never put a secret key (`sb_secret_...`), the service role key, the Gemini key or any other secret in the app or in git. `AppConfig` refuses a secret key.
+- The app never reads or writes database tables itself (section 8). The backend enables RLS on every table with no policies, so the tables can't be reached with the publishable key; FastAPI enforces "users only see and change their own data" in code. Catalog endpoints are public (no sign-in needed), so guests can browse.
+- Username uniqueness and the A2 availability check go through the FastAPI backend.
 - Rate-limit Swim Buddy requests per user per day (see section 7.7).
 
 ## 7. Screens and user flow
@@ -206,7 +209,9 @@ Header with icon, borough, indoor or outdoor, address, small map preview and Dir
 
 The backend team's UML (domain model) is the source for entity names. Table names and column types are the backend's call.
 
-**Architecture:** a Python scraper runs a queue of ScrapeTasks (one fetch per pool page). If the page content hash changed, it queues an LlmJob; Gemini Flash turns the free-text French timetable into a Schedule with FreeSwimSlots. FastAPI validates and writes to Supabase (Postgres, Auth, RLS). The app reads catalog data and reads/writes user data in Supabase directly. Gemini only ever sees public pages, never user data.
+**Architecture:** a Python scraper runs a queue of ScrapeTasks (one fetch per pool page). If the page content hash changed, it queues an LlmJob; Gemini Flash turns the free-text French timetable into a Schedule with FreeSwimSlots. FastAPI validates and writes to Supabase (Postgres, Auth, RLS). Gemini only ever sees public pages, never user data.
+
+**The app talks to the FastAPI backend only** (agreed 2026-11-17). All catalog and user data goes through the backend's JSON API; the app never queries Supabase tables. The Supabase SDK is used **only for Supabase Auth** (sign up, codes, log in, sessions). Every request for user data sends `Authorization: Bearer <access token>` from the Supabase session; the backend verifies it against the project's public keys (JWKS) and uses the token's user ID. The backend's own docs (`ARCHITECTURE.md`, `CLAUDE.md` in the backend repo) describe the API side.
 
 **Catalog (public read):** Region (borough), Pool (name, address, latitude, longitude, sourceUrl, isActive, contentHash, lastScrapedAt), PoolType, Schedule (startDate, endDate, isCurrent, scrapedAt; one activity), FreeSwimSlot (dayOfWeek, startTime, endTime, label), Activity, ScheduleException (onDate, start/end, closed or modified, reason).
 
@@ -260,4 +265,5 @@ Do not build past these without checking with Brett and the team.
 
 ## Changelog
 
+- 2026-11-17 (Shayan, via Claude): the app talks to the FastAPI backend only; Supabase SDK for Auth only (sections 6 and 8). Publishable key instead of anon key. Documented the supabase-swift package, `Config/` xcconfig files, the small `PMF/Info.plist` and the `PMFTests` target (section 2).
 - 2026-11-17 (Brett, via Claude): first version. Covers product, current code, structure, design system, email/username/password auth in Supabase, the Phase 1 and 2 screen flow, backend expectations and open decisions.
