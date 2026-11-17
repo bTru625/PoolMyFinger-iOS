@@ -1,0 +1,263 @@
+# CLAUDE.md: Pool My Finger (PMF)
+
+Shared context for everyone working on this repo and for their AI coding tools. Claude Code loads this file automatically. Read all of it before changing code.
+
+- **Owner of this file:** Brett (frontend / iOS lead). Last updated 2026-11-17.
+- **Decisions here are agreed.** Do not change a decision in code without agreeing it with the team. Items marked **TBD** are not decided: do not build on a guess. Ask, or build the part that does not depend on the answer.
+- **If you change this file**, add a line to the Changelog at the bottom (date, who, what changed), so the team can see what moved.
+
+---
+
+## 1. The product
+
+Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free public pools in one searchable place. It helps swimmers find a free swim, plan swims, log them and track progress. Later phases add Apple Health data, Swim Buddy leaderboards and, possibly, AI swim plans.
+
+- **Problem:** schedules live on separate montreal.ca pool pages, in different formats, mostly in French, and they change by season and without notice.
+- **Audience:** recreational and lap swimmers in Montréal who use municipal pools.
+- **Only free pools are shown.** There is no free or paid filter.
+- **Not in scope:** Android or web apps, booking or paying for entry (Loisirs Montréal handles registration), real-time occupancy, medical advice, pool photos (City photos cannot be reused).
+
+**Phases**
+
+- **Phase 1 (now):** accounts, Swim Times (schedule browser with filters), pool detail, plan a swim (with weekly repeats, reminders, calendar and one Swim Buddy), Home dashboard, manual swim logging, progress and goals, Profile.
+- **Phase 2:** Apple Health import, Swim Buddy leaderboards.
+- **Phase 3 (undecided):** AI swim plans ("Finn", not yet defined), public leaderboard, endurance and speed goals, voice commands, group swims.
+
+## 2. Repo and project setup
+
+- Xcode project `PMF.xcodeproj`, app sources in `PMF/`. Branch from `main` for each feature and merge back into `main`.
+- **SwiftUI only**, App lifecycle (`PMF/App/PMFApp.swift` is the single `@main`). No storyboards, no `AppDelegate` or `SceneDelegate`. Xcode generates the Info.plist from build settings.
+- **iOS 26.0 minimum** (app target and project). The UI uses iOS 26 APIs: Liquid Glass (`glassEffect`), `Tab`, `tabViewBottomAccessory`, `tabBarMinimizeBehavior`.
+- Swift language mode 5. No Swift packages yet; the Supabase Swift SDK will be added when auth is wired up.
+- Xcode **synchronized folders**: files created on disk under `PMF/` appear in Xcode automatically. Do not hand-edit `project.pbxproj` to add files.
+- UI strings are in **English for now**. Whether launch is French, English or both is TBD, so don't hard-code assumptions that block localization later.
+
+## 3. What is built today (2026-11-17)
+
+**Working (on seed data):**
+
+- `App/RootView.swift`: tab bar. Signed in: Home, Swim Times, Fitness, Profile. Guest: Swim Times and Profile only. Signed-in users open on Home, guests on Swim Times. The Swim Times search bar sits in the tab bar's bottom accessory.
+- `App/AppSession.swift`: `@Observable` with `mode` = `.guest` or `.signedIn`. **Placeholder**: it defaults to `.signedIn`. Real auth must set it (see section 6).
+- Swim Times: `ScheduleListView`, `PoolCardView`, `ScheduleSearchAccessory` (search + filter button with count badge), `ScheduleFilterSheet` / `ScheduleFilterView`, `ScheduleFilter` (filter state and matching), `ScheduleViewModel` (search, filters, default sort).
+- `Features/Schedule/Repository/ScheduleRepository.swift`: protocol `ScheduleRepository` with `SampleScheduleRepository` reading `Core/Networking/SeedData.swift`. **Seed data is fictional** ("Piscine Test ...") and must be removed once the Supabase repository exists.
+- Models with real code: `Pool` (with `status(at:)` and the 5-day `isStale(at:)` rule), `FreeSwimSlot`, `Region`, `PoolType` (indoor, outdoor), `SwimmerType`.
+- Design system (section 5) and `ProfileView` with a Light / Dark / System appearance picker.
+
+**Empty placeholders** (file exists, no code): `SupabaseClient`, `ScheduleCache`, all of `Features/Auth`, `Features/Calendar`, `Features/Planner`, the SwimLog view models and repository, `PoolDetailViewModel`, and the models `Profile`, `Schedule`, `ScheduleException`, `ScheduledSwim`, `SwimBuddy`, `SwimSession`, `CalendarConnection`, `FreeWindow`, `BusyInterval`, plus `DurationFormatter` and `DistanceFormatter`. `HomeView`, `SwimLogListView`, `LogSwimView`, `SwimProgressView`, `PoolDetailView`, `SignInView` and the Planner views are stubs.
+
+`ScheduleMapView` exists but a map view is **not in Phase 1**.
+
+## 4. Code structure and rules
+
+Feature-first folders, MVVM inside each feature (View, ViewModel, Repository or Service).
+
+```
+PMF/
+├── App/            PMFApp, RootView, AppSession
+├── Features/
+│   ├── Auth/       Views, ViewModels, Services
+│   ├── Home/       Views
+│   ├── Schedule/   Swim Times + pool detail: Views, ViewModels, Repository
+│   ├── Planner/    Plan a swim, buddy requests: Views, ViewModels, Repository
+│   ├── SwimLog/    Fitness tab: logging, history, progress, goals
+│   ├── Calendar/   CalendarService protocol + provider implementations
+│   └── Profile/    Views
+├── Core/
+│   ├── Models/     models shared by more than one feature
+│   ├── Networking/ SupabaseClient, SeedData (temporary)
+│   └── Persistence/ScheduleCache (offline schedules)
+├── DesignSystem/   Theme, Components, Formatters (UI only)
+└── Resources/      localization later
+```
+
+- Each feature holds its own views, view model and repository or services.
+- **Features do not import each other.** Shared types go in `Core/`.
+- `DesignSystem/` is for UI only, no business logic.
+- View models are `@MainActor @Observable final class`. Models are value types (`struct`, `Hashable`, `Sendable`).
+- Data access goes through a repository protocol so seed data and Supabase can be swapped (follow `ScheduleRepository`).
+- All calendar access goes through one `CalendarService` protocol in `Features/Calendar/`.
+- Each tab's root view owns its own `NavigationStack`. Don't nest another one inside a pushed screen.
+- The progress screen is `SwimProgressView`, not `ProgressView` (a built-in SwiftUI type).
+- Phase 2 adds `Features/HealthKit/` and `Features/Leaderboards/` without reshaping Phase 1 folders.
+- Keep `#Preview` blocks working for every view, including a guest variant where the screen differs.
+
+## 5. Design system
+
+Use these instead of raw values. Files are in `DesignSystem/`.
+
+- **Colours (`PMFColor`, "Pool & Coral", light and dark built in):** `background`, `surface` (cards), `tint` (quiet fills), `primary` (teal: buttons, active tab, toggles, links), `accent` and `accent2` (coral, reserved for moments that matter: today's swim, goal progress, reminders), `text`, `textSecondary`, `onPrimary`, `separator`.
+- **Spacing `PMFSpacing`:** xs 4, s 8, m 12, l 16, xl 24, xxl 32. **Radius `PMFRadius`:** chip 12, button 18, card 24.
+- **Type `PMFFont`:** system fonts with Dynamic Type (`screenTitle`, `headline`, `body`, `secondary`, `chip`, `eyebrow`, `metric`). `.pmfEyebrow()` for small uppercase labels.
+- **Components:** `.pmfCard()`, `PMFChip`, `PMFFilterChip`, `PMFPoolIcon` (indoor and outdoor variants), `PMFButtonStyle`, `.pmfGlass()` and `PMFGlassIconButton`, `.pmfScreenBackground()`.
+- **Liquid Glass** only on floating controls and custom bars, never on content cards. Tint glass only for a primary action.
+- Status is shown with **text plus colour, never colour alone**. Support Dynamic Type and VoiceOver labels on icon-only buttons.
+- Appearance override is stored under `AppAppearance.storageKey` and applied in `RootView`.
+- Time format follows the phone's 12/24-hour setting (no in-app toggle).
+
+## 6. Authentication (being built now)
+
+**Decided:** accounts use **email, a unique username and a password, managed in Supabase Auth**. There is **no Sign in with Apple** and no Google sign-in. (Older project docs that mention Sign in with Apple are out of date.)
+
+**Screens and flow**
+
+- **A1 First launch:** a short features explainer and **Log in / Sign up**, with "Skip for now, continue as guest" underneath.
+- **A2 Sign up:** email, username, password. Usernames are unique and chosen here.
+- **A3 Confirm email (required before the account works):** the user types a **6-digit code** from the email into the app. Includes Resend, "Wrong email?" (go back and change it) and a way out to guest mode.
+- **A4 Log in:** email and password. (Whether username also works for log in is **TBD**.)
+- **A5 Forgot password:** enter email, then the 6-digit code plus a new password.
+- **A6 Goal setup** after the first sign-up only: one skippable question, "How often do you want to swim each week?" (1, 2, 3, 4 or more, or No goal right now).
+- Returning signed-in users open on **Home**. Sign out is in Profile.
+- **P7 Delete account** is in the **Profile tab**: a warning, password re-entry, then **immediate and permanent** deletion of the account and the user's data.
+
+**Guest mode:** no account. Guests get Swim Times and Profile only. Plan and save actions are **hidden, not greyed out**, and nothing looks locked. A Log in button sits at the top of Swim Times; Profile shows Log in / Sign up above Preferences and About.
+
+**Implementation notes**
+
+- `Features/Auth/Services/AuthService` wraps Supabase Auth behind a protocol (so previews and tests can use a fake). `AuthViewModel` drives the screens and sets `AppSession.mode`. Restore the saved session on launch.
+- Supabase's confirmation and recovery emails send a link by default. For the 6-digit code flow the email templates must include the code (OTP token), and the app verifies it with the OTP verify call (signup type for A3, recovery type for A5). Check the current Supabase docs for exact names and the code length setting.
+- A `Profile` row (username, displayName, timezone) is created for each auth user. Username uniqueness should be enforced in the database (case-insensitive unique index), with an availability check in A2 for a friendly error.
+- **Account deletion cannot be done with the app's anon key.** It needs a server-side function (Supabase Edge Function or the FastAPI service, using the service role key) that verifies the user and deletes the auth user and their rows.
+- The app ships only the Supabase URL and **anon** key. Never put the service role key, Gemini key or any secret in the app or in git.
+- Every user-owned table uses row-level security keyed to `auth.uid()`. Catalog data (regions, pools, schedules, slots, exceptions) is public read, so guests can browse.
+- Rate-limit Swim Buddy requests per user per day (see section 7.7).
+
+## 7. Screens and user flow
+
+Screen IDs (A1, S4, H3 ...) match the team's wireframes and the Notion screens list.
+
+**Navigation:** four bottom tabs when signed in (Home, Swim Times, Fitness, Profile); two for guests (Swim Times, Profile).
+
+### 7.1 Swim Times (tab; open to guests)
+
+- **S1 Pool list:** cards with pool icon (indoor or outdoor), borough tag, name, address, status text and an expandable section with today's free-swim times.
+  - Status text: "Free swim now", "Next: 5:00 pm", "No free swim today", "Closed today".
+  - Default order: "Free swim now" first, then alphabetical. Distance sorting only when a postal code or location is given.
+  - Data credit under the header (Ville de Montréal open data, CC-BY 4.0) with an "About this data" sheet (S6).
+  - Stale-data disclaimer when the pool was last **successfully checked** more than 5 days ago. Offline, saved schedules stay visible with a "Last verified" line.
+- **Search bar** in the tab bar accessory: searches pool names, addresses and boroughs. Filter button inside it with a count badge. A mic button (dictation into the search box) and a "Swim now" quick chip above the bar are designed but not built (the chip may be dropped if it clutters).
+- **S2 Filter drawer:** removable chips for active filters, "Clear all", "Show N results". Filters:
+  - Swimmer Type: All-Ages, Adults-Only, Family, Seniors (multi-select). A slot with no audience counts as all ages. "Seniors" depends on the data.
+  - Indoor / Outdoor (outdoor pools are seasonal).
+  - Day of week, multi-select, with Today and Tomorrow shortcuts.
+  - Time range: shows every slot that overlaps the range, with a toggle for "only slots fully inside my range". With no day chosen, searches the next 7 days, soonest first.
+  - Neighbourhood (boroughs), multi-select.
+  - Distance, by postal code (saved on the phone) or "Use my location" (only while the app is open, never stored).
+  - Swim now: slots open now with at least 30 minutes left, plus slots starting within the next hour. Turning it on clears day and time; choosing a day or time turns it off.
+- **S3 Results:** for time, day and Swim now searches, one card per slot, e.g. "Monday: 5:00pm – 6:25pm", "Now – ends 6:25 pm", "Starts in 40 min".
+
+### 7.2 Pool detail (S4)
+
+Header with icon, borough, indoor or outdoor, address, small map preview and Directions. Full week of free-swim times starting today (swimmer-type label on slots when known). Closure and changed-day notices. Last verified date, stale disclaimer and data credit. Link to the pool's City page. Report a problem (form TBD). **Signed in:** tapping a slot opens Plan a swim. **Guests** see plain times. Pool length is not shown.
+
+### 7.3 Plan a swim (S5, full page)
+
+- Prefilled pool and slot. Date defaults to the next occurrence and is limited to dates the schedule covers.
+- "Repeat weekly": repeats until the pool's schedule ends.
+- Start and end time default to the whole slot.
+- Optional Swim Buddy request (one buddy per swim).
+- Calendar: "Add to my calendar" toggle if a calendar is connected, otherwise "Connect calendar". **Calendar provider is TBD**, so keep UI wording generic ("calendar").
+- Reminder: None (default), 15 minutes, 1 hour, 2 hours before.
+- **S7** after the first saved swim: the app's own explanation first, then the iOS notification permission prompt only if the user taps Yes. "Not now" asks again at the next planned swim.
+- Saved swims live in the **in-app calendar, which is the source of truth**.
+
+### 7.4 Home (tab, signed in)
+
+- **H1:** "Next swim" card (pool, time, countdown, Directions, "with [buddy]" when paired); weekly goal ring plus "Goal met 9 of the last 12 weeks" (no streak resets, no red); upcoming swims; after a planned swim ends, "Did you swim at Pool X today? Log it" with details prefilled.
+- **H2:** in-app calendar of saved swims, opened from an icon at the top of Home.
+- **H3 Swim detail:** edit, directions, cancel, send swim request. Shows "Schedule changed – check" when a schedule change or closure affects the swim.
+- **H4:** send a swim request to one Swim Buddy for one date.
+- **H5:** cancelling a repeating swim offers "Delete this swim" or "Delete this and all future swims at this pool, same day and time".
+- **H6** empty state: "Nothing planned yet" with a Find a swim button.
+- Until push notifications exist, changes to a paired swim show as an in-app notice on next open (TBD).
+
+### 7.5 Fitness (tab, signed in)
+
+- **F1:** "Log a swim" button on top; switcher below: Progress (default), History, Goals. (Switcher vs tabs is TBD.)
+- **Progress:** week summary cards (swims, distance, time), distance chart by week, month and year, pace per 100 m (only exercises with both distance and time), stroke breakdown. Metrics will be reviewed after testing.
+- **F2 / F7 History:** list of logged swims, detail, edit and delete.
+- **F3 / F4 Goals:** several active goals. Phase 1 types: swims per week, metres per week. Goal pause is TBD.
+- **F5 Log a swim:** date, optional pool, optional notes, pool-length chip ("25 m pool", changeable), exercise list, running totals. Quick log = one exercise for the whole swim with stroke "Mixed".
+- **F6 Exercise:** stroke (default Mixed), distance, duration, rest after. Distance **or** duration is required. Distance in metres or lengths (profile preference; 1 length = pool length, 25 m default).
+- **Repeats:** an exercise can repeat itself N times, **or** belong to a repeat group that repeats N rounds in order, never both. Made by ticking exercises and choosing "Repeat together". Condensed while editing, expanded (a, b, c, b, c) in the detail view.
+- Strokes (proposed): front crawl, backstroke, breaststroke, butterfly, sidestroke, individual medley, kick, pull, drill, mixed.
+
+### 7.6 Profile (tab; reduced for guests)
+
+- **P1 Signed in:** username and email, Swim Buddies, Preferences, Calendar, Notifications (opens this app's page in iOS Settings), About and legal, Sign out, Delete account. Appearance picker is already built.
+- **P2 Guest:** Log in / Sign up, then Preferences and About.
+- **P3 Preferences:** metres or lengths; default postal code (on the phone only).
+- **P6:** connect or disconnect a calendar (TBD provider).
+- **P8 About and legal:** data credit, privacy policy, terms, report a problem, app version.
+
+### 7.7 Swim Buddies (Phase 1)
+
+- A Swim Buddy is a **connection between two users**, not just a per-swim invite. Added by **exact username only** (no browsable directory); the other person must accept. Limits on requests per day.
+- **P4:** buddy list with Remove; pending requests with Accept, Decline, Block. **P5:** "Add a Swim Buddy".
+- One buddy per swim. A request covers one date (repeating series with a buddy is TBD).
+- **Paired swims:** on accept, the buddy gets their own copy of the swim with a hidden "swimming with" field. If either person cancels or changes date, time or pool, the pairing ends, the label goes, and the other person is notified; their swim stays.
+- Removing a buddy keeps shared swims and drops the "swimming with" label.
+
+### 7.8 Phase 2 (for awareness; don't build yet)
+
+- **Apple Health (L1, L4, L5):** connect from Profile or Fitness; reads swimming workouts only (pool and unknown location; no heart rate or calories); import last 90 days or only new swims. Imported swims are read-only, tagged "Apple Health" and complete a matching planned swim. Overlap with a hand-logged swim asks "Same swim?" and keeps the wearable version. Raw workout data stays on the phone; only summaries sync.
+- **Leaderboards (L2, L3):** single opt-in switch in Profile (appear and see). Swim Buddies board only at launch. Only Apple Health swims count. Ranking metric is TBD.
+
+## 8. Backend: what the frontend expects
+
+The backend team's UML (domain model) is the source for entity names. Table names and column types are the backend's call.
+
+**Architecture:** a Python scraper runs a queue of ScrapeTasks (one fetch per pool page). If the page content hash changed, it queues an LlmJob; Gemini Flash turns the free-text French timetable into a Schedule with FreeSwimSlots. FastAPI validates and writes to Supabase (Postgres, Auth, RLS). The app reads catalog data and reads/writes user data in Supabase directly. Gemini only ever sees public pages, never user data.
+
+**Catalog (public read):** Region (borough), Pool (name, address, latitude, longitude, sourceUrl, isActive, contentHash, lastScrapedAt), PoolType, Schedule (startDate, endDate, isCurrent, scrapedAt; one activity), FreeSwimSlot (dayOfWeek, startTime, endTime, label), Activity, ScheduleException (onDate, start/end, closed or modified, reason).
+
+**User data (RLS):** Profile, UserSchedule (one per profile, the in-app calendar), ScheduledSwim (startsAt, endsAt, status, calendar event id), SwimBuddy, CalendarConnection. FreeWindow and BusyInterval are computed, never stored.
+
+**Frontend mapping notes**
+
+- `Pool.lastVerified` in the app maps to `Pool.lastScrapedAt`, which **must be the last successful check**, not the last change (drives the 5-day stale rule).
+- `FreeSwimSlot` in the app uses `dayOfWeek` 1 = Sunday ... 7 = Saturday (Apple `Calendar` numbering) and minutes since midnight. Convert at the repository boundary if the backend differs.
+- `SwimSession` is the app's **manual** swim log model. The UML's `SwimmingSession` is HealthKit-only (Phase 2). Reconcile when the backend adds the manual entity.
+
+**Needed from the backend for Phase 1 (not yet in the UML)**
+
+1. Auth as in section 6: Profile with unique username, email OTP confirmation and recovery, server-side account deletion.
+2. **Swim Buddy connection** entity (two profiles, status pending/accepted/declined/blocked, request limits), plus per-swim pairing with each user's own copy and a "swimming with" link.
+3. **Weekly repeating swims:** repeat until the schedule ends, "delete this" vs "this and all future", a "schedule changed" flag, closures on a repeat date.
+4. **Manual swim entity:** session (date, optional pool, optional notes, pool length, 25 m default) with ordered exercises (stroke default Mixed, distance, duration, rest, repeat type none/repeat/group, repeat count, group id, order).
+5. **Goals:** several per user; types swims per week and metres per week; weekly target.
+6. **Slot audience** (All-Ages, Adults-Only, Family, Seniors) and activity type (lap swim vs free swim) on slots, if the source data supports it.
+7. **Calendar event id:** the UML stores only `googleEventId`. If the provider ends up being Apple Calendar (EventKit) or both, this needs a generic event id plus provider.
+8. Notifications: buddy requests and paired-swim changes need push (device tokens are not in the model). Baseline until then: in-app notice on next open.
+
+## 9. Open decisions (TBD)
+
+Do not build past these without checking with Brett and the team.
+
+- **Calendar provider:** Google Calendar API or Apple Calendar (EventKit). UI stays generic until decided.
+- Log in with username as well as email?
+- Push notifications and device tokens.
+- Report a problem form design.
+- Goal pause; Fitness secondary navigation (switcher vs tabs); Progress metrics review.
+- Whether the "Swim now" chip and Home calendar icon stay (clutter check).
+- Repeating swims with a buddy beyond one date; larger group swims (Phase 3).
+- "Seniors" swimmer type depends on the data.
+- Launch language (French, English or both); Canadian data residency (Quebec Law 25).
+- FastAPI and scraper hosting; whether scraping montreal.ca is permitted or a City feed exists.
+- Where HealthKitWorkout lives (Phase 2): must stay on device if it holds raw health data.
+- Leaderboard ranking metric (Phase 2).
+- A small website for the privacy policy (required by the App Store).
+
+## 10. Working agreements for AI tools
+
+- Read this file and the existing code in the feature you are touching before writing new code. Match existing patterns (`ScheduleRepository`, `ScheduleViewModel`, `PMFColor`, `PMFSpacing`).
+- Stay inside the feature you were asked to work on. Don't refactor other features or the design system without asking.
+- Don't re-introduce Sign in with Apple, storyboards, UIKit app lifecycle, or a map view in Phase 1.
+- Guest mode must never show locked or disabled controls; hide signed-in-only actions instead.
+- Never commit secrets, API keys or `.xcuserdata`. Never send user data to Gemini or any free AI tier.
+- Test data must be fictional and clearly labelled.
+- Build (⌘B) and check `#Preview`s before committing. Small commits with clear messages; branch from `main`.
+- If code you are writing contradicts this file, stop and flag it rather than silently picking one.
+
+## Changelog
+
+- 2026-11-17 (Brett, via Claude): first version. Covers product, current code, structure, design system, email/username/password auth in Supabase, the Phase 1 and 2 screen flow, backend expectations and open decisions.
