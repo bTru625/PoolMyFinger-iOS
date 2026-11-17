@@ -1,0 +1,7 @@
+// Build settings for the PMF app target (its base configuration in the project).
+//
+// The Supabase values live in Secrets.xcconfig, which is gitignored. To set it up:
+//   cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+// then fill in the values. The "?" makes the include optional, so the project still builds
+// without it; the app then stops at launch with a message saying what's missing.
+#include? "Secrets.xcconfig"
