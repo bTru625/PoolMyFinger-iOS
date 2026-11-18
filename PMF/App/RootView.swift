@@ -39,10 +39,9 @@ struct RootView: View {
         // The search accessory owns the bottom edge on Swim Times, so the tab bar
         // stays in place there; other tabs keep the minimize-on-scroll behaviour.
         .tabBarMinimizeBehavior(selection == .swimTimes ? .never : .onScrollDown)
-        .tabViewBottomAccessory {
-            if selection == .swimTimes {
-                ScheduleSearchAccessory(viewModel: scheduleViewModel)
-            }
+        // The search accessory exists only on Swim Times; other tabs have no accessory at all.
+        .bottomAccessory(isEnabled: selection == .swimTimes) {
+            ScheduleSearchAccessory(viewModel: scheduleViewModel)
         }
         .preferredColorScheme(appearance.colorScheme)
         .onAppear(perform: normalizeSelection)
@@ -56,6 +55,26 @@ struct RootView: View {
             selection = .home
         } else if selection == .home || selection == .fitness {
             selection = .swimTimes
+        }
+    }
+}
+
+private extension View {
+    /// Shows the tab bar's bottom accessory only when `isEnabled`, and removes its glass
+    /// container otherwise. From iOS 26.1, a conditional inside `tabViewBottomAccessory` leaves an
+    /// empty container behind, so 26.1+ uses the `isEnabled:` variant; on 26.0 the conditional
+    /// still hides the whole accessory.
+    @ViewBuilder
+    func bottomAccessory<Content: View>(
+        isEnabled: Bool,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        if #available(iOS 26.1, *) {
+            tabViewBottomAccessory(isEnabled: isEnabled, content: content)
+        } else {
+            tabViewBottomAccessory {
+                if isEnabled { content() }
+            }
         }
     }
 }
