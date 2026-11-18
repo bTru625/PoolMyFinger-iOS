@@ -19,7 +19,13 @@ extension SupabaseClient {
     nonisolated static func make(config: AppConfig) -> SupabaseClient {
         SupabaseClient(
             supabaseURL: config.supabaseURL,
-            supabaseKey: config.supabasePublishableKey
+            supabaseKey: config.supabasePublishableKey,
+            options: SupabaseClientOptions(
+                // Emit the session saved in the Keychain right away at launch, even if
+                // its access token has expired (the SDK then refreshes it). Without this
+                // the SDK refreshes first, and an offline launch looks signed out.
+                auth: .init(emitLocalSessionAsInitialSession: true)
+            )
         )
     }
 }

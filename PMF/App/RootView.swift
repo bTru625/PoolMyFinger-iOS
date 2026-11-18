@@ -13,6 +13,15 @@ struct RootView: View {
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     var body: some View {
+        if session.mode == .restoring {
+            // Reading the saved session takes a moment at launch.
+            Color.clear.pmfScreenBackground()
+        } else {
+            tabs
+        }
+    }
+
+    private var tabs: some View {
         TabView(selection: $selection) {
             // Signed-in users only. Guests never see a locked or greyed-out tab.
             if session.isSignedIn {
