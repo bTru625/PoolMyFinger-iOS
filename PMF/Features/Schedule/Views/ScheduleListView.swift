@@ -10,6 +10,7 @@ import SwiftUI
 /// Swim Times tab. Open to guests.
 struct ScheduleListView: View {
     @Bindable var viewModel: ScheduleViewModel
+    @Environment(AppSession.self) private var session
     @State private var showAboutData = false
     @State private var filterDetent: PresentationDetent = .large
 
@@ -21,6 +22,14 @@ struct ScheduleListView: View {
             }
             .navigationTitle("Swim Times")
             .pmfScreenBackground()
+            .toolbar {
+                // Guests only (CLAUDE.md section 6): signed-in users don't need it.
+                if !session.isSignedIn {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Log in") { session.showAuth(.logIn) }
+                    }
+                }
+            }
             .sheet(isPresented: $viewModel.isFilterSheetPresented) {
                 ScheduleFilterSheet(viewModel: viewModel, detent: $filterDetent)
                     .presentationDetents([ScheduleFilterSheet.miniDetent, .large], selection: $filterDetent)
@@ -94,6 +103,12 @@ private struct AboutDataSheet: View {
     }
 }
 
-#Preview {
+#Preview("Signed in") {
     ScheduleListView(viewModel: ScheduleViewModel())
+        .environment(AppSession(mode: .signedIn))
+}
+
+#Preview("Guest") {
+    ScheduleListView(viewModel: ScheduleViewModel())
+        .environment(AppSession(mode: .guest))
 }

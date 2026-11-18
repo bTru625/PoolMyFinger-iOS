@@ -8,10 +8,14 @@
 //
 
 import Foundation
+import OSLog
 import Supabase
 
 nonisolated struct SupabaseAuthService: AuthService {
     private let auth: AuthClient
+    /// Failed calls are logged here (Xcode console, or Console.app filtered on "auth"),
+    /// because the screens only show a short message.
+    private static let log = Logger(subsystem: "PMF", category: "auth")
 
     init(client: SupabaseClient = .shared) {
         auth = client.auth
@@ -30,9 +34,13 @@ nonisolated struct SupabaseAuthService: AuthService {
         }
     }
 
-    func signUp(email: String, password: String) async throws -> SignUpOutcome {
+    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome {
         try await mapErrors {
-            let response = try await auth.signUp(email: email, password: password)
+            let response = try await auth.signUp(
+                email: email,
+                password: password,
+                data: ["username": .string(username)]
+            )
             return response.session == nil ? .needsEmailCode : .signedIn
         }
     }
@@ -93,12 +101,19 @@ nonisolated struct SupabaseAuthService: AuthService {
         do {
             return try await operation()
         } catch let error as AuthError {
+            Self.log.error(
+                "Supabase Auth error \(error.errorCode.rawValue, privacy: .public): \(String(describing: error), privacy: .private)"
+            )
             throw AuthFailure(supabaseCode: error.errorCode.rawValue)
         } catch let error as URLError
             where [.notConnectedToInternet, .networkConnectionLost, .timedOut]
                 .contains(error.code)
         {
+            Self.log.notice("Auth call failed offline: \(error.code.rawValue, privacy: .public)")
             throw AuthFailure.offline
+        } catch {
+            Self.log.error("Auth call failed: \(String(describing: error), privacy: .private)")
+            throw error
         }
     }
 }

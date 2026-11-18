@@ -34,18 +34,19 @@ Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free p
 - Xcode **synchronized folders**: files created on disk under `PMF/` and `PMFTests/` appear in Xcode automatically. Do not hand-edit `project.pbxproj` to add files.
 - UI strings are in **English for now**. Whether launch is French, English or both is TBD, so don't hard-code assumptions that block localization later.
 
-## 3. What is built today (2026-11-17)
+## 3. What is built today (2026-11-18)
 
 **Working (on seed data):**
 
 - `App/RootView.swift`: tab bar. Signed in: Home, Swim Times, Fitness, Profile. Guest: Swim Times and Profile only. Signed-in users open on Home, guests on Swim Times. The Swim Times search bar sits in the tab bar's bottom accessory.
-- `App/AppSession.swift`: `@Observable` with `mode` = `.guest` or `.signedIn`. **Placeholder**: it defaults to `.signedIn`. Real auth must set it (see section 6).
+- `App/AppSession.swift`: `@Observable` with `mode` = `.restoring` (launch), `.guest` or `.signedIn`, plus the signed-in `user`. It follows Supabase Auth from launch (`follow(_:)`). Any feature opens the sign-in flow with `showAuth(.logIn / .signUp)` and signs out with `signOut()`, without importing the Auth feature.
+- Auth (section 6): screens A1–A5 in `Features/Auth/Views` (`AuthFlowView` holds them in one stack, shown full screen by `RootView`), `AuthViewModel`, `AuthValidation` (email, username, password and code rules), `AuthService` with `SupabaseAuthService` (and `PreviewAuthService` for previews). A1 shows once on first launch. Guests get Log in at the top of Swim Times and Log in / Sign up in Profile; signed-in users get Sign out in Profile. Not built yet: A6 goal setup, the username availability check, P7 delete account.
 - Swim Times: `ScheduleListView`, `PoolCardView`, `ScheduleSearchAccessory` (search + filter button with count badge), `ScheduleFilterSheet` / `ScheduleFilterView`, `ScheduleFilter` (filter state and matching), `ScheduleViewModel` (search, filters, default sort).
 - `Features/Schedule/Repository/ScheduleRepository.swift`: protocol `ScheduleRepository` with `SampleScheduleRepository` reading `Core/Networking/SeedData.swift`. **Seed data is fictional** ("Piscine Test ...") and must be removed once the Supabase repository exists.
 - Models with real code: `Pool` (with `status(at:)` and the 5-day `isStale(at:)` rule), `FreeSwimSlot`, `Region`, `PoolType` (indoor, outdoor), `SwimmerType`.
 - Design system (section 5) and `ProfileView` with a Light / Dark / System appearance picker.
 
-**Empty placeholders** (file exists, no code): `SupabaseClient`, `ScheduleCache`, all of `Features/Auth`, `Features/Calendar`, `Features/Planner`, the SwimLog view models and repository, `PoolDetailViewModel`, and the models `Profile`, `Schedule`, `ScheduleException`, `ScheduledSwim`, `SwimBuddy`, `SwimSession`, `CalendarConnection`, `FreeWindow`, `BusyInterval`, plus `DurationFormatter` and `DistanceFormatter`. `HomeView`, `SwimLogListView`, `LogSwimView`, `SwimProgressView`, `PoolDetailView`, `SignInView` and the Planner views are stubs.
+**Empty placeholders** (file exists, no code): `ScheduleCache`, `Features/Calendar`, `Features/Planner`, the SwimLog view models and repository, `PoolDetailViewModel`, and the models `Profile`, `Schedule`, `ScheduleException`, `ScheduledSwim`, `SwimBuddy`, `SwimSession`, `CalendarConnection`, `FreeWindow`, `BusyInterval`, plus `DurationFormatter` and `DistanceFormatter`. `HomeView`, `SwimLogListView`, `LogSwimView`, `SwimProgressView`, `PoolDetailView` and the Planner views are stubs.
 
 `ScheduleMapView` exists but a map view is **not in Phase 1**.
 
@@ -104,9 +105,9 @@ Use these instead of raw values. Files are in `DesignSystem/`.
 
 - **A1 First launch:** a short features explainer and **Log in / Sign up**, with "Skip for now, continue as guest" underneath.
 - **A2 Sign up:** email, username, password. Usernames are unique and chosen here.
-- **A3 Confirm email (required before the account works):** the user types a **6-digit code** from the email into the app. Includes Resend, "Wrong email?" (go back and change it) and a way out to guest mode.
+- **A3 Confirm email (required before the account works):** the user types an **8-digit code** from the email into the app (8 boxes; typing moves to the next box, pasting fills them all). Includes Resend, "Wrong email?" (go back and change it) and a way out to guest mode.
 - **A4 Log in:** email and password. (Whether username also works for log in is **TBD**.)
-- **A5 Forgot password:** enter email, then the 6-digit code plus a new password.
+- **A5 Forgot password:** enter email, then the 8-digit code plus a new password.
 - **A6 Goal setup** after the first sign-up only: one skippable question, "How often do you want to swim each week?" (1, 2, 3, 4 or more, or No goal right now).
 - Returning signed-in users open on **Home**. Sign out is in Profile.
 - **P7 Delete account** is in the **Profile tab**: a warning, password re-entry, then **immediate and permanent** deletion of the account and the user's data.
@@ -116,7 +117,7 @@ Use these instead of raw values. Files are in `DesignSystem/`.
 **Implementation notes**
 
 - `Features/Auth/Services/AuthService` wraps Supabase Auth behind a protocol (so previews and tests can use a fake). `AuthViewModel` drives the screens and sets `AppSession.mode`. Restore the saved session on launch.
-- Supabase's confirmation and recovery emails send a link by default. For the 6-digit code flow the email templates must include the code (OTP token), and the app verifies it with the OTP verify call (signup type for A3, recovery type for A5). Check the current Supabase docs for exact names and the code length setting.
+- Supabase's confirmation and recovery emails send a link by default. For the code flow the email templates must include the code (`{{ .Token }}`), and the app verifies it with the OTP verify call (signup type for A3, recovery type for A5). The code length is Supabase's "Email OTP Length" (8) and must match `AuthValidation.codeLength`. Emails go through custom SMTP (Resend), since Supabase's built-in sender can't use custom templates.
 - A `Profile` row (username, displayName, timezone) is created for each auth user. Username uniqueness should be enforced in the database (case-insensitive unique index), with an availability check in A2 for a friendly error.
 - **Account deletion cannot be done with the app's publishable key.** It is a FastAPI endpoint (using the backend's secret key) that verifies the user and deletes the auth user and their rows.
 - The app ships only the Supabase URL and **publishable** key (`sb_publishable_...`, the replacement for the legacy anon key, which Supabase retires at the end of 2026). Never put a secret key (`sb_secret_...`), the service role key, the Gemini key or any other secret in the app or in git. `AppConfig` refuses a secret key.
@@ -265,5 +266,6 @@ Do not build past these without checking with Brett and the team.
 
 ## Changelog
 
+- 2026-11-18 (Shayan, via Claude): email codes are 8 digits (Supabase's Email OTP Length), entered in 8 boxes; auth emails go through custom SMTP (Resend) (section 6). Section 3 updated for the auth screens and `AppSession`.
 - 2026-11-17 (Shayan, via Claude): the app talks to the FastAPI backend only; Supabase SDK for Auth only (sections 6 and 8). Publishable key instead of anon key. Documented the supabase-swift package, `Config/` xcconfig files, the small `PMF/Info.plist` and the `PMFTests` target (section 2).
 - 2026-11-17 (Brett, via Claude): first version. Covers product, current code, structure, design system, email/username/password auth in Supabase, the Phase 1 and 2 screen flow, backend expectations and open decisions.

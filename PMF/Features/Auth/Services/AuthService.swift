@@ -25,7 +25,7 @@ nonisolated enum AuthState: Equatable, Sendable {
 
 /// What happened after A2 Sign up.
 nonisolated enum SignUpOutcome: Equatable, Sendable {
-    /// The account needs the 6-digit code from the email first (A3). The normal case.
+    /// The account needs the code from the email first (A3). The normal case.
     case needsEmailCode
     /// Signed in straight away (only when email confirmation is turned off in Supabase).
     case signedIn
@@ -71,9 +71,10 @@ nonisolated protocol AuthService: Sendable {
     /// then every change (sign in, sign out, session expired). Never finishes on its own.
     func states() -> AsyncStream<AuthState>
 
-    /// A2. `email` and `password` only: the username is saved in the backend's Profile.
-    func signUp(email: String, password: String) async throws -> SignUpOutcome
-    /// A3. Checks the 6-digit code from the sign-up email; signs in on success.
+    /// A2. The username travels with the sign-up as account metadata, so the backend can
+    /// create the user's Profile from it; the backend enforces that it's unique.
+    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome
+    /// A3. Checks the code from the sign-up email; signs in on success.
     func verifySignUpCode(email: String, code: String) async throws
     /// A3 "Resend".
     func resendSignUpCode(email: String) async throws
@@ -83,7 +84,7 @@ nonisolated protocol AuthService: Sendable {
     /// P1 Sign out.
     func signOut() async throws
 
-    /// A5, step 1: emails a 6-digit recovery code.
+    /// A5, step 1: emails a recovery code.
     func sendPasswordResetCode(email: String) async throws
     /// A5, step 2: checks the code, then sets the new password (the user ends up signed in).
     func resetPassword(email: String, code: String, newPassword: String) async throws

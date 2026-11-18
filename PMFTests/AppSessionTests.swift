@@ -18,7 +18,9 @@ private struct ScriptedAuthService: AuthService {
         }
     }
 
-    func signUp(email: String, password: String) async throws -> SignUpOutcome { .needsEmailCode }
+    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome {
+        .needsEmailCode
+    }
     func verifySignUpCode(email: String, code: String) async throws {}
     func resendSignUpCode(email: String) async throws {}
     func signIn(email: String, password: String) async throws {}

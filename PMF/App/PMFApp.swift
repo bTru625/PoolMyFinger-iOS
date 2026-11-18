@@ -10,6 +10,7 @@ struct PMFApp: App {
         WindowGroup {
             RootView()
                 .environment(session)
+                .environment(\.authService, auth)
                 .task { await session.follow(auth) }
         }
     }

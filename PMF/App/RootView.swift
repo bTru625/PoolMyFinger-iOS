@@ -7,6 +7,9 @@ struct RootView: View {
     }
 
     @Environment(AppSession.self) private var session
+    @Environment(\.authService) private var auth
+    /// A1 is shown once, the first time the app opens without an account.
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @State private var selection: AppTab = .home
     /// Shared between the Swim Times tab and its search accessory under the tab bar.
     @State private var scheduleViewModel = ScheduleViewModel()
@@ -54,8 +57,26 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(appearance.colorScheme)
-        .onAppear(perform: normalizeSelection)
+        .onAppear {
+            normalizeSelection()
+            showWelcomeOnFirstLaunch()
+        }
         .onChange(of: session.mode) { _, _ in normalizeSelection() }
+        .fullScreenCover(item: authPrompt) { prompt in
+            AuthFlowView(start: prompt.flowStart, auth: auth) {
+                session.authPrompt = nil
+            }
+        }
+    }
+
+    private var authPrompt: Binding<AppSession.AuthPrompt?> {
+        Binding(get: { session.authPrompt }, set: { session.authPrompt = $0 })
+    }
+
+    private func showWelcomeOnFirstLaunch() {
+        guard !session.isSignedIn, !hasSeenWelcome else { return }
+        hasSeenWelcome = true
+        session.showAuth(.welcome)
     }
 
     /// Signed-in users open on Home; guests open on Swim Times.
@@ -77,4 +98,14 @@ struct RootView: View {
 #Preview("Guest") {
     RootView()
         .environment(AppSession(mode: .guest))
+}
+
+private extension AppSession.AuthPrompt {
+    var flowStart: AuthFlowView.Start {
+        switch self {
+        case .welcome: .welcome
+        case .logIn: .logIn
+        case .signUp: .signUp
+        }
+    }
 }
