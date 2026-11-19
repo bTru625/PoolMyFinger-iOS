@@ -30,7 +30,7 @@ Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free p
 - **iOS 26.0 minimum** (app target and project). The UI uses iOS 26 APIs: Liquid Glass (`glassEffect`), `Tab`, `tabViewBottomAccessory`, `tabBarMinimizeBehavior`.
 - Swift language mode 5. One Swift package: **supabase-swift** (Supabase Swift SDK), used for **Auth only** (see section 8). A second package, **GoogleSignIn-iOS** (product `GoogleSignIn`, 9.x), is used only to connect Google Calendar (section 7.6, P6); its client ID and reversed client ID go in `Config/Secrets.xcconfig` as `GOOGLE_CLIENT_ID` and `GOOGLE_REVERSED_CLIENT_ID`.
 - **Config:** `Config/App.xcconfig` is the app target's base configuration and includes `Config/Secrets.xcconfig`, which is **gitignored** and holds `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. `App.xcconfig` also sets `API_BASE_URL` (the FastAPI backend, default `http://localhost:8000` for the Simulator; override it in `Secrets.xcconfig` to test on a phone against your Mac's Wi-Fi address). Plain http is allowed only to local addresses (`NSAllowsLocalNetworking`). New machine: copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and fill it in. `Core/Config/AppConfig.swift` reads and checks the values; the app stops at launch with a clear message if they're missing.
-- **Tests:** the `PMFTests` target (Swift Testing, hosted in the app) lives in `PMFTests/`. Run with ⌘U.
+- **Tests:** the `PMFTests` target (Swift Testing, hosted in the app) lives in `PMFTests/`, whose folders mirror `PMF/` (e.g. `PMFTests/Features/Auth/AuthViewModelTests.swift` tests `PMF/Features/Auth/ViewModels/AuthViewModel.swift`). Run with ⌘U.
 - Xcode **synchronized folders**: files created on disk under `PMF/` and `PMFTests/` appear in Xcode automatically. Do not hand-edit `project.pbxproj` to add files.
 - UI strings are in **English for now**. Whether launch is French, English or both is TBD, so don't hard-code assumptions that block localization later.
 
@@ -43,7 +43,7 @@ Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free p
 - Auth (section 6): screens A1–A5 in `Features/Auth/Views` (`AuthFlowView` holds them in one stack, shown full screen by `RootView`), `AuthViewModel`, `AuthValidation` (email, username, password and code rules), `AuthService` with `SupabaseAuthService` (and `PreviewAuthService` for previews). A1 shows once on first launch. Guests get Log in at the top of Swim Times and Log in / Sign up in Profile; signed-in users get Sign out in Profile. Not built yet: A6 goal setup, the username availability check, P7 delete account.
 - Backend calls (`Core/Networking`): `APIClient` sends an `Endpoint<Response>` (method, path, query, JSON body, response type) to the FastAPI backend, adds `Authorization: Bearer <token>` from the Supabase session (`AccessTokenProvider`), refreshes the token and retries once on a 401, and turns failures into `APIError` (not signed in, unauthorized, offline, HTTP status with FastAPI's `detail`, decoding). `JSONCoding` converts snake_case keys and ISO 8601 timestamps. Features add their endpoints with `extension Endpoint where Response == ...` next to their repository and get the client from `@Environment(\.apiClient)`. First endpoint: `GET /me` (`Endpoint+Me.swift`), checked from a debug-only card in Profile.
 - Swim Times: `ScheduleListView`, `PoolCardView`, `ScheduleSearchAccessory` (search + filter button with count badge), `ScheduleFilterSheet` / `ScheduleFilterView`, `ScheduleFilter` (filter state and matching), `ScheduleViewModel` (search, filters, default sort).
-- `Features/Schedule/Repository/ScheduleRepository.swift`: protocol `ScheduleRepository` with `SampleScheduleRepository` reading `Core/Networking/SeedData.swift`. **Seed data is fictional** ("Piscine Test ...") and must be removed once the Supabase repository exists.
+- `Features/Schedule/Repository/ScheduleRepository.swift`: protocol `ScheduleRepository` with `SampleScheduleRepository` reading `Core/SampleData/SeedData.swift`. **Seed data is fictional** ("Piscine Test ...") and must be removed once the Supabase repository exists.
 - Models with real code: `Pool` (with `status(at:)` and the 5-day `isStale(at:)` rule), `FreeSwimSlot`, `Region`, `PoolType` (indoor, outdoor), `SwimmerType`.
 - Design system (section 5) and `ProfileView` with a Light / Dark / System appearance picker.
 
@@ -59,23 +59,25 @@ Feature-first folders, MVVM inside each feature (View, ViewModel, Repository or 
 PMF/
 ├── App/            PMFApp, RootView, AppSession
 ├── Features/
-│   ├── Auth/       Views, ViewModels, Services
+│   ├── Auth/       Views, ViewModels, Models (AuthValidation), Services (AuthService, SupabaseAuthService, SupabaseClient+Shared)
 │   ├── Home/       Views
-│   ├── Schedule/   Swim Times + pool detail: Views, ViewModels, Repository
+│   ├── Schedule/   Swim Times + pool detail: Views, ViewModels, Models (ScheduleFilter), Repository
 │   ├── Planner/    Plan a swim, buddy requests: Views, ViewModels, Repository
 │   ├── SwimLog/    Fitness tab: logging, history, progress, goals
 │   ├── Calendar/   CalendarService protocol + provider implementations
 │   └── Profile/    Views, ViewModels, Repository (account, Preferences, Swim Buddies, About)
 ├── Core/
 │   ├── Models/     models shared by more than one feature
-│   ├── Networking/ APIClient, Endpoint, APIError, JSONCoding, SupabaseClient (Auth only), SeedData (temporary)
+│   ├── Networking/ backend client: APIClient, Endpoint (+ one file per shared endpoint), APIError, JSONCoding
+│   ├── SampleData/ SeedData: fictional data for UI work (temporary)
 │   ├── Services/   AccountActions (sign out and delete account; implemented by Auth)
 │   └── Persistence/ScheduleCache (offline schedules)
 ├── DesignSystem/   Theme, Components, Formatters (UI only)
 └── Resources/      localization later
 ```
 
-- Each feature holds its own views, view model and repository or services.
+- Each feature holds its own views, view model and repository or services. Types and rules only that feature uses (filter state, field validation) go in the feature's `Models/`; types several features use go in `Core/Models/`.
+- `Core/Networking` is only the client for the FastAPI backend. The Supabase SDK client (`SupabaseClient+Shared.swift`, Auth only) lives in `Features/Auth/Services/`.
 - **Features do not import each other.** Shared types go in `Core/`.
 - `DesignSystem/` is for UI only, no business logic.
 - View models are `@MainActor @Observable final class`. Models are value types (`struct`, `Hashable`, `Sendable`).
@@ -267,6 +269,7 @@ Do not build past these without checking with Brett and the team.
 
 ## Changelog
 
+- 2026-11-18 (Shayan, via Claude): folder tidy-up, no code changes (sections 2, 3, 4): `SeedData` to `Core/SampleData/`, the Supabase client to `Features/Auth/Services/SupabaseClient+Shared.swift`, `AuthValidation` and `ScheduleFilter` to their feature's `Models/`, and `PMFTests/` folders now mirror `PMF/`.
 - 2026-11-18 (Shayan, via Claude): backend API client in `Core/Networking` with `API_BASE_URL` config (sections 2, 3 and 4).
 - 2026-11-18 (Shayan, via Claude): email codes are 8 digits (Supabase's Email OTP Length), entered in 8 boxes; auth emails go through custom SMTP (Resend) (section 6). Section 3 updated for the auth screens and `AppSession`.
 - 2026-11-18 (Brett, via Claude): calendar provider decided: Google Calendar (sections 2, 7.3, 7.6, 8, 9). `SwimBuddy` in the app is the two-user connection, not the UML's per-swim invite; backend asked to rename (sections 7.7, 8). Privacy policy, terms and report a problem are placeholder pages for now (section 7.6). Added `Core/Services/AccountActions` so Profile can sign out and delete accounts without importing the Auth feature (section 4).

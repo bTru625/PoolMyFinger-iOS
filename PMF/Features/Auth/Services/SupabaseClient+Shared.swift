@@ -1,5 +1,5 @@
 //
-//  SupabaseClient.swift
+//  SupabaseClient+Shared.swift
 //  PMF
 //
 //  The app's single Supabase client. It's only used for Supabase Auth: all app data goes
