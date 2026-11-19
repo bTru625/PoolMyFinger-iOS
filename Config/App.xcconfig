@@ -4,4 +4,11 @@
 //   cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
 // then fill in the values. The "?" makes the include optional, so the project still builds
 // without it; the app then stops at launch with a message saying what's missing.
+// The PMF backend (FastAPI). The default reaches `uv run fastapi dev app/main.py` running
+// on this Mac from the Simulator. On a real iPhone, override it in Secrets.xcconfig with
+// the Mac's address on your Wi-Fi (and run the server with --host 0.0.0.0).
+// "//" starts a comment in xcconfig files, hence the $() between the slashes.
+API_BASE_URL = http:/$()/localhost:8000
+
+// Included last so its values override the ones above.
 #include? "Secrets.xcconfig"

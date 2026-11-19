@@ -117,3 +117,12 @@ nonisolated struct SupabaseAuthService: AuthService {
         }
     }
 }
+
+/// Supplies the access token that `APIClient` sends to the backend.
+nonisolated extension SupabaseAuthService: AccessTokenProvider {
+    func refreshedAccessToken() async throws -> String {
+        try await mapErrors {
+            try await auth.refreshSession().accessToken
+        }
+    }
+}

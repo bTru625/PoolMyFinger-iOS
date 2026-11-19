@@ -3,7 +3,7 @@
 //  PMF
 //
 //  Settings the app reads from its Info.plist at launch. The values come from
-//  Config/Secrets.xcconfig (gitignored) through the build settings.
+//  Config/App.xcconfig and Config/Secrets.xcconfig (gitignored) through the build settings.
 //
 
 import Foundation
@@ -13,16 +13,20 @@ nonisolated struct AppConfig: Equatable, Sendable {
     let supabaseURL: URL
     /// The publishable key (sb_publishable_...). Safe to ship in the app.
     let supabasePublishableKey: String
+    /// The PMF backend (FastAPI), e.g. http://localhost:8000 while developing.
+    let apiBaseURL: URL
 
     enum Key {
         static let supabaseURL = "SupabaseURL"
         static let supabasePublishableKey = "SupabasePublishableKey"
+        static let apiBaseURL = "APIBaseURL"
     }
 
     enum LoadError: Error, Equatable, CustomStringConvertible {
         case missing(key: String)
         case invalidURL(String)
         case secretKeyInApp
+        case invalidAPIURL(String)
 
         var description: String {
             switch self {
@@ -36,6 +40,9 @@ nonisolated struct AppConfig: Equatable, Sendable {
                 return "SupabasePublishableKey is a secret key (sb_secret_...). Secret keys "
                     + "bypass Row Level Security and must never ship in the app: use the "
                     + "publishable key (sb_publishable_...)."
+            case .invalidAPIURL(let value):
+                return "APIBaseURL must be an https URL, or http to this Mac or the local "
+                    + "network while developing (e.g. http://localhost:8000), got \"\(value)\"."
             }
         }
     }
@@ -52,7 +59,31 @@ nonisolated struct AppConfig: Equatable, Sendable {
             throw LoadError.secretKeyInApp
         }
 
-        return AppConfig(supabaseURL: url, supabasePublishableKey: key)
+        let apiString = try value(for: Key.apiBaseURL, in: info)
+        guard let apiURL = URL(string: apiString), isAllowedAPIURL(apiURL) else {
+            throw LoadError.invalidAPIURL(apiString)
+        }
+
+        return AppConfig(supabaseURL: url, supabasePublishableKey: key, apiBaseURL: apiURL)
+    }
+
+    /// https anywhere; plain http only to this Mac or the local network (development),
+    /// which is also all that App Transport Security allows (NSAllowsLocalNetworking).
+    private static func isAllowedAPIURL(_ url: URL) -> Bool {
+        guard let host = url.host()?.lowercased(), !host.isEmpty else { return false }
+        switch url.scheme {
+        case "https":
+            return true
+        case "http":
+            let localNames = ["localhost", "127.0.0.1", "::1"]
+            let privatePrefixes = ["10.", "192.168."]
+            return localNames.contains(host)
+                || host.hasSuffix(".local")
+                || privatePrefixes.contains(where: host.hasPrefix)
+                || (16...31).contains(where: { host.hasPrefix("172.\($0).") })
+        default:
+            return false
+        }
     }
 
     /// The app's config, from the main bundle. Stops the app with a clear message when

@@ -108,6 +108,10 @@ struct ProfileView: View {
             }
         }
         .buttonStyle(.plain)
+
+        #if DEBUG
+        APICheckCard()
+        #endif
     }
 
     @ViewBuilder
@@ -226,6 +230,49 @@ struct ProfileView: View {
         }
     }
 }
+
+#if DEBUG
+/// Debug builds only: calls GET /me to check that sign-in, the access token and the
+/// backend all line up. Run the backend first (`uv run fastapi dev app/main.py`).
+private struct APICheckCard: View {
+    @Environment(\.apiClient) private var api
+    @State private var result: String?
+    @State private var isChecking = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PMFSpacing.m) {
+            Text("Developer").pmfEyebrow()
+            Text(api.baseURL.absoluteString)
+                .font(PMFFont.secondary)
+                .foregroundStyle(PMFColor.textSecondary)
+            Button(isChecking ? "Checking…" : "Check API (GET /me)") {
+                isChecking = true
+                Task {
+                    defer { isChecking = false }
+                    do {
+                        let me = try await api.send(.me)
+                        result = "OK: \(me.email ?? "no email") (\(me.id.uuidString.prefix(8))…)"
+                    } catch let error as APIError {
+                        result = "Failed: \(error)"
+                    } catch {
+                        result = "Failed: \(error.localizedDescription)"
+                    }
+                }
+            }
+            .buttonStyle(.pmfSecondary)
+            .disabled(isChecking)
+            if let result {
+                Text(result)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(PMFColor.text)
+                    .textSelection(.enabled)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pmfCard(padding: PMFSpacing.l)
+    }
+}
+#endif
 
 #Preview("Signed in") {
     ProfileView()

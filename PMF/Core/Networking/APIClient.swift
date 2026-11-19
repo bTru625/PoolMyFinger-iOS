@@ -1,0 +1,157 @@
+//
+//  APIClient.swift
+//  PMF
+//
+//  Sends `Endpoint`s to the FastAPI backend (CLAUDE.md section 8: the app talks to the
+//  backend only). Every route that needs an account gets `Authorization: Bearer <token>`
+//  from the Supabase session. If the backend answers 401, the client refreshes the token
+//  once and retries; a second 401 is reported as `.unauthorized`.
+//
+
+import Foundation
+import OSLog
+import SwiftUI
+
+nonisolated struct APIClient: Sendable {
+    /// Performs one HTTP request. `URLSession` in the app; a stub in tests.
+    typealias Transport = @Sendable (URLRequest) async throws -> (Data, URLResponse)
+
+    let baseURL: URL
+    private let tokens: (any AccessTokenProvider)?
+    private let transport: Transport
+    private static let log = Logger(subsystem: "PMF", category: "api")
+
+    init(
+        baseURL: URL,
+        tokens: (any AccessTokenProvider)?,
+        transport: @escaping Transport = { try await URLSession.shared.data(for: $0) }
+    ) {
+        self.baseURL = baseURL
+        self.tokens = tokens
+        self.transport = transport
+    }
+
+    func send<Response>(_ endpoint: Endpoint<Response>) async throws -> Response {
+        var token = endpoint.requiresAuth ? try await currentToken(refresh: false) : nil
+        var (data, response) = try await perform(endpoint, token: token)
+
+        if response.statusCode == 401, endpoint.requiresAuth {
+            // The token may have expired between the check and the request: refresh once.
+            token = try await currentToken(refresh: true)
+            (data, response) = try await perform(endpoint, token: token)
+        }
+
+        return try decode(endpoint, data: data, response: response)
+    }
+
+    // MARK: Steps
+
+    func request<Response>(for endpoint: Endpoint<Response>, token: String?) -> URLRequest {
+        var url = baseURL.appending(path: endpoint.path.trimmingPrefix("/"))
+        if !endpoint.query.isEmpty {
+            url.append(queryItems: endpoint.query)
+        }
+        var request = URLRequest(url: url, timeoutInterval: 30)
+        request.httpMethod = endpoint.method.rawValue
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body = endpoint.body {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        if let token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        return request
+    }
+
+    private func perform<Response>(
+        _ endpoint: Endpoint<Response>, token: String?
+    ) async throws -> (Data, HTTPURLResponse) {
+        let request = request(for: endpoint, token: token)
+        do {
+            let (data, response) = try await transport(request)
+            guard let http = response as? HTTPURLResponse else {
+                throw APIError.transport("Not an HTTP response")
+            }
+            return (data, http)
+        } catch let error as URLError {
+            Self.log.notice(
+                "\(endpoint.method.rawValue, privacy: .public) \(endpoint.path, privacy: .public) failed: \(error.code.rawValue, privacy: .public)"
+            )
+            throw Self.isOffline(error) ? APIError.offline : APIError.transport(error.localizedDescription)
+        }
+    }
+
+    private func decode<Response>(
+        _ endpoint: Endpoint<Response>, data: Data, response: HTTPURLResponse
+    ) throws -> Response {
+        switch response.statusCode {
+        case 200..<300:
+            if Response.self == EmptyResponse.self, data.isEmpty || response.statusCode == 204 {
+                return EmptyResponse() as! Response
+            }
+            do {
+                return try JSONCoding.decoder.decode(Response.self, from: data)
+            } catch {
+                Self.log.error(
+                    "\(endpoint.path, privacy: .public): unexpected JSON: \(String(describing: error), privacy: .public)"
+                )
+                throw APIError.decoding(String(describing: error))
+            }
+        case 401:
+            throw APIError.unauthorized
+        default:
+            let detail = Self.errorDetail(from: data)
+            Self.log.error(
+                "\(endpoint.method.rawValue, privacy: .public) \(endpoint.path, privacy: .public) → \(response.statusCode, privacy: .public): \(detail ?? "-", privacy: .public)"
+            )
+            throw APIError.http(status: response.statusCode, detail: detail)
+        }
+    }
+
+    private func currentToken(refresh: Bool) async throws -> String {
+        guard let tokens else { throw APIError.notSignedIn }
+        do {
+            return refresh ? try await tokens.refreshedAccessToken() : try await tokens.accessToken()
+        } catch let error as URLError where Self.isOffline(error) {
+            throw APIError.offline
+        } catch let error as APIError {
+            throw error
+        } catch {
+            throw APIError.notSignedIn
+        }
+    }
+
+    // MARK: Helpers
+
+    /// FastAPI errors look like {"detail": "Not signed in"} or, for validation errors,
+    /// {"detail": [{"msg": "...", ...}, ...]}.
+    static func errorDetail(from data: Data) -> String? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        if let text = object["detail"] as? String {
+            return text
+        }
+        if let items = object["detail"] as? [[String: Any]] {
+            let messages = items.compactMap { $0["msg"] as? String }
+            return messages.isEmpty ? nil : messages.joined(separator: "\n")
+        }
+        return nil
+    }
+
+    private static func isOffline(_ error: URLError) -> Bool {
+        [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost,
+         .cannotFindHost, .dataNotAllowed].contains(error.code)
+    }
+}
+
+extension APIClient {
+    /// For previews: nobody signed in, nothing listening at the address.
+    static let preview = APIClient(baseURL: URL(string: "http://localhost:8000")!, tokens: nil)
+}
+
+extension EnvironmentValues {
+    /// The app's backend client. `PMFApp` sets the real one.
+    @Entry var apiClient: APIClient = .preview
+}
