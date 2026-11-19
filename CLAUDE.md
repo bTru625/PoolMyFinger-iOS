@@ -2,7 +2,7 @@
 
 Shared context for everyone working on this repo and for their AI coding tools. Claude Code loads this file automatically. Read all of it before changing code.
 
-- **Owner of this file:** Brett (frontend / iOS lead). Last updated 2026-11-17.
+- **Owner of this file:** Brett (frontend / iOS lead). Last updated 2026-11-18.
 - **Decisions here are agreed.** Do not change a decision in code without agreeing it with the team. Items marked **TBD** are not decided: do not build on a guess. Ask, or build the part that does not depend on the answer.
 - **If you change this file**, add a line to the Changelog at the bottom (date, who, what changed), so the team can see what moved.
 
@@ -28,7 +28,7 @@ Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free p
 - Xcode project `PMF.xcodeproj`, app sources in `PMF/`. Branch from `main` for each feature and merge back into `main`.
 - **SwiftUI only**, App lifecycle (`PMF/App/PMFApp.swift` is the single `@main`). No storyboards, no `AppDelegate` or `SceneDelegate`. Xcode generates the Info.plist from build settings, merged with a small `PMF/Info.plist` that only holds custom keys (the Supabase URL and key, see below), because generated Info.plists can't hold custom keys.
 - **iOS 26.0 minimum** (app target and project). The UI uses iOS 26 APIs: Liquid Glass (`glassEffect`), `Tab`, `tabViewBottomAccessory`, `tabBarMinimizeBehavior`.
-- Swift language mode 5. One Swift package: **supabase-swift** (Supabase Swift SDK), used for **Auth only** (see section 8).
+- Swift language mode 5. One Swift package: **supabase-swift** (Supabase Swift SDK), used for **Auth only** (see section 8). A second package, **GoogleSignIn-iOS** (product `GoogleSignIn`, 9.x), is used only to connect Google Calendar (section 7.6, P6); its client ID and reversed client ID go in `Config/Secrets.xcconfig` as `GOOGLE_CLIENT_ID` and `GOOGLE_REVERSED_CLIENT_ID`.
 - **Config:** `Config/App.xcconfig` is the app target's base configuration and includes `Config/Secrets.xcconfig`, which is **gitignored** and holds `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. New machine: copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and fill it in. `Core/Config/AppConfig.swift` reads and checks the values; the app stops at launch with a clear message if they're missing.
 - **Tests:** the `PMFTests` target (Swift Testing, hosted in the app) lives in `PMFTests/`. Run with ⌘U.
 - Xcode **synchronized folders**: files created on disk under `PMF/` and `PMFTests/` appear in Xcode automatically. Do not hand-edit `project.pbxproj` to add files.
@@ -64,10 +64,11 @@ PMF/
 │   ├── Planner/    Plan a swim, buddy requests: Views, ViewModels, Repository
 │   ├── SwimLog/    Fitness tab: logging, history, progress, goals
 │   ├── Calendar/   CalendarService protocol + provider implementations
-│   └── Profile/    Views
+│   └── Profile/    Views, ViewModels, Repository (account, Preferences, Swim Buddies, About)
 ├── Core/
 │   ├── Models/     models shared by more than one feature
 │   ├── Networking/ SupabaseClient, SeedData (temporary)
+│   ├── Services/   AccountActions (sign out and delete account; implemented by Auth)
 │   └── Persistence/ScheduleCache (offline schedules)
 ├── DesignSystem/   Theme, Components, Formatters (UI only)
 └── Resources/      localization later
@@ -159,7 +160,7 @@ Header with icon, borough, indoor or outdoor, address, small map preview and Dir
 - "Repeat weekly": repeats until the pool's schedule ends.
 - Start and end time default to the whole slot.
 - Optional Swim Buddy request (one buddy per swim).
-- Calendar: "Add to my calendar" toggle if a calendar is connected, otherwise "Connect calendar". **Calendar provider is TBD**, so keep UI wording generic ("calendar").
+- Calendar: "Add to my calendar" toggle if Google Calendar is connected, otherwise "Connect Google Calendar". The provider is **Google Calendar** (decided 2026-11-18).
 - Reminder: None (default), 15 minutes, 1 hour, 2 hours before.
 - **S7** after the first saved swim: the app's own explanation first, then the iOS notification permission prompt only if the user taps Yes. "Not now" asks again at the next planned swim.
 - Saved swims live in the **in-app calendar, which is the source of truth**.
@@ -190,12 +191,12 @@ Header with icon, borough, indoor or outdoor, address, small map preview and Dir
 - **P1 Signed in:** username and email, Swim Buddies, Preferences, Calendar, Notifications (opens this app's page in iOS Settings), About and legal, Sign out, Delete account. Appearance picker is already built.
 - **P2 Guest:** Log in / Sign up, then Preferences and About.
 - **P3 Preferences:** metres or lengths; default postal code (on the phone only).
-- **P6:** connect or disconnect a calendar (TBD provider).
-- **P8 About and legal:** data credit, privacy policy, terms, report a problem, app version.
+- **P6:** connect or disconnect **Google Calendar** (Google Sign-In SDK with the `calendar.events.owned` and `calendar.freebusy` scopes). Shows the connected Google account's email.
+- **P8 About and legal:** data credit, privacy policy, terms, report a problem, app version. Privacy policy, terms and report a problem are **placeholder pages** for now (title plus an "under development" message, with a `TODO:` in the code) until the website and the report form exist.
 
 ### 7.7 Swim Buddies (Phase 1)
 
-- A Swim Buddy is a **connection between two users**, not just a per-swim invite. Added by **exact username only** (no browsable directory); the other person must accept. Limits on requests per day.
+- A Swim Buddy is a **connection between two users**, not just a per-swim invite. **Naming (decided 2026-11-18):** in the app, `SwimBuddy` (`Core/Models/SwimBuddy.swift`) is this connection. The per-swim pairing is a separate "swimming with" field on `ScheduledSwim`. This differs from the backend UML, where `SwimBuddy` means a per-swim invite; the backend team should rename to match (see section 8). Added by **exact username only** (no browsable directory); the other person must accept. Limits on requests per day.
 - **P4:** buddy list with Remove; pending requests with Accept, Decline, Block. **P5:** "Add a Swim Buddy".
 - One buddy per swim. A request covers one date (repeating series with a buddy is TBD).
 - **Paired swims:** on accept, the buddy gets their own copy of the swim with a hidden "swimming with" field. If either person cancels or changes date, time or pool, the pairing ends, the label goes, and the other person is notified; their swim stays.
@@ -227,19 +228,18 @@ The backend team's UML (domain model) is the source for entity names. Table name
 **Needed from the backend for Phase 1 (not yet in the UML)**
 
 1. Auth as in section 6: Profile with unique username, email OTP confirmation and recovery, server-side account deletion.
-2. **Swim Buddy connection** entity (two profiles, status pending/accepted/declined/blocked, request limits), plus per-swim pairing with each user's own copy and a "swimming with" link.
+2. **Swim Buddy connection** entity (two profiles, status pending/accepted/declined/blocked, request limits), plus per-swim pairing with each user's own copy and a "swimming with" link. **Naming:** the app uses `SwimBuddy` for the connection (not a per-swim invite as in the UML); the per-swim pairing is a "swimming with" link on `ScheduledSwim`. Please rename the UML's per-swim `SwimBuddy` so the names match.
 3. **Weekly repeating swims:** repeat until the schedule ends, "delete this" vs "this and all future", a "schedule changed" flag, closures on a repeat date.
 4. **Manual swim entity:** session (date, optional pool, optional notes, pool length, 25 m default) with ordered exercises (stroke default Mixed, distance, duration, rest, repeat type none/repeat/group, repeat count, group id, order).
 5. **Goals:** several per user; types swims per week and metres per week; weekly target.
 6. **Slot audience** (All-Ages, Adults-Only, Family, Seniors) and activity type (lap swim vs free swim) on slots, if the source data supports it.
-7. **Calendar event id:** the UML stores only `googleEventId`. If the provider ends up being Apple Calendar (EventKit) or both, this needs a generic event id plus provider.
+7. **Calendar:** the provider is Google Calendar (decided 2026-11-18), so the UML's `googleEventId` on ScheduledSwim and `CalendarConnection` (accountEmail, calendarId, connectedAt) stand as modelled. The app connects with the Google Sign-In SDK on the device.
 8. Notifications: buddy requests and paired-swim changes need push (device tokens are not in the model). Baseline until then: in-app notice on next open.
 
 ## 9. Open decisions (TBD)
 
 Do not build past these without checking with Brett and the team.
 
-- **Calendar provider:** Google Calendar API or Apple Calendar (EventKit). UI stays generic until decided.
 - Log in with username as well as email?
 - Push notifications and device tokens.
 - Report a problem form design.
@@ -267,5 +267,6 @@ Do not build past these without checking with Brett and the team.
 ## Changelog
 
 - 2026-11-18 (Shayan, via Claude): email codes are 8 digits (Supabase's Email OTP Length), entered in 8 boxes; auth emails go through custom SMTP (Resend) (section 6). Section 3 updated for the auth screens and `AppSession`.
+- 2026-11-18 (Brett, via Claude): calendar provider decided: Google Calendar (sections 2, 7.3, 7.6, 8, 9). `SwimBuddy` in the app is the two-user connection, not the UML's per-swim invite; backend asked to rename (sections 7.7, 8). Privacy policy, terms and report a problem are placeholder pages for now (section 7.6). Added `Core/Services/AccountActions` so Profile can sign out and delete accounts without importing the Auth feature (section 4).
 - 2026-11-17 (Shayan, via Claude): the app talks to the FastAPI backend only; Supabase SDK for Auth only (sections 6 and 8). Publishable key instead of anon key. Documented the supabase-swift package, `Config/` xcconfig files, the small `PMF/Info.plist` and the `PMFTests` target (section 2).
 - 2026-11-17 (Brett, via Claude): first version. Covers product, current code, structure, design system, email/username/password auth in Supabase, the Phase 1 and 2 screen flow, backend expectations and open decisions.
