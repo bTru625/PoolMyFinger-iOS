@@ -14,6 +14,13 @@ struct Pool: Identifiable, Hashable, Sendable {
     var slots: [FreeSwimSlot]
     /// Last successful check of the pool's page (maps to Pool.lastScrapedAt).
     var lastVerified: Date
+    /// Map preview and directions. nil when the data has no location.
+    var latitude: Double?
+    var longitude: Double?
+    /// The pool's page on montreal.ca (UML: sourceUrl).
+    var sourceURL: URL?
+    /// Closures and changed days (UML: ScheduleException).
+    var exceptions: [ScheduleException]
 
     init(
         id: UUID = UUID(),
@@ -22,7 +29,11 @@ struct Pool: Identifiable, Hashable, Sendable {
         region: Region,
         types: [PoolType],
         slots: [FreeSwimSlot],
-        lastVerified: Date
+        lastVerified: Date,
+        latitude: Double? = nil,
+        longitude: Double? = nil,
+        sourceURL: URL? = nil,
+        exceptions: [ScheduleException] = []
     ) {
         self.id = id
         self.name = name
@@ -31,6 +42,10 @@ struct Pool: Identifiable, Hashable, Sendable {
         self.types = types
         self.slots = slots
         self.lastVerified = lastVerified
+        self.latitude = latitude
+        self.longitude = longitude
+        self.sourceURL = sourceURL
+        self.exceptions = exceptions
     }
 }
 

@@ -1,0 +1,141 @@
+//
+//  PoolDetailViewModel.swift
+//  PMF
+//
+
+import Foundation
+
+/// One day on the pool detail page (S4).
+struct PoolDetailDay: Identifiable, Hashable {
+    /// Start of the day.
+    let date: Date
+    let isToday: Bool
+    let isTomorrow: Bool
+    /// Empty when the pool is closed all day or has no free swim that day.
+    let slots: [PoolDetailSlot]
+    /// Set when the pool is closed for the whole day.
+    let closure: ScheduleException?
+    /// Partial closures and changed hours on this day.
+    let notices: [ScheduleException]
+
+    var id: Date { date }
+}
+
+/// One free-swim slot on a specific date.
+struct PoolDetailSlot: Identifiable, Hashable {
+    enum State: Hashable {
+        case upcoming
+        case now
+        case ended
+        /// A partial closure covers this slot.
+        case cancelled
+    }
+
+    let slot: FreeSwimSlot
+    /// Start of the slot's day.
+    let date: Date
+    let state: State
+
+    var id: String { "\(date.timeIntervalSinceReferenceDate)-\(slot.startMinutes)-\(slot.endMinutes)" }
+
+    /// Signed-in users can plan a swim from slots that haven't ended or been cancelled.
+    var isPlannable: Bool { state == .upcoming || state == .now }
+}
+
+/// Pool detail (S4). Works on the `Pool` the Swim Times list already loaded.
+/// When the catalog routes exist, this may fetch a fresher copy of the pool.
+@MainActor
+@Observable
+final class PoolDetailViewModel {
+    /// Days shown on the page, starting today.
+    static let daysShown = 7
+
+    let pool: Pool
+
+    init(pool: Pool) {
+        self.pool = pool
+    }
+
+    /// The next seven days starting today, with each day's slots, closures and notices.
+    func week(from now: Date, calendar: Calendar = .current) -> [PoolDetailDay] {
+        let today = calendar.startOfDay(for: now)
+        let nowMinutes = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
+
+        return (0..<Self.daysShown).compactMap { offset -> PoolDetailDay? in
+            guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { return nil }
+            let weekday = calendar.component(.weekday, from: date)
+            let exceptions = pool.exceptions
+                .filter { calendar.isDate($0.date, inSameDayAs: date) }
+                .sorted { ($0.startMinutes ?? -1) < ($1.startMinutes ?? -1) }
+            let closure = exceptions.first { $0.kind == .closed && $0.isAllDay }
+            let partialClosures = exceptions.filter { $0.kind == .closed && !$0.isAllDay }
+
+            let slots: [PoolDetailSlot]
+            if closure != nil {
+                slots = []
+            } else {
+                slots = pool.slots
+                    .filter { $0.dayOfWeek == weekday }
+                    .sorted { $0.startMinutes < $1.startMinutes }
+                    .map { slot -> PoolDetailSlot in
+                        let state: PoolDetailSlot.State
+                        if partialClosures.contains(where: { $0.overlaps(slot) }) {
+                            state = .cancelled
+                        } else if offset == 0 && slot.endMinutes <= nowMinutes {
+                            state = .ended
+                        } else if offset == 0 && slot.startMinutes <= nowMinutes {
+                            state = .now
+                        } else {
+                            state = .upcoming
+                        }
+                        return PoolDetailSlot(slot: slot, date: date, state: state)
+                    }
+            }
+
+            return PoolDetailDay(
+                date: date,
+                isToday: offset == 0,
+                isTomorrow: offset == 1,
+                slots: slots,
+                closure: closure,
+                notices: exceptions.filter { $0 != closure }
+            )
+        }
+    }
+
+    /// Closures and changes after the seven days shown, soonest first.
+    func laterChanges(from now: Date, calendar: Calendar = .current) -> [ScheduleException] {
+        let today = calendar.startOfDay(for: now)
+        guard let end = calendar.date(byAdding: .day, value: Self.daysShown, to: today) else { return [] }
+        return pool.exceptions
+            .filter { calendar.startOfDay(for: $0.date) >= end }
+            .sorted { $0.date < $1.date }
+    }
+
+    /// Apple Maps directions to the pool: by coordinates when known, otherwise by address.
+    var directionsURL: URL? {
+        var components = URLComponents(string: "https://maps.apple.com/")
+        let destination: String
+        if let latitude = pool.latitude, let longitude = pool.longitude {
+            destination = "\(latitude),\(longitude)"
+        } else {
+            destination = "\(pool.address), Montréal, QC"
+        }
+        components?.queryItems = [
+            URLQueryItem(name: "daddr", value: destination),
+            URLQueryItem(name: "q", value: pool.name),
+        ]
+        return components?.url
+    }
+
+    /// "Indoor", "Outdoor" or "Indoor & outdoor".
+    var typeLabel: String {
+        switch (pool.types.contains(.indoor), pool.types.contains(.outdoor)) {
+        case (true, true):  "Indoor & outdoor"
+        case (false, true): "Outdoor"
+        default:            "Indoor"
+        }
+    }
+
+    func isStale(at now: Date) -> Bool { pool.isStale(at: now) }
+}

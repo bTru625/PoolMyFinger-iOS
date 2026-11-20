@@ -16,7 +16,7 @@ final class AppSession {
         case restoring
         /// Browsing without an account: Swim Times and Profile only.
         case guest
-        /// Signed in: Home, Swim Times, Fitness and Profile.
+        /// Signed in: Home, Swim Times, My Swims and Profile.
         case signedIn
     }
 

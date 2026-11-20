@@ -13,9 +13,10 @@ struct ScheduleListView: View {
     @Environment(AppSession.self) private var session
     @State private var showAboutData = false
     @State private var filterDetent: PresentationDetent = .large
+    @Environment(\.planSwimDestination) private var planSwimDestination
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $viewModel.navigationPath) {
             // Re-evaluates each minute so "Free swim now" and "Next" stay current.
             TimelineView(.everyMinute) { context in
                 content(now: context.date)
@@ -37,6 +38,18 @@ struct ScheduleListView: View {
                     .presentationBackgroundInteraction(.enabled(upThrough: ScheduleFilterSheet.miniDetent))
             }
             .sheet(isPresented: $showAboutData) { AboutDataSheet() }
+            .navigationDestination(for: Pool.self) { pool in
+                PoolDetailView(pool: pool)
+            }
+            .navigationDestination(for: PlanSwimRequest.self) { request in
+                planSwimDestination(request)
+            }
+            .navigationDestination(for: ScheduleRoute.self) { route in
+                switch route {
+                case .reportProblem(let pool):
+                    ReportProblemPlaceholderView(pool: pool)
+                }
+            }
         }
         .task { await viewModel.load() }
     }
@@ -61,7 +74,12 @@ struct ScheduleListView: View {
                     }
                 } else {
                     ForEach(pools) { pool in
-                        PoolCardView(pool: pool, now: now)
+                        // The whole card opens pool detail (S4); the expand button inside still works.
+                        NavigationLink(value: pool) {
+                            PoolCardView(pool: pool, now: now)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Opens pool details")
                     }
                 }
             }
@@ -81,26 +99,6 @@ struct ScheduleListView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-}
-
-private struct AboutDataSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Text("Pool locations come from the City of Montréal's open data (Piscines municipales), licensed CC-BY 4.0. Schedules are collected from the City's pool pages and can change without notice, so each pool shows when it was last verified.")
-                .padding(PMFSpacing.l)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .navigationTitle("About this data")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
-                    }
-                }
-        }
-        .presentationDetents([.medium])
-    }
 }
 
 #Preview("Signed in") {

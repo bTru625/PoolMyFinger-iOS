@@ -3,7 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     enum AppTab: Hashable {
-        case home, swimTimes, fitness, profile
+        case home, swimTimes, mySwims, profile
     }
 
     @Environment(AppSession.self) private var session
@@ -13,6 +13,8 @@ struct RootView: View {
     @State private var selection: AppTab = .home
     /// Shared between the Swim Times tab and its search accessory under the tab bar.
     @State private var scheduleViewModel = ScheduleViewModel()
+    /// Shared between the My Swims tab and its "Log a swim" accessory under the tab bar.
+    @State private var mySwimsViewModel = MySwimsViewModel()
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     var body: some View {
@@ -38,8 +40,8 @@ struct RootView: View {
             }
 
             if session.isSignedIn {
-                Tab("Fitness", systemImage: "chart.bar.fill", value: AppTab.fitness) {
-                    SwimLogListView()
+                Tab("My Swims", systemImage: "chart.bar.fill", value: AppTab.mySwims) {
+                    MySwimsView(viewModel: mySwimsViewModel)
                 }
             }
 
@@ -48,13 +50,23 @@ struct RootView: View {
             }
         }
         .tint(PMFColor.primary)
-        // The search accessory owns the bottom edge on Swim Times, so the tab bar
-        // stays in place there; other tabs keep the minimize-on-scroll behaviour.
-        .tabBarMinimizeBehavior(selection == .swimTimes ? .never : .onScrollDown)
-        // The search accessory exists only on Swim Times; other tabs have no accessory at all.
-        .bottomAccessory(isEnabled: selection == .swimTimes) {
-            ScheduleSearchAccessory(viewModel: scheduleViewModel)
+        // The search accessory owns the bottom edge on the Swim Times list, so the tab bar
+        // stays in place there; other tabs (My Swims included) minimize on scroll, and the
+        // "Log a swim" accessory drops down beside the collapsed tab button.
+        .tabBarMinimizeBehavior(showsSearchAccessory ? .never : .onScrollDown)
+        // One accessory slot, two uses: search on the Swim Times list, "Log a swim" on the
+        // My Swims root. Hidden on anything pushed in those tabs and on every other tab.
+        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory) {
+            if selection == .mySwims {
+                LogSwimAccessory(viewModel: mySwimsViewModel)
+            } else {
+                ScheduleSearchAccessory(viewModel: scheduleViewModel)
+            }
         }
+        // Features open Plan a swim through this, without importing the Planner feature.
+        .environment(\.planSwimDestination, PlanSwimDestination { request in
+            AnyView(PlanSwimView(request: request))
+        })
         .preferredColorScheme(appearance.colorScheme)
         .onAppear {
             normalizeSelection()
@@ -66,6 +78,14 @@ struct RootView: View {
                 session.authPrompt = nil
             }
         }
+    }
+
+    private var showsSearchAccessory: Bool {
+        selection == .swimTimes && scheduleViewModel.navigationPath.isEmpty
+    }
+
+    private var showsLogSwimAccessory: Bool {
+        selection == .mySwims && session.isSignedIn && mySwimsViewModel.navigationPath.isEmpty
     }
 
     private var authPrompt: Binding<AppSession.AuthPrompt?> {
@@ -83,7 +103,7 @@ struct RootView: View {
     private func normalizeSelection() {
         if session.isSignedIn {
             selection = .home
-        } else if selection == .home || selection == .fitness {
+        } else if selection == .home || selection == .mySwims {
             selection = .swimTimes
         }
     }

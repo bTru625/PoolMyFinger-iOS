@@ -1,0 +1,100 @@
+//
+//  HomeRepository.swift
+//  PMF
+//
+
+import Foundation
+
+protocol HomeRepository: Sendable {
+    func fetchDashboard() async throws -> HomeDashboard
+}
+
+/// TEST DATA for UI development: fictional swims and C.Flo scores, generated from `now`
+/// so the current month always has swims. Replace with the backend repository once the
+/// swim log, goals and C.Flo endpoints exist.
+struct SampleHomeRepository: HomeRepository {
+    enum Scenario: Sendable {
+        /// About 14 months of swims and 30 weeks of C.Flo.
+        case regular
+        /// Has a goal and a couple of swims this month, no C.Flo history yet.
+        case newUser
+        /// No goal, no swims.
+        case noGoal
+    }
+
+    var scenario: Scenario = .regular
+
+    func fetchDashboard() async throws -> HomeDashboard {
+        let now = Date()
+        let calendar = Calendar.current
+        switch scenario {
+        case .regular:
+            return HomeDashboard(
+                hasGoal: true,
+                cfloHistory: Self.sampleCFlo(now: now, calendar: calendar),
+                swims: Self.sampleSwims(months: 14, now: now, calendar: calendar)
+            )
+        case .newUser:
+            let today = calendar.startOfDay(for: now)
+            let swims = [0, 2].compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
+                .filter { calendar.isDate($0, equalTo: now, toGranularity: .month) }
+                .map { $0.addingTimeInterval(18 * 3600) }
+            return HomeDashboard(hasGoal: true, cfloHistory: [], swims: swims)
+        case .noGoal:
+            return .empty
+        }
+    }
+
+    /// Fictional swims: weekday-weighted, with a few quieter months, up to today.
+    static func sampleSwims(months: Int, now: Date, calendar: Calendar) -> [Date] {
+        var random = SeededRandom(seed: 0x5EED)
+        let today = calendar.startOfDay(for: now)
+        guard
+            let thisMonth = calendar.dateInterval(of: .month, for: now)?.start,
+            let start = calendar.date(byAdding: .month, value: -(months - 1), to: thisMonth)
+        else { return [] }
+        // Chance of a swim by weekday, Sunday first.
+        let weekdayChance = [0.25, 0.55, 0.15, 0.55, 0.15, 0.35, 0.45]
+
+        var swims: [Date] = []
+        var day = start
+        while day <= today {
+            let weekday = calendar.component(.weekday, from: day)
+            let month = calendar.component(.month, from: day)
+            let monthFactor = month % 5 == 0 ? 0.4 : 1.0
+            if random.next() < weekdayChance[weekday - 1] * monthFactor {
+                swims.append(day.addingTimeInterval(18 * 3600))
+            }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return swims
+    }
+
+    /// Fictional weekly C.Flo scores (not calculated), rising overall, latest week up.
+    static func sampleCFlo(now: Date, calendar: Calendar) -> [CFloEntry] {
+        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        let changes = [0, 38, 30, 21, 12, -7, 10, 9, 8, -4, 7, 6, 6, -8, 5, 5, 4, 4, -3, 4,
+                       3, 3, -5, 3, 3, 2, 3, -2, 2, 3]
+        var rating = 1000
+        return changes.enumerated().compactMap { index, change in
+            rating += change
+            let weeksAgo = changes.count - 1 - index
+            guard let week = calendar.date(byAdding: .day, value: -7 * weeksAgo, to: thisWeek) else { return nil }
+            return CFloEntry(weekStart: week, rating: rating)
+        }
+    }
+}
+
+/// Small deterministic generator so sample data looks the same on every run.
+private struct SeededRandom {
+    private var state: UInt64
+
+    init(seed: UInt64) { state = seed }
+
+    /// A value in 0..<1.
+    mutating func next() -> Double {
+        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return Double(state >> 11) / Double(UInt64(1) << 53)
+    }
+}

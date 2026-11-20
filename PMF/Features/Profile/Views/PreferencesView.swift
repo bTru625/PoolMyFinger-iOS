@@ -26,7 +26,7 @@ struct PreferencesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: PMFSpacing.l) {
                 appearanceCard
-                distanceCard
+                //distanceCard
                 postalCodeCard
             }
             .padding(PMFSpacing.l)
@@ -56,6 +56,7 @@ struct PreferencesView: View {
         .pmfCard(padding: PMFSpacing.l)
     }
 
+    /*
     private var distanceCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
             Text("Distance")
@@ -73,6 +74,7 @@ struct PreferencesView: View {
         }
         .pmfCard(padding: PMFSpacing.l)
     }
+     */
 
     private var postalCodeCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {

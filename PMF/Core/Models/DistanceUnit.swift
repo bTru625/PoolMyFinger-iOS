@@ -1,3 +1,4 @@
+//  LEGACY! Only using metres now. 
 //
 //  DistanceUnit.swift
 //  PMF
@@ -11,7 +12,7 @@ enum DistanceUnit: String, CaseIterable, Identifiable, Sendable {
     case metres
     case lengths
 
-    /// AppStorage key, shared by Preferences (sets it) and the Fitness tab (reads it).
+    /// AppStorage key, shared by Preferences (sets it) and the My Swims tab (reads it).
     static let storageKey = "distanceUnit"
 
     var id: String { rawValue }

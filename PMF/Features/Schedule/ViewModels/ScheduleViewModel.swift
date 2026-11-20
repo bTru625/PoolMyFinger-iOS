@@ -14,6 +14,9 @@ final class ScheduleViewModel {
     var filter = ScheduleFilter()
     /// Set by the search accessory's filter button; ScheduleListView presents the sheet.
     var isFilterSheetPresented = false
+    /// Swim Times navigation (pool detail, Plan a swim). RootView hides the search accessory
+    /// when anything is pushed.
+    var navigationPath = NavigationPath()
 
     /// Drives the badge on the filter button.
     var activeFilterCount: Int { filter.activeCount }

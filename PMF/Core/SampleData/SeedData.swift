@@ -9,7 +9,9 @@ import Foundation
 /// times are invented. Boroughs are real. Remove once the Supabase repository is wired up.
 ///
 /// A few slots are computed from `now`, so a pool is always "Free swim now" and another
-/// always has a "Next" time, whatever time you test at.
+/// always has a "Next" time, whatever time you test at. Closures and changed days are also
+/// relative to today. Coordinates are rough borough centres, not real pool locations, and
+/// the City link is montreal.ca's home page because the pools are fictional.
 enum PMFSeedData {
     static func pools(now: Date = Date(), calendar: Calendar = .current) -> [Pool] {
         let day: TimeInterval = 86_400
@@ -40,6 +42,13 @@ enum PMFSeedData {
             audience: .family
         )
 
+        // Closures and changed days, relative to today (pool detail notices).
+        let startOfToday = calendar.startOfDay(for: now)
+        func inDays(_ days: Int) -> Date {
+            calendar.date(byAdding: .day, value: days, to: startOfToday) ?? startOfToday
+        }
+        let cityPage = URL(string: "https://montreal.ca/")
+
         return [
             Pool(
                 name: "Piscine Test Ville-Marie",
@@ -48,7 +57,16 @@ enum PMFSeedData {
                 types: [.indoor],
                 slots: slots(everyDay, t(12), t(13, 30))
                     + slots(everyDay, t(17), t(18, 25), .adultsOnly),
-                lastVerified: now - day
+                lastVerified: now - day,
+                latitude: 45.5017,
+                longitude: -73.5673,
+                sourceURL: cityPage,
+                exceptions: [
+                    ScheduleException(date: inDays(1), kind: .closed, reason: "Maintenance"),
+                    ScheduleException(date: inDays(3), startMinutes: t(12), endMinutes: t(13, 30),
+                                      kind: .closed, reason: "Swim meet"),
+                    ScheduleException(date: inDays(10), kind: .closed, reason: "Holiday"),
+                ]
             ),
             Pool(
                 name: "Piscine Test Plateau",
@@ -56,7 +74,10 @@ enum PMFSeedData {
                 region: Region(name: "Le Plateau-Mont-Royal"),
                 types: [.indoor],
                 slots: slots(weekend, t(10), t(11, 30), .family),
-                lastVerified: now - day
+                lastVerified: now - day,
+                latitude: 45.5225,
+                longitude: -73.5800,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Piscine Test Rosemont (extérieure)",
@@ -64,7 +85,10 @@ enum PMFSeedData {
                 region: Region(name: "Rosemont–La Petite-Patrie"),
                 types: [.outdoor],
                 slots: slots(everyDay, t(13), t(17)),
-                lastVerified: now - 7 * day // stale: more than 5 days
+                lastVerified: now - 7 * day, // stale: more than 5 days
+                latitude: 45.5430,
+                longitude: -73.5880,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Aquacentre Test Côte-des-Neiges",
@@ -73,7 +97,10 @@ enum PMFSeedData {
                 types: [.indoor, .outdoor],
                 slots: slots(weekdays, t(6, 30), t(8))
                     + slots(weekdays, t(20), t(21, 30), .seniors),
-                lastVerified: now - 3 * day
+                lastVerified: now - 3 * day,
+                latitude: 45.4930,
+                longitude: -73.6290,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Piscine Test Villeray (nage en cours)",
@@ -81,7 +108,10 @@ enum PMFSeedData {
                 region: Region(name: "Villeray–Saint-Michel–Parc-Extension"),
                 types: [.indoor],
                 slots: slots(weekdays, t(7), t(8, 30)) + [liveSlot],
-                lastVerified: now - 2 * day
+                lastVerified: now - 2 * day,
+                latitude: 45.5480,
+                longitude: -73.6150,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Piscine Test Verdun (bientôt)",
@@ -89,7 +119,10 @@ enum PMFSeedData {
                 region: Region(name: "Verdun"),
                 types: [.indoor],
                 slots: [soonSlot] + slots(weekend, t(14), t(15)),
-                lastVerified: now - day
+                lastVerified: now - day,
+                latitude: 45.4580,
+                longitude: -73.5700,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Piscine Test Sud-Ouest",
@@ -98,7 +131,10 @@ enum PMFSeedData {
                 types: [.indoor],
                 slots: slots([2, 4, 6], t(12), t(13), .allAges)
                     + slots([3, 5], t(19), t(20, 30), .allAges),
-                lastVerified: now - 2 * day
+                lastVerified: now - 2 * day,
+                latitude: 45.4780,
+                longitude: -73.5800,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Piscine Test Ahuntsic (fermée)",
@@ -107,6 +143,7 @@ enum PMFSeedData {
                 types: [.outdoor],
                 slots: [], // no free swim at all, and stale
                 lastVerified: now - 9 * day
+                // No location or City link: tests the fallbacks in pool detail.
             ),
             Pool(
                 name: "Piscine Test Anjou",
@@ -115,7 +152,14 @@ enum PMFSeedData {
                 types: [.indoor],
                 slots: slots(everyDay, t(9), t(10), .family)
                     + slots(everyDay, t(15, 30), t(17)),
-                lastVerified: now - day
+                lastVerified: now - day,
+                latitude: 45.6050,
+                longitude: -73.5600,
+                sourceURL: cityPage,
+                exceptions: [
+                    ScheduleException(date: inDays(2), startMinutes: t(9, 30), endMinutes: t(10),
+                                      kind: .modified, reason: "Shorter session"),
+                ]
             ),
             Pool(
                 name: "Piscine Test LaSalle",
@@ -124,7 +168,10 @@ enum PMFSeedData {
                 types: [.indoor],
                 slots: slots(weekdays, t(12), t(13), .adultsOnly)
                     + slots(weekend, t(8), t(9, 30)),
-                lastVerified: now - 4 * day
+                lastVerified: now - 4 * day,
+                latitude: 45.4300,
+                longitude: -73.6300,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Piscine Test Hochelaga",
@@ -132,7 +179,10 @@ enum PMFSeedData {
                 region: Region(name: "Mercier–Hochelaga-Maisonneuve"),
                 types: [.indoor],
                 slots: slots([7], t(13), t(15)),
-                lastVerified: now - 2 * day
+                lastVerified: now - 2 * day,
+                latitude: 45.5500,
+                longitude: -73.5400,
+                sourceURL: cityPage
             ),
             Pool(
                 name: "Piscine Test Saint-Laurent",
@@ -140,7 +190,10 @@ enum PMFSeedData {
                 region: Region(name: "Saint-Laurent"),
                 types: [.indoor],
                 slots: slots(everyDay, t(21), t(22), .adultsOnly),
-                lastVerified: now - day
+                lastVerified: now - day,
+                latitude: 45.5070,
+                longitude: -73.6930,
+                sourceURL: cityPage
             ),
         ]
     }

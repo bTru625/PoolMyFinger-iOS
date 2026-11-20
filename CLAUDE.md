@@ -2,7 +2,7 @@
 
 Shared context for everyone working on this repo and for their AI coding tools. Claude Code loads this file automatically. Read all of it before changing code.
 
-- **Owner of this file:** Brett (frontend / iOS lead). Last updated 2026-11-18.
+- **Owner of this file:** Brett (frontend / iOS lead). Last updated 2026-11-20.
 - **Decisions here are agreed.** Do not change a decision in code without agreeing it with the team. Items marked **TBD** are not decided: do not build on a guess. Ask, or build the part that does not depend on the answer.
 - **If you change this file**, add a line to the Changelog at the bottom (date, who, what changed), so the team can see what moved.
 
@@ -34,20 +34,24 @@ Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free p
 - Xcode **synchronized folders**: files created on disk under `PMF/` and `PMFTests/` appear in Xcode automatically. Do not hand-edit `project.pbxproj` to add files.
 - UI strings are in **English for now**. Whether launch is French, English or both is TBD, so don't hard-code assumptions that block localization later.
 
-## 3. What is built today (2026-11-18)
+## 3. What is built today (2026-11-20)
 
 **Working (on seed data):**
 
-- `App/RootView.swift`: tab bar. Signed in: Home, Swim Times, Fitness, Profile. Guest: Swim Times and Profile only. Signed-in users open on Home, guests on Swim Times. The Swim Times search bar sits in the tab bar's bottom accessory.
+- `App/RootView.swift`: tab bar. Signed in: Home, Swim Times, My Swims, Profile. Guest: Swim Times and Profile only. Signed-in users open on Home, guests on Swim Times. The tab bar's bottom accessory holds the Swim Times search bar on the Swim Times list and the "Log a swim" button on the My Swims root, and is hidden on anything pushed in those tabs.
 - `App/AppSession.swift`: `@Observable` with `mode` = `.restoring` (launch), `.guest` or `.signedIn`, plus the signed-in `user`. It follows Supabase Auth from launch (`follow(_:)`). Any feature opens the sign-in flow with `showAuth(.logIn / .signUp)` and signs out with `signOut()`, without importing the Auth feature.
 - Auth (section 6): screens A1–A5 in `Features/Auth/Views` (`AuthFlowView` holds them in one stack, shown full screen by `RootView`), `AuthViewModel`, `AuthValidation` (email, username, password and code rules), `AuthService` with `SupabaseAuthService` (and `PreviewAuthService` for previews). A1 shows once on first launch. Guests get Log in at the top of Swim Times and Log in / Sign up in Profile; signed-in users get Sign out in Profile. Not built yet: A6 goal setup, the username availability check, P7 delete account.
 - Backend calls (`Core/Networking`): `APIClient` sends an `Endpoint<Response>` (method, path, query, JSON body, response type) to the FastAPI backend, adds `Authorization: Bearer <token>` from the Supabase session (`AccessTokenProvider`), refreshes the token and retries once on a 401, and turns failures into `APIError` (not signed in, unauthorized, offline, HTTP status with FastAPI's `detail`, decoding). `JSONCoding` converts snake_case keys and ISO 8601 timestamps. Features add their endpoints with `extension Endpoint where Response == ...` next to their repository and get the client from `@Environment(\.apiClient)`. First endpoint: `GET /me` (`Endpoint+Me.swift`), checked from a debug-only card in Profile.
 - Swim Times: `ScheduleListView`, `PoolCardView`, `ScheduleSearchAccessory` (search + filter button with count badge), `ScheduleFilterSheet` / `ScheduleFilterView`, `ScheduleFilter` (filter state and matching), `ScheduleViewModel` (search, filters, default sort).
+- Pool detail (S4): tapping a pool card pushes `PoolDetailView` (`PoolDetailViewModel` builds the seven days from today, with slot states Now / Ended / Cancelled, whole-day closures, partial closures and changed hours, plus "Coming up" changes after the week). Header with map preview (MapKit, static, only when the pool has coordinates), Directions (Apple Maps, by coordinates or address), last-confirmed note and stale warning, City page link, Report a problem (placeholder page, form TBD), data credit. Signed in: plannable slots push `PlanSwimRequest`; guests see plain times. The search accessory hides while anything is pushed on Swim Times (`ScheduleViewModel.navigationPath`).
+- Home (H1, part): `Features/Home/Views/HomeView` with `HomeViewModel` and `HomeRepository` (`SampleHomeRepository`, fictional data, scenarios regular / new user / no goal). `CFloCard` shows the C.Flo score with a "?" hint button that opens `CFloInfoSheet` (bottom sheet). **The app does not calculate C.Flo**: the score comes from the data (where it's calculated is not decided). Under it, a phrase from `CFloPhrases` by trend (rising, steady, falling; placeholder phrases, `TODO`), hidden entirely when there's no C.Flo history. `ConsistencyTrackerCard`: Month tab (default) is a calendar grid with a circle per day, filled when the user swam, faded day numbers, today ringed; Lifetime tab is a Swift Charts bar chart of swims per month (current month faded, y axis to best month + 1, scrolls sideways past 6 months, tap a bar to see its count).
+- My Swims (F1): `Features/MySwims/Views/MySwimsView` (empty for now) with `MySwimsViewModel` (navigation path). "Log a swim" is `LogSwimAccessory` in the tab bar's bottom accessory; when the tab bar collapses on scroll, the system moves it down beside the collapsed tab button at the same height. It pushes `LogSwimView` (F5), which is blank with a `TODO`.
+- Plan a swim (S5) is a **placeholder** (`Features/Planner/Views/PlanSwimView`) showing the pool and slot. Features open it with a `PlanSwimRequest` navigation value (`Core/Models`); `RootView` supplies the screen through `@Environment(\.planSwimDestination)` (`Core/Navigation`), so Schedule (and later Home) don't import Planner.
 - `Features/Schedule/Repository/ScheduleRepository.swift`: protocol `ScheduleRepository` with `SampleScheduleRepository` reading `Core/SampleData/SeedData.swift`. **Seed data is fictional** ("Piscine Test ...") and must be removed once the Supabase repository exists.
-- Models with real code: `Pool` (with `status(at:)` and the 5-day `isStale(at:)` rule), `FreeSwimSlot`, `Region`, `PoolType` (indoor, outdoor), `SwimmerType`.
+- Models with real code: `Pool` (with `status(at:)`, the 5-day `isStale(at:)` rule, optional latitude/longitude, `sourceURL` and `exceptions`), `ScheduleException` (closed or modified, all day or a time range), `PlanSwimRequest`, `FreeSwimSlot`, `Region`, `PoolType` (indoor, outdoor), `SwimmerType`. Seed pools now have rough borough-centre coordinates, a montreal.ca link and a few closures relative to today.
 - Design system (section 5) and `ProfileView` with a Light / Dark / System appearance picker.
 
-**Empty placeholders** (file exists, no code): `ScheduleCache`, `Features/Calendar`, `Features/Planner`, the SwimLog view models and repository, `PoolDetailViewModel`, and the models `Profile`, `Schedule`, `ScheduleException`, `ScheduledSwim`, `SwimBuddy`, `SwimSession`, `CalendarConnection`, `FreeWindow`, `BusyInterval`, plus `DurationFormatter` and `DistanceFormatter`. `HomeView`, `SwimLogListView`, `LogSwimView`, `SwimProgressView`, `PoolDetailView` and the Planner views are stubs.
+**Empty placeholders** (file exists, no code): `ScheduleCache`, `Features/Calendar`, `Features/Planner`, the My Swims repository, and the models `Profile`, `Schedule`, `ScheduledSwim`, `SwimBuddy`, `SwimSession`, `CalendarConnection`, `FreeWindow`, `BusyInterval`, plus `DurationFormatter` and `DistanceFormatter`. `MySwimsView`, `LogSwimView` and `SwimProgressView` are stubs. Home's next swim, goal progress, upcoming swims and log prompt are not built yet. The pool card list doesn't use closures yet ("Closed today" status is not built).
 
 `ScheduleMapView` exists but a map view is **not in Phase 1**.
 
@@ -60,10 +64,10 @@ PMF/
 ├── App/            PMFApp, RootView, AppSession
 ├── Features/
 │   ├── Auth/       Views, ViewModels, Models (AuthValidation), Services (AuthService, SupabaseAuthService, SupabaseClient+Shared)
-│   ├── Home/       Views
+│   ├── Home/       Views, ViewModels, Models (HomeDashboard, CFloPhrases), Repository
 │   ├── Schedule/   Swim Times + pool detail: Views, ViewModels, Models (ScheduleFilter), Repository
 │   ├── Planner/    Plan a swim, buddy requests: Views, ViewModels, Repository
-│   ├── SwimLog/    Fitness tab: logging, history, progress, goals
+│   ├── MySwims/    My Swims tab: logging, history, progress, goals (Views, ViewModels, Models)
 │   ├── Calendar/   CalendarService protocol + provider implementations
 │   └── Profile/    Views, ViewModels, Repository (account, Preferences, Swim Buddies, About)
 ├── Core/
@@ -71,6 +75,7 @@ PMF/
 │   ├── Networking/ backend client: APIClient, Endpoint (+ one file per shared endpoint), APIError, JSONCoding
 │   ├── SampleData/ SeedData: fictional data for UI work (temporary)
 │   ├── Services/   AccountActions (sign out and delete account; implemented by Auth)
+│   ├── Navigation/ PlanSwimDestination (opens Plan a swim without importing Planner)
 │   └── Persistence/ScheduleCache (offline schedules)
 ├── DesignSystem/   Theme, Components, Formatters (UI only)
 └── Resources/      localization later
@@ -133,7 +138,7 @@ Use these instead of raw values. Files are in `DesignSystem/`.
 
 Screen IDs (A1, S4, H3 ...) match the team's wireframes and the Notion screens list.
 
-**Navigation:** four bottom tabs when signed in (Home, Swim Times, Fitness, Profile); two for guests (Swim Times, Profile).
+**Navigation:** four bottom tabs when signed in (Home, Swim Times, My Swims, Profile); two for guests (Swim Times, Profile). The My Swims tab was called Fitness until 2026-11-20; screen IDs keep the F prefix.
 
 ### 7.1 Swim Times (tab; open to guests)
 
@@ -170,7 +175,7 @@ Header with icon, borough, indoor or outdoor, address, small map preview and Dir
 
 ### 7.4 Home (tab, signed in)
 
-- **H1:** "Next swim" card (pool, time, countdown, Directions, "with [buddy]" when paired); weekly goal ring plus "Goal met 9 of the last 12 weeks" (no streak resets, no red); upcoming swims; after a planned swim ends, "Did you swim at Pool X today? Log it" with details prefilled.
+- **H1:** C.Flo score at the top, with a "?" hint button that opens a short explanation in a bottom sheet; an encouraging phrase under it based on how C.Flo is changing (no phrase, and no space, without C.Flo history); a consistency tracker with Month (calendar grid, filled circle on swim days) and Lifetime (bar chart of swims per month, current month faded, scrolls sideways, y axis to best month + 1) tabs; "Next swim" card (pool, time, countdown, Directions, "with [buddy]" when paired); weekly goal ring plus "Goal met 9 of the last 12 weeks" (no streak resets, no red); upcoming swims; after a planned swim ends, "Did you swim at Pool X today? Log it" with details prefilled.
 - **H2:** in-app calendar of saved swims, opened from an icon at the top of Home.
 - **H3 Swim detail:** edit, directions, cancel, send swim request. Shows "Schedule changed – check" when a schedule change or closure affects the swim.
 - **H4:** send a swim request to one Swim Buddy for one date.
@@ -178,9 +183,9 @@ Header with icon, borough, indoor or outdoor, address, small map preview and Dir
 - **H6** empty state: "Nothing planned yet" with a Find a swim button.
 - Until push notifications exist, changes to a paired swim show as an in-app notice on next open (TBD).
 
-### 7.5 Fitness (tab, signed in)
+### 7.5 My Swims (tab, signed in)
 
-- **F1:** "Log a swim" button on top; switcher below: Progress (default), History, Goals. (Switcher vs tabs is TBD.)
+- **F1:** "Log a swim" button in the tab bar's bottom accessory, above the tab bar (drops down beside the collapsed tab button when the tab bar minimizes on scroll); Progress (default), History, Goals on the page. (Switcher vs tabs is TBD.)
 - **Progress:** week summary cards (swims, distance, time), distance chart by week, month and year, pace per 100 m (only exercises with both distance and time), stroke breakdown. Metrics will be reviewed after testing.
 - **F2 / F7 History:** list of logged swims, detail, edit and delete.
 - **F3 / F4 Goals:** several active goals. Phase 1 types: swims per week, metres per week. Goal pause is TBD.
@@ -207,7 +212,7 @@ Header with icon, borough, indoor or outdoor, address, small map preview and Dir
 
 ### 7.8 Phase 2 (for awareness; don't build yet)
 
-- **Apple Health (L1, L4, L5):** connect from Profile or Fitness; reads swimming workouts only (pool and unknown location; no heart rate or calories); import last 90 days or only new swims. Imported swims are read-only, tagged "Apple Health" and complete a matching planned swim. Overlap with a hand-logged swim asks "Same swim?" and keeps the wearable version. Raw workout data stays on the phone; only summaries sync.
+- **Apple Health (L1, L4, L5):** connect from Profile or My Swims; reads swimming workouts only (pool and unknown location; no heart rate or calories); import last 90 days or only new swims. Imported swims are read-only, tagged "Apple Health" and complete a matching planned swim. Overlap with a hand-logged swim asks "Same swim?" and keeps the wearable version. Raw workout data stays on the phone; only summaries sync.
 - **Leaderboards (L2, L3):** single opt-in switch in Profile (appear and see). Swim Buddies board only at launch. Only Apple Health swims count. Ranking metric is TBD.
 
 ## 8. Backend: what the frontend expects
@@ -246,7 +251,7 @@ Do not build past these without checking with Brett and the team.
 - Log in with username as well as email?
 - Push notifications and device tokens.
 - Report a problem form design.
-- Goal pause; Fitness secondary navigation (switcher vs tabs); Progress metrics review.
+- Goal pause; My Swims secondary navigation (switcher vs tabs); Progress metrics review.
 - Whether the "Swim now" chip and Home calendar icon stay (clutter check).
 - Repeating swims with a buddy beyond one date; larger group swims (Phase 3).
 - "Seniors" swimmer type depends on the data.
@@ -269,6 +274,10 @@ Do not build past these without checking with Brett and the team.
 
 ## Changelog
 
+- 2026-11-20 (Brett, via Claude): Home H1 started: C.Flo card with hint sheet, C.Flo phrase (placeholders), consistency tracker (Month grid, Lifetime chart) on sample data. No C.Flo calculation in the app (sections 3, 4, 7.4).
+
+- 2026-11-20 (Brett, via Claude): the Fitness tab is renamed **My Swims** (tab, docs, `Features/SwimLog` → `Features/MySwims`, `SwimLogListView` → `MySwimsView`). "Log a swim" moved from the top of F1 to the tab bar's bottom accessory, pushing a blank `LogSwimView` (sections 3, 4, 7, 9).
+- 2026-11-20 (Brett, via Claude): pool detail S4 built on seed data, with a Plan a swim placeholder (section 3). New `ScheduleException` and `PlanSwimRequest` models, `Pool` gains coordinates, `sourceURL` and exceptions, and `Core/Navigation/PlanSwimDestination` (section 4). `AboutDataSheet` moved to its own file.
 - 2026-11-18 (Shayan, via Claude): folder tidy-up, no code changes (sections 2, 3, 4): `SeedData` to `Core/SampleData/`, the Supabase client to `Features/Auth/Services/SupabaseClient+Shared.swift`, `AuthValidation` and `ScheduleFilter` to their feature's `Models/`, and `PMFTests/` folders now mirror `PMF/`.
 - 2026-11-18 (Shayan, via Claude): backend API client in `Core/Networking` with `API_BASE_URL` config (sections 2, 3 and 4).
 - 2026-11-18 (Shayan, via Claude): email codes are 8 digits (Supabase's Email OTP Length), entered in 8 boxes; auth emails go through custom SMTP (Resend) (section 6). Section 3 updated for the auth screens and `AppSession`.
