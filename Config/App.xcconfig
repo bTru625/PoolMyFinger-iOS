@@ -10,5 +10,10 @@
 // "//" starts a comment in xcconfig files, hence the $() between the slashes.
 API_BASE_URL = http:/$()/localhost:8000
 
+// Debug builds only: the reason iOS shows when the app first reaches a server on the local
+// network (a teammate's Mac running the backend). Release builds talk to the hosted backend
+// over https, so they don't need it and don't get it.
+INFOPLIST_KEY_NSLocalNetworkUsageDescription[config=Debug] = Pool My Finger connects to a development server on your local network while it's being built and tested.
+
 // Included last so its values override the ones above.
 #include? "Secrets.xcconfig"
