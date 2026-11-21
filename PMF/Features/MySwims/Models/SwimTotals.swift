@@ -1,18 +1,9 @@
 //
-//  LoggedSwim.swift
+//  SwimTotals.swift
 //  PMF
 //
 
 import Foundation
-
-/// One logged swim, reduced to what My Swims totals need.
-// TODO: Replace with the real `SwimSession` model (manual swim log, CLAUDE.md section 8) when
-// Log a swim (F5) is built; the totals can then sum its exercises.
-struct LoggedSwim: Hashable, Sendable {
-    var date: Date
-    var minutes: Int
-    var metres: Int
-}
 
 /// Totals over a period, for the My Swims summary cards.
 struct SwimTotals: Hashable, Sendable {
@@ -26,11 +17,12 @@ struct SwimTotals: Hashable, Sendable {
         self.metres = metres
     }
 
-    init(_ logged: [LoggedSwim]) {
+    /// Time is each swim's total (exercises plus counted rest, or the typed total time).
+    init(_ sessions: [SwimSession]) {
         self.init(
-            swims: logged.count,
-            minutes: logged.reduce(0) { $0 + $1.minutes },
-            metres: logged.reduce(0) { $0 + $1.metres }
+            swims: sessions.count,
+            minutes: sessions.reduce(0) { $0 + $1.totalMinutes },
+            metres: sessions.reduce(0) { $0 + $1.totalMetres }
         )
     }
 

@@ -12,8 +12,9 @@ final class MySwimsViewModel {
     /// My Swims navigation. Pushed screens cover the "Log a swim" button, which belongs to the root.
     var navigationPath = NavigationPath()
 
-    private(set) var swims: [LoggedSwim] = []
-    private let repository: MySwimsRepository
+    private(set) var sessions: [SwimSession] = []
+    /// Shared with Log a swim, which saves through it.
+    let repository: MySwimsRepository
 
     init(repository: MySwimsRepository = SampleMySwimsRepository()) {
         self.repository = repository
@@ -21,7 +22,7 @@ final class MySwimsViewModel {
 
     func load() async {
         // TODO: Show an error state when loading fails once swims come from the backend.
-        swims = (try? await repository.fetchSwims()) ?? []
+        sessions = (try? await repository.fetchSessions()) ?? []
     }
 
     /// Opens Log a swim (F5).
@@ -41,6 +42,6 @@ final class MySwimsViewModel {
 
     private func totals(in component: Calendar.Component, containing date: Date, calendar: Calendar) -> SwimTotals {
         guard let interval = calendar.dateInterval(of: component, for: date) else { return SwimTotals() }
-        return SwimTotals(swims.filter { interval.contains($0.date) })
+        return SwimTotals(sessions.filter { interval.contains($0.startedAt) })
     }
 }

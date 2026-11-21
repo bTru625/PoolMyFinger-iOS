@@ -21,17 +21,20 @@ struct MySwimsViewModelTests {
         calendar.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 12))!
     }
 
-    private func swim(_ day: Int, month: Int = 11, minutes: Int, metres: Int) -> LoggedSwim {
-        LoggedSwim(
-            date: calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 18))!,
-            minutes: minutes,
-            metres: metres
+    /// A quick log: one Mixed exercise with this distance and time.
+    private func swim(_ day: Int, month: Int = 11, minutes: Int, metres: Int) -> SwimSession {
+        SwimSession(
+            startedAt: calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 18))!,
+            items: [.exercise(SwimExercise(metres: metres, durationSeconds: minutes * 60))]
         )
     }
 
     private struct FixedRepository: MySwimsRepository {
-        let swims: [LoggedSwim]
-        func fetchSwims() async throws -> [LoggedSwim] { swims }
+        let swims: [SwimSession]
+        func fetchSessions() async throws -> [SwimSession] { swims }
+        func saveSession(_ session: SwimSession) async throws {}
+        func fetchPlannedSwims() async throws -> [ScheduledSwim] { [] }
+        func fetchPools() async throws -> [Pool] { [] }
     }
 
     @Test func totalsSplitByWeekAndMonth() async {

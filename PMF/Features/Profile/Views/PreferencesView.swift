@@ -5,11 +5,11 @@
 
 import SwiftUI
 
-/// P3. Appearance, metres or lengths, and a default postal code. Everything here is saved on
-/// the phone only, so guests get the same screen.
+/// P3. Appearance and a default postal code. Everything here is saved on the phone only, so
+/// guests get the same screen. Distances are always in metres (lengths were dropped on
+/// 2026-11-21), so there is no distance unit setting.
 struct PreferencesView: View {
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
-    @AppStorage(DistanceUnit.storageKey) private var distanceUnit: DistanceUnit = .metres
     @AppStorage(PostalCode.storageKey) private var savedPostalCode = ""
 
     @State private var postalCodeText = ""
@@ -26,7 +26,6 @@ struct PreferencesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: PMFSpacing.l) {
                 appearanceCard
-                //distanceCard
                 postalCodeCard
             }
             .padding(PMFSpacing.l)
@@ -55,26 +54,6 @@ struct PreferencesView: View {
         }
         .pmfCard(padding: PMFSpacing.l)
     }
-
-    /*
-    private var distanceCard: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text("Distance")
-                .font(.headline)
-                .foregroundStyle(PMFColor.text)
-            Picker("Distance", selection: $distanceUnit) {
-                ForEach(DistanceUnit.allCases) { unit in
-                    Text(unit.title).tag(unit)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text("One length is the length of the pool: 25 m unless you change it when you log a swim.")
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
-        }
-        .pmfCard(padding: PMFSpacing.l)
-    }
-     */
 
     private var postalCodeCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {

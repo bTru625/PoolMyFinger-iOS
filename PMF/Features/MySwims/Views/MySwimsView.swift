@@ -31,7 +31,9 @@ struct MySwimsView: View {
             .navigationDestination(for: MySwimsRoute.self) { route in
                 switch route {
                 case .logSwim:
-                    LogSwimView()
+                    LogSwimView(repository: viewModel.repository) {
+                        await viewModel.load()
+                    }
                 }
             }
         }
