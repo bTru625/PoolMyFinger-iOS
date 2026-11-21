@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Update info: change the username or the password. Two separate cards, each with its own
+/// Username and Password: change the username or the password. Two separate cards, each with its own
 /// Save button, so people do one thing at a time. Signed in only.
 struct UpdateInfoView: View {
     let viewModel: ProfileViewModel
@@ -36,7 +36,7 @@ struct UpdateInfoView: View {
             .padding(PMFSpacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle("Update Info")
+        .navigationTitle("Username and Password")
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
     }

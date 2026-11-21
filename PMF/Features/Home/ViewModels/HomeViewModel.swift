@@ -117,6 +117,20 @@ final class HomeViewModel {
 
     var hasGoal: Bool { dashboard.hasGoal }
 
+    /// Shows `goal` (from the shared `GoalStore`) as the swimmer's goal, in place of the one in
+    /// the dashboard data. Called after loading and whenever the goal is saved.
+    func applyGoal(_ goal: WeeklyGoal?) {
+        let kindChanged = dashboard.weeklyGoal?.kind != goal?.kind
+        dashboard.weeklyGoal = goal
+        if kindChanged {
+            allTimeChart = AllTimeChart.defaultChart(for: goal?.kind)
+        }
+        #if DEBUG
+        // A real goal change wins over the debug switch.
+        debugHasGoal = nil
+        #endif
+    }
+
     #if DEBUG
     /// Debug builds only: nil uses the data; true or false forces Home's top card into its
     /// goal or no-goal version, whatever the data says.

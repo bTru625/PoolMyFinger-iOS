@@ -15,6 +15,8 @@ struct RootView: View {
     @State private var scheduleViewModel = ScheduleViewModel()
     /// Owns My Swims navigation (the tab pushes Log a swim through it).
     @State private var mySwimsViewModel = MySwimsViewModel()
+    /// The swimmer's weekly goal, shared by Home, Profile and the goal sheet.
+    @State private var goalStore = GoalStore()
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     var body: some View {
@@ -62,6 +64,12 @@ struct RootView: View {
         .environment(\.planSwimDestination, PlanSwimDestination { request in
             AnyView(PlanSwimView(request: request))
         })
+        // Home and Profile open the set / edit goal sheet through this, without importing
+        // My Swims.
+        .environment(\.goalSheetDestination, GoalSheetDestination {
+            AnyView(GoalSheet())
+        })
+        .environment(goalStore)
         // Home's Next swim card opens its pool through this, without importing Schedule.
         .environment(\.poolDetailDestination, PoolDetailDestination { poolID in
             AnyView(PoolDetailByIDView(poolID: poolID))
@@ -71,7 +79,11 @@ struct RootView: View {
             normalizeSelection()
             showWelcomeOnFirstLaunch()
         }
-        .onChange(of: session.mode) { _, _ in normalizeSelection() }
+        .onChange(of: session.mode) { _, mode in
+            normalizeSelection()
+            // A guest has no goal; the next sign-in loads it again.
+            if mode != .signedIn { goalStore.reset() }
+        }
         .fullScreenCover(item: authPrompt) { prompt in
             AuthFlowView(start: prompt.flowStart, auth: auth) {
                 session.authPrompt = nil

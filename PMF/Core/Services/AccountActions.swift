@@ -3,7 +3,7 @@
 //  PMF
 //
 //  The account actions the Profile tab needs from auth: sign out, delete account (P7), and
-//  update username or password (Update info).
+//  update username or password (Profile's Username and Password screen).
 //  It lives in Core so Profile doesn't import the Auth feature.
 //
 

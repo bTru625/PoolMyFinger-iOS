@@ -16,6 +16,10 @@ struct ProfileView: View {
     @State private var isConfirmingSignOut = false
     @State private var isSigningOut = false
     @State private var signOutErrorMessage: String?
+    /// The shared goal; nil in previews that don't set one (the goal row then reads "Add Goal").
+    @Environment(GoalStore.self) private var goals: GoalStore?
+    @Environment(\.goalSheetDestination) private var goalSheet
+    @State private var isShowingGoalSheet = false
 
     /// Pass view models to inject test data; nil uses the defaults. (They're created in the body
     /// because default argument values aren't main-actor isolated, but the view models are.)
@@ -41,6 +45,7 @@ struct ProfileView: View {
             .pmfScreenBackground()
             .refreshable { await loadIfSignedIn() }
             .task(id: session.mode) { await loadIfSignedIn() }
+            .sheet(isPresented: $isShowingGoalSheet) { goalSheet() }
             .confirmationDialog("Sign out?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
                 Button("Sign Out", role: .destructive) {
                     Task { await signOut() }
@@ -82,10 +87,15 @@ struct ProfileView: View {
         .buttonStyle(.plain)
 
         ProfileSection {
+            goalRow
+        }
+        .buttonStyle(.plain)
+
+        ProfileSection {
             NavigationLink {
                 UpdateInfoView(viewModel: viewModel)
             } label: {
-                ProfileRow(title: "Update info", systemImage: "person.crop.circle")
+                ProfileRow(title: "Username and Password", systemImage: "person.crop.circle")
             }
             NavigationLink {
                 PreferencesView()
@@ -122,6 +132,20 @@ struct ProfileView: View {
         #if DEBUG
         APICheckCard()
         #endif
+    }
+
+    /// "Edit My Goal" with the current goal, or "Add Goal" when there is none. Opens the goal sheet.
+    private var goalRow: some View {
+        Button {
+            isShowingGoalSheet = true
+        } label: {
+            ProfileRow(
+                title: goals?.hasGoal == true ? "Edit My Goal" : "Add Goal",
+                systemImage: "target",
+                value: goals?.goal?.summary
+            )
+        }
+        .accessibilityHint("Opens the weekly goal sheet")
     }
 
     /// "1 New Request" / "3 New Requests"; nil (no badge) when there are none.
@@ -226,6 +250,7 @@ struct ProfileView: View {
         }
         await viewModel.load()
         await buddiesViewModel.load()
+        await goals?.loadIfNeeded()
     }
 
     private func signOut() async {
@@ -290,6 +315,15 @@ private struct APICheckCard: View {
 #Preview("Signed in") {
     ProfileView()
         .environment(AppSession(mode: .signedIn))
+        .environment(GoalStore())
+        .environment(\.goalSheetDestination, GoalSheetDestination { AnyView(GoalSheet()) })
+}
+
+#Preview("Signed in, no goal") {
+    ProfileView()
+        .environment(AppSession(mode: .signedIn))
+        .environment(GoalStore(repository: SampleGoalRepository(goal: nil)))
+        .environment(\.goalSheetDestination, GoalSheetDestination { AnyView(GoalSheet()) })
 }
 
 #Preview("Guest") {

@@ -6,12 +6,14 @@
 import SwiftUI
 
 /// Tab 1 (signed-in users), H1. Built so far: the welcome line; one top card (C.Flo with the
-/// Next swim or the weekly goal ring, a "Set a goal" button when there's no goal, and the
+/// Next swim or the weekly goal ring, a "Set myself a goal" button when there's no goal, and the
 /// expandable upcoming swims); and the consistency tracker. Still to come: the log prompt.
 struct HomeView: View {
     @State private var viewModel: HomeViewModel
-    // TODO: Remove with the placeholder alert once goal setup exists.
-    @State private var isShowingGoalPlaceholder = false
+    /// The shared goal; nil in previews that don't set one (they use the sample dashboard's goal).
+    @Environment(GoalStore.self) private var goals: GoalStore?
+    @Environment(\.goalSheetDestination) private var goalSheet
+    @State private var isShowingGoalSheet = false
 
     init(viewModel: HomeViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -39,7 +41,7 @@ struct HomeView: View {
 
     /// One container card, in one of two versions. The C.Flo column is always at the top left.
     /// - With a weekly goal: the goal ring on the right, then the Next swim row.
-    /// - Without one: the Next swim square on the right, then a "Set a goal" button.
+    /// - Without one: the Next swim square on the right, then a "Set myself a goal" button.
     /// Either way the expandable Upcoming swims list closes the card (only when there are
     /// planned swims after the next one).
     private func topCard(now: Date) -> some View {
@@ -60,9 +62,8 @@ struct HomeView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 // On the card's own surface, no background of its own.
-                Button("Set a goal for this week") {
-                    // TODO: Open goal setup (A6 / F4) once it is built.
-                    isShowingGoalPlaceholder = true
+                Button("Set myself a goal") {
+                    isShowingGoalSheet = true
                 }
                 .buttonStyle(.pmfSecondary)
             }
@@ -122,12 +123,21 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
         }
-        .task { await viewModel.load() }
-        .alert("Goals are coming soon", isPresented: $isShowingGoalPlaceholder) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Setting a weekly goal isn't available yet.")
+        .task {
+            await viewModel.load()
+            if let goals {
+                await goals.loadIfNeeded()
+                viewModel.applyGoal(goals.goal)
+            }
         }
+        .onChange(of: goals?.goal) { _, goal in
+            guard goals?.hasLoaded == true else { return }
+            viewModel.applyGoal(goal)
+        }
+        .sheet(isPresented: $isShowingGoalSheet, onDismiss: {
+            // Also covers saving the same goal again, which doesn't trigger onChange.
+            if let goals, goals.hasLoaded { viewModel.applyGoal(goals.goal) }
+        }) { goalSheet() }
     }
 }
 
@@ -149,4 +159,10 @@ struct HomeView: View {
 
 #Preview("No goal") {
     HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .noGoal)))
+}
+
+#Preview("No goal, set one (goal sheet)") {
+    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .noGoal)))
+        .environment(GoalStore(repository: SampleGoalRepository(goal: nil)))
+        .environment(\.goalSheetDestination, GoalSheetDestination { AnyView(GoalSheet()) })
 }
