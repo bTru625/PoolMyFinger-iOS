@@ -369,3 +369,11 @@ struct MonthTotalsTests {
         #expect(month.metres == 2500)
     }
 }
+
+struct CFloPhraseLengthTests {
+    @Test func everyPlaceholderPhraseFitsTheCard() {
+        let phrases = CFloPhrases.placeholders.values.flatMap { $0 }
+        #expect(!phrases.isEmpty)
+        #expect(phrases.allSatisfy { $0.count <= CFloPhrases.maxLength })
+    }
+}

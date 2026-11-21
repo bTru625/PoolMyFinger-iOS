@@ -14,6 +14,10 @@ enum CFloTrend: Hashable, Sendable {
 
 /// The encouraging line under the C.Flo score on Home.
 enum CFloPhrases {
+    /// The most characters a phrase can have. The phrase card on Home is about 150 pt wide
+    /// and three lines tall in 13 pt italic text, which holds around 60 characters.
+    static let maxLength = 60
+
     // TODO: Replace these placeholders with the full phrase collection
     // (backlog: "C.Flo phrase collection", Phase 2).
     static let placeholders: [CFloTrend: [String]] = [

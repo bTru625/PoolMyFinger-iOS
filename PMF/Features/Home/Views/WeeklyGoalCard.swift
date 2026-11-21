@@ -6,23 +6,17 @@
 import SwiftUI
 
 /// Progress toward the week's goal: a ring that fills up, with the goal's figures in the
-/// middle and "Weekly Goal" top left. No background of its own; it sits beside the C.Flo
-/// score inside Home's top container.
+/// middle. The ring fills the whole square and is centred in it. No background of its own;
+/// it sits beside the C.Flo score inside Home's top container.
 struct WeeklyGoalCard: View {
     let progress: WeeklyGoalProgress
 
-    private let ringWidth: CGFloat = 8
+    private let ringWidth: CGFloat = 10
 
     var body: some View {
         ring
-            // Keeps the ring clear of the label in the top-left corner.
-            .padding(.top, 20)
+            .padding(PMFSpacing.s)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .topLeading) {
-                Text("Weekly Goal")
-                    .pmfEyebrow()
-            }
-            .padding(PMFSpacing.l)
             .aspectRatio(1, contentMode: .fit)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Weekly goal")
@@ -54,6 +48,8 @@ struct WeeklyGoalCard: View {
             .multilineTextAlignment(.center)
             .padding(PMFSpacing.s + ringWidth)
         }
+        // Strokes are centred on the edge; this keeps the whole ring inside its square.
+        .padding(ringWidth / 2)
         .aspectRatio(1, contentMode: .fit)
     }
 }

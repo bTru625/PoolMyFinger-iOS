@@ -21,6 +21,17 @@ struct AllTimeChartsView: View {
     static let visibleMonths = 6
 
     @State private var selectedMonthID: String?
+    /// The chart on screen. It follows `viewModel.allTimeChart` a moment later, with a slide.
+    @State private var shownChart: AllTimeChart
+    /// Which way the next slide goes: true when the new chart is to the right of the old one
+    /// in the selector.
+    @State private var slidesForward = true
+
+    init(viewModel: HomeViewModel, now: Date) {
+        self.viewModel = viewModel
+        self.now = now
+        _shownChart = State(initialValue: viewModel.allTimeChart)
+    }
 
     var body: some View {
         let counts = viewModel.monthlyCounts(through: now)
@@ -31,7 +42,17 @@ struct AllTimeChartsView: View {
                 .frame(maxWidth: .infinity, minHeight: 120)
         } else {
             VStack(alignment: .leading, spacing: PMFSpacing.m) {
-                page(viewModel.allTimeChart, counts: counts, totals: viewModel.monthlyTotals(through: now))
+                // The old chart slides out and the new one slides in, in the direction of the
+                // selector: picking an option to the right moves the charts left, and back.
+                ZStack {
+                    page(shownChart, counts: counts, totals: viewModel.monthlyTotals(through: now))
+                        .id(shownChart)
+                        .transition(.asymmetric(
+                            insertion: .move(edge: slidesForward ? .trailing : .leading),
+                            removal: .move(edge: slidesForward ? .leading : .trailing)
+                        ))
+                }
+                .clipped()
                 // Under the graph.
                 Picker("Chart", selection: $viewModel.allTimeChart) {
                     ForEach(AllTimeChart.allCases) { chart in
@@ -39,6 +60,16 @@ struct AllTimeChartsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+            }
+            .onChange(of: viewModel.allTimeChart) { _, new in
+                let all = AllTimeChart.allCases
+                guard let old = all.firstIndex(of: shownChart), let target = all.firstIndex(of: new) else { return }
+                slidesForward = target > old
+                // Set after the direction above has been drawn, so the outgoing chart leaves
+                // the right way too.
+                Task { @MainActor in
+                    withAnimation(.snappy(duration: 0.35)) { shownChart = new }
+                }
             }
         }
     }

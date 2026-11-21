@@ -23,28 +23,42 @@ struct HomeView: View {
         self.init(viewModel: HomeViewModel())
     }
 
-    /// One container card, in one of two versions.
-    /// - With a weekly goal: the C.Flo score beside the goal ring, then the Next swim row.
-    /// - Without one: the C.Flo score beside the Next swim square, then a "Set a goal" button.
+    /// The top-left block: the C.Flo score (as tall as its content), with the C.Flo phrase in
+    /// the space under it. It's as tall as the square beside it.
+    private var cfloColumn: some View {
+        VStack(spacing: PMFSpacing.xs) {
+            CFloCard(score: viewModel.cflo)
+            if viewModel.phrase.isEmpty {
+                Spacer(minLength: 0)
+            } else {
+                CFloPhraseCard(text: viewModel.phrase)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// One container card, in one of two versions. The C.Flo column is always at the top left.
+    /// - With a weekly goal: the goal ring on the right, then the Next swim row.
+    /// - Without one: the Next swim square on the right, then a "Set a goal" button.
     /// Either way the expandable Upcoming swims list closes the card (only when there are
     /// planned swims after the next one).
-    // The C.Flo phrase is not shown for now (`HomeViewModel.phrase` / `cfloNote` still exist).
-    // TODO: Bring the phrase back once the phrase collection is written (Phase 2 backlog).
     private func topCard(now: Date) -> some View {
         let upcoming = viewModel.upcomingSwims(at: now)
         let nextSwim = viewModel.nextSwim(at: now)
         return VStack(spacing: PMFSpacing.m) {
             if let goal = viewModel.weeklyGoal {
                 HStack(spacing: PMFSpacing.m) {
-                    CFloCard(score: viewModel.cflo)
+                    cfloColumn
                     WeeklyGoalCard(progress: goal)
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 NextSwimCard(swim: nextSwim, now: now, layout: .row)
             } else {
                 HStack(spacing: PMFSpacing.m) {
-                    CFloCard(score: viewModel.cflo)
+                    cfloColumn
                     NextSwimCard(swim: nextSwim, now: now)
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 // On the card's own surface, no background of its own.
                 Button("Set a goal for this week") {
                     // TODO: Open goal setup (A6 / F4) once it is built.

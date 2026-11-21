@@ -5,22 +5,26 @@
 
 import SwiftUI
 
-/// The C.Flo score: a square with no background, the word "C.Flo" top left and the number
-/// large in the middle. Tapping anywhere on it opens the explanation sheet. Sits beside the
-/// Next swim card inside Home's top container.
+/// The C.Flo score: no background, not square; as wide as its column and only as tall as its
+/// content, the word "C.Flo" on top (left-aligned) and the number centred below it. Tapping
+/// anywhere on it opens the explanation sheet. It's the top-left block of Home's top card,
+/// with `CFloPhraseCard` underneath.
 /// Shows a number only; the score itself comes from the dashboard data.
 struct CFloCard: View {
     /// nil when there's no score to show.
     let score: Int?
 
     @State private var showInfo = false
-    @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 52
+    @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 48
 
     var body: some View {
         Button {
             showInfo = true
         } label: {
-            ZStack {
+            VStack(alignment: .leading, spacing: PMFSpacing.xs) {
+                Text("C.Flo")
+                    .pmfEyebrow()
+
                 Group {
                     if let score {
                         Text(String(score))
@@ -34,14 +38,11 @@ struct CFloCard: View {
                 .font(.system(size: scoreSize, weight: .bold, design: .rounded))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .topLeading) {
-                Text("C.Flo")
-                    .pmfEyebrow()
-            }
-            .padding(PMFSpacing.l)
-            .aspectRatio(1, contentMode: .fit)
+            .padding(.horizontal, PMFSpacing.l)
+            .padding(.vertical, PMFSpacing.s)
+            .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -52,6 +53,24 @@ struct CFloCard: View {
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
         }
+    }
+}
+
+/// The encouraging phrase under the C.Flo score: small centred text with no background. It
+/// fills the space left under `CFloCard` (about three lines), so phrases are kept short:
+/// see `CFloPhrases.maxLength`.
+struct CFloPhraseCard: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.footnote.italic())
+            .foregroundStyle(PMFColor.textSecondary)
+            .multilineTextAlignment(.center)
+            .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, PMFSpacing.s)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -83,11 +102,14 @@ struct CFloInfoSheet: View {
     }
 }
 
-#Preview("Score") {
-    CFloCard(score: 1184)
-        .frame(width: 180)
-        .padding()
-        .pmfScreenBackground()
+#Preview("Score and phrase") {
+    VStack(spacing: PMFSpacing.xs) {
+        CFloCard(score: 1184)
+        CFloPhraseCard(text: "You're building a real habit. Keep it going!")
+    }
+    .frame(width: 180, height: 180)
+    .padding()
+    .pmfScreenBackground()
 }
 
 #Preview("No score") {
