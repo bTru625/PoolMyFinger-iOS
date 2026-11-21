@@ -14,8 +14,13 @@ protocol HomeRepository: Sendable {
 /// swim log, goals and C.Flo endpoints exist.
 struct SampleHomeRepository: HomeRepository {
     enum Scenario: Sendable {
-        /// About 14 months of swims, 30 weeks of C.Flo and six planned swims.
+        /// About 14 months of swims, 30 weeks of C.Flo, six planned swims and a goal of
+        /// 5 swims a week (3 done so far).
         case regular
+        /// Like `regular`, but the goal is a distance (11 km a week).
+        case distanceGoal
+        /// Like `regular`, but the goal is a time (6 hours a week).
+        case durationGoal
         /// Has a goal, a couple of swims this month and one planned swim; no C.Flo history yet.
         case newUser
         /// No goal, no swims.
@@ -28,13 +33,22 @@ struct SampleHomeRepository: HomeRepository {
         let now = Date()
         let calendar = Calendar.current
         switch scenario {
-        case .regular:
+        case .regular, .distanceGoal, .durationGoal:
+            let goal: WeeklyGoal = switch scenario {
+            case .distanceGoal: WeeklyGoal(kind: .distance, target: 11_000)
+            case .durationGoal: WeeklyGoal(kind: .duration, target: 360)
+            default: WeeklyGoal(kind: .swims, target: 5)
+            }
+            let swims = Self.sampleSwims(months: 14, now: now, calendar: calendar)
             return HomeDashboard(
-                hasGoal: true,
+                weeklyGoal: goal,
                 cfloHistory: Self.sampleCFlo(now: now, calendar: calendar),
-                swims: Self.sampleSwims(months: 14, now: now, calendar: calendar),
+                swims: swims,
                 scheduledSwims: Self.samplePlannedSwims(count: 6, now: now, calendar: calendar),
-                firstName: "Test"
+                firstName: "Test",
+                // Fictional progress so far this week.
+                weekProgress: WeekProgress(swims: 3, metres: 7_400, minutes: 150),
+                swimAmounts: Self.sampleAmounts(for: swims)
             )
         case .newUser:
             let today = calendar.startOfDay(for: now)
@@ -42,14 +56,24 @@ struct SampleHomeRepository: HomeRepository {
                 .filter { calendar.isDate($0, equalTo: now, toGranularity: .month) }
                 .map { $0.addingTimeInterval(18 * 3600) }
             return HomeDashboard(
-                hasGoal: true,
+                weeklyGoal: WeeklyGoal(kind: .swims, target: 3),
                 cfloHistory: [],
                 swims: swims,
                 scheduledSwims: Self.samplePlannedSwims(count: 1, now: now, calendar: calendar),
-                firstName: "Test"
+                firstName: "Test",
+                weekProgress: WeekProgress(swims: 1, metres: 1_500, minutes: 45),
+                swimAmounts: Self.sampleAmounts(for: swims)
             )
         case .noGoal:
-            return HomeDashboard(hasGoal: false, cfloHistory: [], swims: [], firstName: "Test")
+            return HomeDashboard(weeklyGoal: nil, cfloHistory: [], swims: [], firstName: "Test")
+        }
+    }
+
+    /// Fictional time and distance for each swim: 30 to 70 minutes at about 36 m a minute.
+    static func sampleAmounts(for swims: [Date]) -> [SwimAmount] {
+        swims.enumerated().map { index, date in
+            let minutes = 30 + (index * 7 % 6) * 8
+            return SwimAmount(date: date, minutes: minutes, metres: minutes * 36)
         }
     }
 

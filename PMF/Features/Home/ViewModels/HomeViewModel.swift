@@ -38,6 +38,9 @@ struct CalendarMonth: Hashable {
     let weekdaySymbols: [String]
     /// nil cells are the blanks before the 1st.
     let cells: [CalendarDayCell?]
+    /// Time and distance swum in the month.
+    var minutes = 0
+    var metres = 0
 
     var swimDayCount: Int { cells.compactMap { $0 }.filter(\.swam).count }
 }
@@ -52,6 +55,44 @@ struct MonthlySwimCount: Identifiable, Hashable {
     let id: String
 }
 
+/// Time and distance swum in one calendar month, for the All Time charts.
+struct MonthlyTotal: Identifiable, Hashable {
+    let monthStart: Date
+    let minutes: Int
+    let metres: Int
+    /// The current month, still in progress.
+    let isCurrent: Bool
+    /// "2026-11", the same ids as `MonthlySwimCount`.
+    let id: String
+
+    var hours: Double { Double(minutes) / 60 }
+    var kilometers: Double { Double(metres) / 1000 }
+}
+
+/// The three All Time charts, in the order they're stacked.
+enum AllTimeChart: String, CaseIterable, Identifiable, Hashable {
+    case frequency, time, distance
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .frequency: "Swims"
+        case .time: "Time"
+        case .distance: "Distance"
+        }
+    }
+
+    /// The chart that matches the user's goal; frequency when there's no goal.
+    static func defaultChart(for goal: WeeklyGoal.Kind?) -> AllTimeChart {
+        switch goal {
+        case .none, .swims: .frequency
+        case .duration: .time
+        case .distance: .distance
+        }
+    }
+}
+
 /// Home dashboard (H1): C.Flo score, its phrase, and the consistency tracker.
 @MainActor
 @Observable
@@ -59,6 +100,8 @@ final class HomeViewModel {
     private(set) var dashboard: HomeDashboard = .empty
     private(set) var hasLoaded = false
     var trackerTab: ConsistencyTab = .month
+    /// Which All Time chart is showing. Set from the user's goal when the data loads.
+    var allTimeChart: AllTimeChart = .frequency
 
     private let repository: HomeRepository
 
@@ -68,10 +111,32 @@ final class HomeViewModel {
 
     func load() async {
         dashboard = (try? await repository.fetchDashboard()) ?? .empty
+        allTimeChart = AllTimeChart.defaultChart(for: dashboard.weeklyGoal?.kind)
         hasLoaded = true
     }
 
     var hasGoal: Bool { dashboard.hasGoal }
+
+    #if DEBUG
+    /// Debug builds only: nil uses the data; true or false forces Home's top card into its
+    /// goal or no-goal version, whatever the data says.
+    var debugHasGoal: Bool?
+    #endif
+
+    /// Progress toward this week's goal, or nil when there is no goal.
+    var weeklyGoal: WeeklyGoalProgress? {
+        #if DEBUG
+        if let forced = debugHasGoal {
+            guard forced else { return nil }
+            // Forced on without a goal in the data: show a fictional one (3 of 5 swims).
+            return WeeklyGoalProgress(
+                goal: dashboard.weeklyGoal ?? WeeklyGoal(kind: .swims, target: 5),
+                progress: dashboard.weeklyGoal == nil ? WeekProgress(swims: 3, metres: 7_400, minutes: 150) : dashboard.weekProgress
+            )
+        }
+        #endif
+        return dashboard.weeklyGoal.map { WeeklyGoalProgress(goal: $0, progress: dashboard.weekProgress) }
+    }
 
     /// The latest C.Flo, or nil (no goal, or no score yet).
     var cflo: Int? {
@@ -144,10 +209,15 @@ final class HomeViewModel {
         let shift = calendar.firstWeekday - 1
         let ordered = Array(symbols[shift...] + symbols[..<shift])
 
+        let inMonth = dashboard.swimAmounts.filter {
+            calendar.dateInterval(of: .month, for: $0.date)?.start == monthStart
+        }
         return CalendarMonth(
             monthStart: monthStart,
             weekdaySymbols: ordered,
-            cells: [CalendarDayCell?](repeating: nil, count: leadingBlanks) + days.map { Optional($0) }
+            cells: [CalendarDayCell?](repeating: nil, count: leadingBlanks) + days.map { Optional($0) },
+            minutes: inMonth.reduce(0) { $0 + $1.minutes },
+            metres: inMonth.reduce(0) { $0 + $1.metres }
         )
     }
 
@@ -181,6 +251,32 @@ final class HomeViewModel {
             month = next
         }
         return result
+    }
+
+    /// Time and distance per month, over the same months as `monthlyCounts`.
+    func monthlyTotals(through now: Date, calendar: Calendar = .current) -> [MonthlyTotal] {
+        var minutes: [Date: Int] = [:]
+        var metres: [Date: Int] = [:]
+        for amount in dashboard.swimAmounts {
+            if let month = calendar.dateInterval(of: .month, for: amount.date)?.start {
+                minutes[month, default: 0] += amount.minutes
+                metres[month, default: 0] += amount.metres
+            }
+        }
+        return monthlyCounts(through: now, calendar: calendar).map { month in
+            MonthlyTotal(
+                monthStart: month.monthStart,
+                minutes: minutes[month.monthStart] ?? 0,
+                metres: metres[month.monthStart] ?? 0,
+                isCurrent: month.isCurrent,
+                id: month.id
+            )
+        }
+    }
+
+    /// Top of a time or distance chart's y axis: the best month plus 15%, rounded up.
+    static func amountYMax(for values: [Double]) -> Double {
+        max(1, ((values.max() ?? 0) * 1.15).rounded(.up))
     }
 
     /// Top of the All Time chart's y axis: one more than the best month.
