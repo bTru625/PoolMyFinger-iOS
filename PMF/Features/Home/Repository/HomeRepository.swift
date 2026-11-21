@@ -14,9 +14,9 @@ protocol HomeRepository: Sendable {
 /// swim log, goals and C.Flo endpoints exist.
 struct SampleHomeRepository: HomeRepository {
     enum Scenario: Sendable {
-        /// About 14 months of swims and 30 weeks of C.Flo.
+        /// About 14 months of swims, 30 weeks of C.Flo and six planned swims.
         case regular
-        /// Has a goal and a couple of swims this month, no C.Flo history yet.
+        /// Has a goal, a couple of swims this month and one planned swim; no C.Flo history yet.
         case newUser
         /// No goal, no swims.
         case noGoal
@@ -32,16 +32,24 @@ struct SampleHomeRepository: HomeRepository {
             return HomeDashboard(
                 hasGoal: true,
                 cfloHistory: Self.sampleCFlo(now: now, calendar: calendar),
-                swims: Self.sampleSwims(months: 14, now: now, calendar: calendar)
+                swims: Self.sampleSwims(months: 14, now: now, calendar: calendar),
+                scheduledSwims: Self.samplePlannedSwims(count: 6, now: now, calendar: calendar),
+                firstName: "Test"
             )
         case .newUser:
             let today = calendar.startOfDay(for: now)
             let swims = [0, 2].compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
                 .filter { calendar.isDate($0, equalTo: now, toGranularity: .month) }
                 .map { $0.addingTimeInterval(18 * 3600) }
-            return HomeDashboard(hasGoal: true, cfloHistory: [], swims: swims)
+            return HomeDashboard(
+                hasGoal: true,
+                cfloHistory: [],
+                swims: swims,
+                scheduledSwims: Self.samplePlannedSwims(count: 1, now: now, calendar: calendar),
+                firstName: "Test"
+            )
         case .noGoal:
-            return .empty
+            return HomeDashboard(hasGoal: false, cfloHistory: [], swims: [], firstName: "Test")
         }
     }
 
@@ -69,6 +77,34 @@ struct SampleHomeRepository: HomeRepository {
             day = next
         }
         return swims
+    }
+
+    /// Fictional planned swims at the seed pools, from tomorrow on, two with a test buddy.
+    static func samplePlannedSwims(count: Int, now: Date, calendar: Calendar) -> [ScheduledSwim] {
+        let pools = PMFSeedData.pools(now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        let buddy = SwimBuddy(username: "test_ana", displayName: "Ana (test)", status: .accepted, since: now)
+        // (days from today, start hour, minutes long, pool index, with buddy)
+        let plan: [(Int, Int, Int, Int, Bool)] = [
+            (1, 12, 90, 0, true), (2, 17, 60, 8, false), (4, 7, 60, 4, false),
+            (6, 12, 90, 0, true), (8, 17, 60, 8, false), (11, 10, 90, 1, false),
+        ]
+        return plan.prefix(count).compactMap { entry -> ScheduledSwim? in
+            let (days, hour, minutes, poolIndex, withBuddy) = entry
+            guard
+                pools.indices.contains(poolIndex),
+                let day = calendar.date(byAdding: .day, value: days, to: today),
+                let start = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day)
+            else { return nil }
+            let pool = pools[poolIndex]
+            return ScheduledSwim(
+                poolID: pool.id,
+                poolName: pool.name,
+                startsAt: start,
+                endsAt: start.addingTimeInterval(TimeInterval(minutes * 60)),
+                swimmingWith: withBuddy ? buddy : nil
+            )
+        }
     }
 
     /// Fictional weekly C.Flo scores (not calculated), rising overall, latest week up.

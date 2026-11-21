@@ -49,6 +49,17 @@ struct Pool: Identifiable, Hashable, Sendable {
     }
 }
 
+extension Pool {
+    /// A copy with a different id (the id itself is a `let`). Used to give seed pools stable ids.
+    func with(id: UUID) -> Pool {
+        Pool(
+            id: id, name: name, address: address, region: region, types: types, slots: slots,
+            lastVerified: lastVerified, latitude: latitude, longitude: longitude,
+            sourceURL: sourceURL, exceptions: exceptions
+        )
+    }
+}
+
 /// What a pool card says about right now.
 enum PoolStatus: Hashable {
     case freeSwimNow(endsAtMinutes: Int)

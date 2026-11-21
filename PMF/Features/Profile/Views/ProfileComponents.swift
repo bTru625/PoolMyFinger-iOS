@@ -49,7 +49,8 @@ struct ProfileRow: View {
     let title: String
     let systemImage: String
     var value: String? = nil
-    var badgeCount: Int = 0
+    /// Short coral label before the trailing mark, e.g. "1 New Request". nil shows nothing.
+    var badgeText: String? = nil
     var trailing: Trailing = .chevron
     var isDestructive = false
 
@@ -75,8 +76,8 @@ struct ProfileRow: View {
                     .lineLimit(1)
             }
 
-            if badgeCount > 0 {
-                ProfileCountBadge(count: badgeCount)
+            if let badgeText {
+                ProfileBadge(text: badgeText)
             }
 
             switch trailing {
@@ -100,18 +101,17 @@ struct ProfileRow: View {
     }
 }
 
-/// Coral count badge, e.g. the number of incoming Swim Buddy requests.
-struct ProfileCountBadge: View {
-    let count: Int
+/// Coral label, e.g. "2 New Requests" for incoming Swim Buddy requests.
+struct ProfileBadge: View {
+    let text: String
 
     var body: some View {
-        Text(count, format: .number)
+        Text(text)
             .font(PMFFont.eyebrow)
             .foregroundStyle(PMFColor.text)
             .padding(.horizontal, PMFSpacing.s)
             .padding(.vertical, 2)
             .background(PMFColor.accent2, in: Capsule())
-            .accessibilityLabel(count == 1 ? "1 new request" : "\(count) new requests")
     }
 }
 
@@ -134,7 +134,7 @@ struct ProfileAvatar: View {
     ScrollView {
         VStack(spacing: PMFSpacing.l) {
             ProfileSection(title: "Settings") {
-                ProfileRow(title: "Swim Buddies", systemImage: "person.2", badgeCount: 2)
+                ProfileRow(title: "Swim Buddies", systemImage: "person.2", badgeText: "2 New Requests")
                 ProfileRow(title: "Preferences", systemImage: "slider.horizontal.3")
                 ProfileRow(title: "Notifications", systemImage: "bell", trailing: .external)
             }

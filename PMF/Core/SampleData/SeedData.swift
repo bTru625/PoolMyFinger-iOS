@@ -49,7 +49,7 @@ enum PMFSeedData {
         }
         let cityPage = URL(string: "https://montreal.ca/")
 
-        return [
+        let pools: [Pool] = [
             Pool(
                 name: "Piscine Test Ville-Marie",
                 address: "100 Rue du Test",
@@ -196,5 +196,9 @@ enum PMFSeedData {
                 sourceURL: cityPage
             ),
         ]
+        // Stable ids, so a pool can be found again by id (Home's Next swim links to its pool).
+        return pools.enumerated().map { index, pool in
+            pool.with(id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index + 1)) ?? pool.id)
+        }
     }
 }

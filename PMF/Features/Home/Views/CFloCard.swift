@@ -5,53 +5,48 @@
 
 import SwiftUI
 
-/// The C.Flo score at the top of Home, with a hint button that explains it.
+/// The C.Flo score: a square with no background, the word "C.Flo" top left and the number
+/// large in the middle. Tapping anywhere on it opens the explanation sheet. Sits beside the
+/// Next swim card inside Home's top container.
 /// Shows a number only; the score itself comes from the dashboard data.
 struct CFloCard: View {
     /// nil when there's no score to show.
     let score: Int?
-    let hasGoal: Bool
 
     @State private var showInfo = false
+    @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 52
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.xs) {
-            Text("C.Flo")
-                .pmfEyebrow()
-
-            if let score {
-                Text(String(score))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .foregroundStyle(PMFColor.text)
-                    .monospacedDigit()
-                    .accessibilityLabel("C.Flo score \(score)")
-            } else {
-                Text("—")
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .foregroundStyle(PMFColor.textSecondary)
-                    .accessibilityHidden(true)
-                Text(hasGoal
-                     ? "Your C.Flo appears after your first week with a goal."
-                     : "Set a weekly swim goal to start your C.Flo.")
-                    .font(PMFFont.secondary)
-                    .foregroundStyle(PMFColor.textSecondary)
+        Button {
+            showInfo = true
+        } label: {
+            ZStack {
+                Group {
+                    if let score {
+                        Text(String(score))
+                            .foregroundStyle(PMFColor.text)
+                            .monospacedDigit()
+                    } else {
+                        Text("—")
+                            .foregroundStyle(PMFColor.textSecondary)
+                    }
+                }
+                .font(.system(size: scoreSize, weight: .bold, design: .rounded))
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .pmfCard()
-        .overlay(alignment: .topTrailing) {
-            Button {
-                showInfo = true
-            } label: {
-                Image(systemName: "questionmark.circle")
-                    .font(.title3)
-                    .foregroundStyle(PMFColor.primary)
-                    .frame(width: 44, height: 44)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .topLeading) {
+                Text("C.Flo")
+                    .pmfEyebrow()
             }
-            .buttonStyle(.plain)
-            .padding(PMFSpacing.s)
-            .accessibilityLabel("What is C.Flo?")
+            .padding(PMFSpacing.l)
+            .aspectRatio(1, contentMode: .fit)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(score.map { "C.Flo score \($0)" } ?? "C.Flo, no score yet")
+        .accessibilityHint("Explains what C.Flo is")
         .sheet(isPresented: $showInfo) {
             CFloInfoSheet()
                 .presentationDetents([.medium])
@@ -89,13 +84,15 @@ struct CFloInfoSheet: View {
 }
 
 #Preview("Score") {
-    CFloCard(score: 1184, hasGoal: true)
+    CFloCard(score: 1184)
+        .frame(width: 180)
         .padding()
         .pmfScreenBackground()
 }
 
-#Preview("No goal") {
-    CFloCard(score: nil, hasGoal: false)
+#Preview("No score") {
+    CFloCard(score: nil)
+        .frame(width: 180)
         .padding()
         .pmfScreenBackground()
 }

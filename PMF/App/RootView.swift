@@ -13,7 +13,7 @@ struct RootView: View {
     @State private var selection: AppTab = .home
     /// Shared between the Swim Times tab and its search accessory under the tab bar.
     @State private var scheduleViewModel = ScheduleViewModel()
-    /// Shared between the My Swims tab and its "Log a swim" accessory under the tab bar.
+    /// Owns My Swims navigation (the tab pushes Log a swim through it).
     @State private var mySwimsViewModel = MySwimsViewModel()
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
@@ -51,21 +51,20 @@ struct RootView: View {
         }
         .tint(PMFColor.primary)
         // The search accessory owns the bottom edge on the Swim Times list, so the tab bar
-        // stays in place there; other tabs (My Swims included) minimize on scroll, and the
-        // "Log a swim" accessory drops down beside the collapsed tab button.
+        // stays in place there; other tabs minimize on scroll.
         .tabBarMinimizeBehavior(showsSearchAccessory ? .never : .onScrollDown)
-        // One accessory slot, two uses: search on the Swim Times list, "Log a swim" on the
-        // My Swims root. Hidden on anything pushed in those tabs and on every other tab.
-        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory) {
-            if selection == .mySwims {
-                LogSwimAccessory(viewModel: mySwimsViewModel)
-            } else {
-                ScheduleSearchAccessory(viewModel: scheduleViewModel)
-            }
+        // The accessory slot is only for search, on the Swim Times list. (My Swims' "Log a swim"
+        // button is part of that tab's own view.)
+        .bottomAccessory(isEnabled: showsSearchAccessory) {
+            ScheduleSearchAccessory(viewModel: scheduleViewModel)
         }
         // Features open Plan a swim through this, without importing the Planner feature.
         .environment(\.planSwimDestination, PlanSwimDestination { request in
             AnyView(PlanSwimView(request: request))
+        })
+        // Home's Next swim card opens its pool through this, without importing Schedule.
+        .environment(\.poolDetailDestination, PoolDetailDestination { poolID in
+            AnyView(PoolDetailByIDView(poolID: poolID))
         })
         .preferredColorScheme(appearance.colorScheme)
         .onAppear {
@@ -82,10 +81,6 @@ struct RootView: View {
 
     private var showsSearchAccessory: Bool {
         selection == .swimTimes && scheduleViewModel.navigationPath.isEmpty
-    }
-
-    private var showsLogSwimAccessory: Bool {
-        selection == .mySwims && session.isSignedIn && mySwimsViewModel.navigationPath.isEmpty
     }
 
     private var authPrompt: Binding<AppSession.AuthPrompt?> {

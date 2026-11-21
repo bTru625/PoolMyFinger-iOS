@@ -21,6 +21,11 @@ struct HomeDashboard: Hashable, Sendable {
     var cfloHistory: [CFloEntry]
     /// Start time of every logged swim.
     var swims: [Date]
+    /// Planned swims from the in-app calendar (any order; cancelled ones are ignored).
+    var scheduledSwims: [ScheduledSwim] = []
+    /// For the welcome line. nil when unknown (the line then has no name).
+    // TODO: Fill from the backend profile (GET /me) once the profile endpoint exists.
+    var firstName: String? = nil
 
     static let empty = HomeDashboard(hasGoal: false, cfloHistory: [], swims: [])
 }

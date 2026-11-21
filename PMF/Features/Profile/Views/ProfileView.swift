@@ -37,6 +37,7 @@ struct ProfileView: View {
                 .padding(PMFSpacing.l)
             }
             .navigationTitle("Profile")
+            .navigationBarTitleDisplayMode(.inline)
             .pmfScreenBackground()
             .refreshable { await loadIfSignedIn() }
             .task(id: session.mode) { await loadIfSignedIn() }
@@ -74,8 +75,17 @@ struct ProfileView: View {
                 ProfileRow(
                     title: "Swim Buddies",
                     systemImage: "person.2",
-                    badgeCount: buddiesViewModel.incomingRequestCount
+                    badgeText: newRequestsText
                 )
+            }
+        }
+        .buttonStyle(.plain)
+
+        ProfileSection {
+            NavigationLink {
+                UpdateInfoView(viewModel: viewModel)
+            } label: {
+                ProfileRow(title: "Update info", systemImage: "person.crop.circle")
             }
             NavigationLink {
                 PreferencesView()
@@ -114,20 +124,24 @@ struct ProfileView: View {
         #endif
     }
 
+    /// "1 New Request" / "3 New Requests"; nil (no badge) when there are none.
+    private var newRequestsText: String? {
+        let count = buddiesViewModel.incomingRequestCount
+        guard count > 0 else { return nil }
+        return count == 1 ? "1 New Request" : "\(count) New Requests"
+    }
+
+    /// Full name and username as plain text on the background (no card, no avatar).
     @ViewBuilder
     private var accountHeader: some View {
-        HStack(spacing: PMFSpacing.l) {
+        Group {
             if let profile = viewModel.profile {
-                ProfileAvatar(name: profile.nameForDisplay, size: 60)
                 VStack(alignment: .leading, spacing: PMFSpacing.xs) {
                     Text(profile.nameForDisplay)
-                        .font(PMFFont.headline)
+                        .font(PMFFont.screenTitle)
                         .foregroundStyle(PMFColor.text)
                     Text("@\(profile.username)")
                         .font(PMFFont.body)
-                        .foregroundStyle(PMFColor.text)
-                    Text(profile.email)
-                        .font(PMFFont.secondary)
                         .foregroundStyle(PMFColor.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
@@ -144,12 +158,11 @@ struct ProfileView: View {
                 }
             } else {
                 ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: 60)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pmfCard(padding: PMFSpacing.l)
+        .padding(.horizontal, PMFSpacing.xs)
     }
 
     // MARK: - Guest (P2)

@@ -79,6 +79,60 @@ struct HomeViewModelTests {
         #expect(viewModel.trackerTab == .month)
     }
 
+    // MARK: Next and upcoming swims
+
+    private func swim(_ day: Int, hour: Int, status: ScheduledSwim.Status = .planned) -> ScheduledSwim {
+        let start = date(2026, 11, day, hour: hour)
+        return ScheduledSwim(
+            poolID: UUID(),
+            poolName: "Piscine Test \(day)-\(hour)",
+            startsAt: start,
+            endsAt: start.addingTimeInterval(3600),
+            status: status
+        )
+    }
+
+    @Test func nextSwimSkipsEndedAndCancelledSwims() async {
+        let ended = swim(20, hour: 9)          // 9:00 to 10:00, before "now" (1:00 pm)
+        let cancelled = swim(20, hour: 17, status: .cancelled)
+        let later = swim(25, hour: 12)
+        let soon = swim(21, hour: 12)
+        let viewModel = await loaded(HomeDashboard(
+            hasGoal: true, cfloHistory: [], swims: [],
+            scheduledSwims: [later, ended, cancelled, soon]
+        ))
+
+        #expect(viewModel.nextSwim(at: now) == soon)
+        #expect(viewModel.upcomingSwims(at: now) == [later])
+    }
+
+    @Test func swimInProgressIsTheNextSwim() async {
+        let endsNow = swim(20, hour: 12)       // 12:00 to 1:00 pm: ends exactly at "now"
+        let current = ScheduledSwim(
+            poolID: UUID(), poolName: "Piscine Test En cours",
+            startsAt: date(2026, 11, 20, hour: 12), endsAt: date(2026, 11, 20, hour: 14)
+        )
+        let viewModel = await loaded(HomeDashboard(
+            hasGoal: true, cfloHistory: [], swims: [], scheduledSwims: [endsNow, current]
+        ))
+
+        #expect(viewModel.nextSwim(at: now) == current)
+        #expect(current.dayLabel(at: now, calendar: calendar()) == "Now")
+    }
+
+    @Test func noSwimsMeansNoNextOrUpcoming() async {
+        let viewModel = await loaded(.empty)
+        #expect(viewModel.nextSwim(at: now) == nil)
+        #expect(viewModel.upcomingSwims(at: now).isEmpty)
+    }
+
+    @Test func dayLabels() {
+        let cal = calendar()
+        #expect(swim(20, hour: 17).dayLabel(at: now, calendar: cal) == "Today")
+        #expect(swim(21, hour: 9).dayLabel(at: now, calendar: cal) == "Tomorrow")
+        #expect(swim(24, hour: 9).dayLabel(at: now, calendar: cal) != "Tomorrow")
+    }
+
     // MARK: Month grid
 
     @Test func monthGridLaysOutNovember2026() async {
@@ -102,7 +156,7 @@ struct HomeViewModelTests {
         #expect(days.filter(\.isToday).map(\.day) == [20])
     }
 
-    // MARK: Lifetime
+    // MARK: All Time
 
     @Test func monthlyCountsFillEmptyMonthsThroughNow() async {
         let swims = [date(2026, 9, 3), date(2026, 9, 10), date(2026, 9, 10, hour: 7), date(2026, 11, 2)]
@@ -126,5 +180,38 @@ struct HomeViewModelTests {
 
         #expect(HomeViewModel.chartYMax(for: counts) == 4)
         #expect(HomeViewModel.chartYMax(for: []) == 1)
+    }
+}
+
+@MainActor
+struct HomeWelcomeTests {
+    private func loaded(_ dashboard: HomeDashboard) async -> HomeViewModel {
+        struct Fixed: HomeRepository {
+            let dashboard: HomeDashboard
+            func fetchDashboard() async throws -> HomeDashboard { dashboard }
+        }
+        let viewModel = HomeViewModel(repository: Fixed(dashboard: dashboard))
+        await viewModel.load()
+        return viewModel
+    }
+
+    @Test func welcomeBackWhenThereIsHistory() async {
+        let entry = CFloEntry(weekStart: .now, rating: 1000)
+        let viewModel = await loaded(HomeDashboard(hasGoal: true, cfloHistory: [entry], swims: [], firstName: "Test"))
+        #expect(viewModel.welcomeText == "Welcome back Test")
+    }
+
+    @Test func welcomeForNewcomersAndUnknownNames() async {
+        let newcomer = await loaded(HomeDashboard(hasGoal: false, cfloHistory: [], swims: [], firstName: "Test"))
+        #expect(newcomer.welcomeText == "Welcome Test")
+        let noName = await loaded(HomeDashboard(hasGoal: false, cfloHistory: [], swims: []))
+        #expect(noName.welcomeText == "Welcome")
+    }
+
+    @Test func noteCardExplainsMissingScore() async {
+        let noGoal = await loaded(HomeDashboard(hasGoal: false, cfloHistory: [], swims: []))
+        #expect(noGoal.cfloNote == "Set a weekly swim goal to start your C.Flo.")
+        let noHistory = await loaded(HomeDashboard(hasGoal: true, cfloHistory: [], swims: []))
+        #expect(noHistory.cfloNote == "Your C.Flo appears after your first week with a goal.")
     }
 }

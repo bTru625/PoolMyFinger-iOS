@@ -155,3 +155,12 @@ struct PoolDetailViewModelTests {
         #expect(PoolDetailViewModel(pool: both).typeLabel == "Indoor & outdoor")
     }
 }
+
+struct SeedPoolIDTests {
+    @Test func seedPoolIDsAreStableBetweenCalls() {
+        let first = PMFSeedData.pools().map(\.id)
+        let second = PMFSeedData.pools().map(\.id)
+        #expect(first == second)
+        #expect(Set(first).count == first.count)
+    }
+}

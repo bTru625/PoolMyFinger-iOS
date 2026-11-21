@@ -7,13 +7,13 @@ import Charts
 import SwiftUI
 
 /// Consistency tracker on Home. Month (default): this month's days, filled when the
-/// swimmer swam. Lifetime: swims per month as bars, scrolling sideways when there are
+/// swimmer swam. All Time: swims per month as a smooth line, scrolling sideways when there are
 /// more months than fit.
 struct ConsistencyTrackerCard: View {
     @Bindable var viewModel: HomeViewModel
     let now: Date
 
-    /// Months visible at once in the Lifetime chart before it scrolls.
+    /// Months visible at once in the All Time chart before it scrolls.
     static let visibleMonths = 6
 
     @State private var selectedMonthID: String?
@@ -35,8 +35,8 @@ struct ConsistencyTrackerCard: View {
             switch viewModel.trackerTab {
             case .month:
                 monthGrid(viewModel.month(containing: now))
-            case .lifetime:
-                lifetime(viewModel.monthlyCounts(through: now))
+            case .allTime:
+                allTime(viewModel.monthlyCounts(through: now))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,10 +104,10 @@ struct ConsistencyTrackerCard: View {
         count == 1 ? "1 swim day" : "\(count) swim days"
     }
 
-    // MARK: Lifetime
+    // MARK: All Time
 
     @ViewBuilder
-    private func lifetime(_ counts: [MonthlySwimCount]) -> some View {
+    private func allTime(_ counts: [MonthlySwimCount]) -> some View {
         if counts.isEmpty {
             Text("Your swims per month will show here once you log a swim.")
                 .font(PMFFont.secondary)
@@ -116,8 +116,8 @@ struct ConsistencyTrackerCard: View {
         } else {
             VStack(alignment: .leading, spacing: PMFSpacing.s) {
                 selectionSummary(counts)
-                lifetimeChart(counts)
-                Text("The lighter bar is this month, still in progress.")
+                allTimeChart(counts)
+                Text("The fading line leads to this month, still in progress.")
                     .font(.caption)
                     .foregroundStyle(PMFColor.textSecondary)
             }
@@ -136,31 +136,57 @@ struct ConsistencyTrackerCard: View {
             .foregroundStyle(PMFColor.text)
     }
 
-    private func lifetimeChart(_ counts: [MonthlySwimCount]) -> some View {
+    private func allTimeChart(_ counts: [MonthlySwimCount]) -> some View {
         let yMax = HomeViewModel.chartYMax(for: counts)
         let yStep = max(1, Int((Double(yMax) / 4).rounded(.up)))
         let visible = min(counts.count, Self.visibleMonths)
         let labels = Dictionary(uniqueKeysWithValues: counts.map { ($0.id, axisLabel(for: $0.monthStart)) })
 
-        return Chart(counts) { month in
-            BarMark(
-                x: .value("Month", month.id),
-                y: .value("Swims", month.count),
-                width: .ratio(0.6)
-            )
-            // Single series in the primary teal; the month in progress is a faded fill
-            // (also explained in text under the chart).
-            .foregroundStyle(month.isCurrent ? PMFColor.primary.opacity(0.35) : PMFColor.primary)
-            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
-            .accessibilityLabel(month.monthStart.formatted(.dateTime.month(.wide).year()))
-            .accessibilityValue("\(month.count) swims" + (month.isCurrent ? ", in progress" : ""))
+        let currentID = counts.last(where: \.isCurrent)?.id
+        // One smooth line through every month. The gradient runs along the whole line (one
+        // step per month): solid up to last month, then fading toward this month, which is
+        // still in progress.
+        let lastStep = counts.count - 1
+        let fadeStart = lastStep > 0 ? Double(lastStep - 1) / Double(lastStep) : 0
+        let lineStyle = LinearGradient(
+            stops: [
+                .init(color: PMFColor.primary, location: 0),
+                .init(color: PMFColor.primary, location: fadeStart),
+                .init(color: PMFColor.primary.opacity(0.15), location: 1),
+            ],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+
+        return Chart {
+            ForEach(counts) { month in
+                LineMark(
+                    x: .value("Month", month.id),
+                    y: .value("Swims", month.count)
+                )
+                // Curved, never overshooting below the data (no dips under zero).
+                .interpolationMethod(.monotone)
+                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                .foregroundStyle(lineStyle)
+
+                PointMark(
+                    x: .value("Month", month.id),
+                    y: .value("Swims", month.count)
+                )
+                .symbolSize(45)
+                .foregroundStyle(month.isCurrent ? PMFColor.primary.opacity(0.35) : PMFColor.primary)
+                .accessibilityLabel(month.monthStart.formatted(.dateTime.month(.wide).year()))
+                .accessibilityValue("\(month.count) swims" + (month.isCurrent ? ", in progress" : ""))
+            }
         }
         .chartYScale(domain: 0...yMax)
         .chartXAxis {
             AxisMarks { value in
                 AxisValueLabel {
                     if let id = value.as(String.self), let label = labels[id] {
+                        // This month's label is in the accent colour.
                         Text(label)
+                            .foregroundStyle(id == currentID ? PMFColor.accent : PMFColor.textSecondary)
                     }
                 }
             }

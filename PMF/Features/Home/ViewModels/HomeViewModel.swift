@@ -8,14 +8,14 @@ import Foundation
 /// The two views of the consistency tracker on Home.
 enum ConsistencyTab: String, CaseIterable, Identifiable, Hashable {
     case month
-    case lifetime
+    case allTime
 
     var id: Self { self }
 
     var title: String {
         switch self {
         case .month:    "Month"
-        case .lifetime: "Lifetime"
+        case .allTime: "All Time"
         }
     }
 }
@@ -42,7 +42,7 @@ struct CalendarMonth: Hashable {
     var swimDayCount: Int { cells.compactMap { $0 }.filter(\.swam).count }
 }
 
-/// Swims in one calendar month, for the Lifetime chart.
+/// Swims in one calendar month, for the All Time chart.
 struct MonthlySwimCount: Identifiable, Hashable {
     let monthStart: Date
     let count: Int
@@ -83,6 +83,43 @@ final class HomeViewModel {
     var phrase: String {
         guard dashboard.hasGoal else { return "" }
         return CFloPhrases.phrase(for: dashboard.cfloHistory)
+    }
+
+    /// "Welcome back Test" for someone with logged swims or C.Flo history, "Welcome Test" for
+    /// a newcomer. Without a known name: just "Welcome back" / "Welcome".
+    var welcomeText: String {
+        let isReturning = !dashboard.swims.isEmpty || !dashboard.cfloHistory.isEmpty
+        let greeting = isReturning ? "Welcome back" : "Welcome"
+        guard let name = dashboard.firstName, !name.isEmpty else { return greeting }
+        return "\(greeting) \(name)"
+    }
+
+    /// Text for the card beside the C.Flo score: the phrase, or (before there is a score) what
+    /// to do to get one. "" shows no card.
+    var cfloNote: String {
+        let phrase = self.phrase
+        if !phrase.isEmpty { return phrase }
+        guard cflo == nil else { return "" }
+        return hasGoal
+            ? "Your C.Flo appears after your first week with a goal."
+            : "Set a weekly swim goal to start your C.Flo."
+    }
+
+    /// The swim shown on the Next swim card: the soonest planned swim that hasn't ended
+    /// (one in progress still counts).
+    func nextSwim(at now: Date) -> ScheduledSwim? {
+        plannedSwims(at: now).first
+    }
+
+    /// Planned swims after the next one, soonest first.
+    func upcomingSwims(at now: Date) -> [ScheduledSwim] {
+        Array(plannedSwims(at: now).dropFirst())
+    }
+
+    private func plannedSwims(at now: Date) -> [ScheduledSwim] {
+        dashboard.scheduledSwims
+            .filter { $0.status == .planned && $0.endsAt > now }
+            .sorted { $0.startsAt < $1.startsAt }
     }
 
     /// The month containing `now`, with a filled day for each day that has a swim.
@@ -146,7 +183,7 @@ final class HomeViewModel {
         return result
     }
 
-    /// Top of the Lifetime chart's y axis: one more than the best month.
+    /// Top of the All Time chart's y axis: one more than the best month.
     static func chartYMax(for counts: [MonthlySwimCount]) -> Int {
         (counts.map(\.count).max() ?? 0) + 1
     }
