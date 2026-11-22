@@ -16,8 +16,8 @@ struct PoolDetailView: View {
     @Environment(\.openURL) private var openURL
     @State private var showAboutData = false
 
-    init(pool: Pool) {
-        _viewModel = State(initialValue: PoolDetailViewModel(pool: pool))
+    init(pool: Pool, filter: ScheduleFilter? = nil) {
+        _viewModel = State(initialValue: PoolDetailViewModel(pool: pool, filter: filter))
     }
 
     private var pool: Pool { viewModel.pool }
@@ -51,23 +51,18 @@ struct PoolDetailView: View {
 
     private func header(now: Date) -> some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            HStack(alignment: .top, spacing: PMFSpacing.m) {
-                PMFPoolIcon(isOutdoor: pool.types == [.outdoor])
-                VStack(alignment: .leading, spacing: PMFSpacing.s) {
-                    Text(pool.name)
-                        .font(PMFFont.headline)
-                        .foregroundStyle(PMFColor.text)
-                        .accessibilityAddTraits(.isHeader)
-                    PMFFlowLayout {
-                        PMFChip(text: pool.region.name)
-                        PMFChip(text: viewModel.typeLabel)
-                    }
-                }
-            }
-
+            // The pool's name is already the nav bar title, so it isn't repeated here.
             Text(pool.address)
                 .font(PMFFont.secondary)
                 .foregroundStyle(PMFColor.textSecondary)
+
+            HStack(alignment: .center, spacing: PMFSpacing.m) {
+                PMFPoolIcon(isOutdoor: pool.types == [.outdoor])
+                PMFFlowLayout {
+                    PMFChip(text: pool.region.name)
+                    PMFChip(text: viewModel.typeLabel)
+                }
+            }
 
             mapPreview
 
@@ -79,6 +74,8 @@ struct PoolDetailView: View {
                 }
                 .buttonStyle(.pmfSecondary)
             }
+
+            highlightCard(now: now)
 
             verifiedNote(now: now)
         }
@@ -126,6 +123,85 @@ struct PoolDetailView: View {
         }
     }
 
+    // MARK: Highlighted times
+
+    /// "Based on your filters": the times that match what was searched in Swim Times, in the
+    /// primary colour so they stand out. Hidden when no filter picks out slots or none match.
+    /// The full week stays below.
+    @ViewBuilder
+    private func highlightCard(now: Date) -> some View {
+        let days = viewModel.highlightedDays(from: now)
+        if !days.isEmpty {
+            VStack(alignment: .leading, spacing: PMFSpacing.m) {
+                Text("Based on your filters")
+                    .font(PMFFont.headline)
+                    .foregroundStyle(PMFColor.text)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(days) { day in
+                    VStack(alignment: .leading, spacing: PMFSpacing.s) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(dayTitle(day))
+                                .font(PMFFont.chip)
+                            Text(day.date.formatted(.dateTime.month(.abbreviated).day()))
+                                .font(PMFFont.secondary)
+                                .opacity(0.8)
+                        }
+                        .foregroundStyle(PMFColor.text)
+                        .accessibilityElement(children: .combine)
+                        ForEach(day.slots) { highlightRow($0) }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .pmfCard(padding: PMFSpacing.l)
+            // Same surface as the other cards; the primary-colour border is what sets it apart.
+            .overlay(
+                RoundedRectangle(cornerRadius: PMFRadius.card, style: .continuous)
+                    .strokeBorder(PMFColor.primary, lineWidth: 2)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func highlightRow(_ item: PoolDetailSlot) -> some View {
+        // Guests never see a button here (CLAUDE.md section 6).
+        if session.isSignedIn {
+            NavigationLink(value: PlanSwimRequest(pool: pool, slot: item.slot, date: item.date)) {
+                highlightRowContent(item, showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Plan a swim")
+        } else {
+            highlightRowContent(item, showsChevron: false)
+        }
+    }
+
+    private func highlightRowContent(_ item: PoolDetailSlot, showsChevron: Bool) -> some View {
+        HStack(spacing: PMFSpacing.m) {
+            Text(PMFTime.range(start: item.slot.startMinutes, end: item.slot.endMinutes))
+                .font(PMFFont.body.weight(.semibold))
+            if let audience = item.slot.audience {
+                PMFChip(text: audience.title)
+            }
+            Spacer(minLength: PMFSpacing.s)
+            if item.state == .now {
+                PMFChip(text: "Now", style: .coral)
+            }
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(PMFColor.text)
+        .padding(PMFSpacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PMFColor.tint,
+                    in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Week
 
     private func week(now: Date) -> some View {
@@ -135,7 +211,16 @@ struct PoolDetailView: View {
                 .foregroundStyle(PMFColor.text)
                 .accessibilityAddTraits(.isHeader)
 
-            ForEach(viewModel.week(from: now)) { day in
+            // Days with no free swim (and no closure or notice) don't get a card.
+            let days = viewModel.week(from: now).filter {
+                $0.closure != nil || !$0.slots.isEmpty || !$0.notices.isEmpty
+            }
+            if days.isEmpty {
+                Text("No free swim this week")
+                    .font(PMFFont.secondary)
+                    .foregroundStyle(PMFColor.textSecondary)
+            }
+            ForEach(days) { day in
                 dayCard(day)
             }
         }
@@ -200,16 +285,13 @@ struct PoolDetailView: View {
     private func slotContent(_ item: PoolDetailSlot, showsChevron: Bool) -> some View {
         let isInactive = item.state == .ended || item.state == .cancelled
         return HStack(spacing: PMFSpacing.m) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(PMFTime.range(start: item.slot.startMinutes, end: item.slot.endMinutes))
-                    .font(PMFFont.body.weight(.semibold))
-                    .strikethrough(item.state == .cancelled)
-                    .foregroundStyle(isInactive ? PMFColor.textSecondary : PMFColor.text)
-                if let audience = item.slot.audience {
-                    Text(audience.title)
-                        .font(PMFFont.secondary)
-                        .foregroundStyle(PMFColor.textSecondary)
-                }
+            Text(PMFTime.range(start: item.slot.startMinutes, end: item.slot.endMinutes))
+                .font(PMFFont.body.weight(.semibold))
+                .strikethrough(item.state == .cancelled)
+                .foregroundStyle(isInactive ? PMFColor.textSecondary : PMFColor.text)
+            // Swimmer type is a badge beside the time, not a line under it.
+            if let audience = item.slot.audience {
+                PMFChip(text: audience.title)
             }
             Spacer(minLength: PMFSpacing.s)
             stateLabel(item.state)

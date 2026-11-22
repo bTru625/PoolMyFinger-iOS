@@ -164,3 +164,71 @@ struct SeedPoolIDTests {
         #expect(Set(first).count == first.count)
     }
 }
+
+@MainActor
+struct PoolDetailHighlightTests {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Toronto")!
+        return calendar
+    }()
+
+    /// Friday 2026-11-20 at 1:00 pm.
+    private var now: Date {
+        calendar.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 13))!
+    }
+
+    /// Every day: 9:00–10:00 (all ages) and 5:00–6:00 pm (adults only).
+    private var pool: Pool {
+        let slots = (1...7).flatMap { weekday in
+            [
+                FreeSwimSlot(dayOfWeek: weekday, startMinutes: 9 * 60, endMinutes: 10 * 60, audience: nil),
+                FreeSwimSlot(dayOfWeek: weekday, startMinutes: 17 * 60, endMinutes: 18 * 60, audience: .adultsOnly),
+            ]
+        }
+        return Pool(name: "Piscine Test", address: "1 Rue du Test", region: Region(name: "Verdun"),
+                    types: [.indoor], slots: slots, lastVerified: now)
+    }
+
+    @Test func hiddenWithoutAFilter() {
+        #expect(PoolDetailViewModel(pool: pool).highlightedDays(from: now, calendar: calendar).isEmpty)
+        #expect(PoolDetailViewModel(pool: pool, filter: ScheduleFilter())
+            .highlightedDays(from: now, calendar: calendar).isEmpty)
+    }
+
+    @Test func hiddenForPoolLevelFiltersOnly() {
+        var filter = ScheduleFilter()
+        filter.poolTypes = [.indoor]
+        filter.boroughs = ["Verdun"]
+        #expect(PoolDetailViewModel(pool: pool, filter: filter).highlightedDays(from: now, calendar: calendar).isEmpty)
+    }
+
+    @Test func swimmerTypeHighlightsMatchingSlotsAcrossTheWeek() {
+        var filter = ScheduleFilter()
+        filter.swimmerTypes = [.adultsOnly]
+        let days = PoolDetailViewModel(pool: pool, filter: filter).highlightedDays(from: now, calendar: calendar)
+        #expect(days.count == 7)
+        #expect(days.allSatisfy { $0.slots.map(\.slot.startMinutes) == [17 * 60] })
+    }
+
+    @Test func pickedDaysAreTheOnlyOnesHighlighted() {
+        var filter = ScheduleFilter()
+        filter.days = [2, 4] // Monday, Wednesday
+        let days = PoolDetailViewModel(pool: pool, filter: filter).highlightedDays(from: now, calendar: calendar)
+        #expect(days.map { calendar.component(.weekday, from: $0.date) } == [2, 4])
+    }
+
+    @Test func endedSlotsAreLeftOut() {
+        var filter = ScheduleFilter()
+        filter.days = [6] // Friday: the 9:00 slot ended before 1:00 pm
+        let days = PoolDetailViewModel(pool: pool, filter: filter).highlightedDays(from: now, calendar: calendar)
+        #expect(days.count == 1)
+        #expect(days[0].slots.map(\.slot.startMinutes) == [17 * 60])
+    }
+
+    @Test func hiddenWhenNothingMatches() {
+        var filter = ScheduleFilter()
+        filter.swimmerTypes = [.seniors]
+        #expect(PoolDetailViewModel(pool: pool, filter: filter).highlightedDays(from: now, calendar: calendar).isEmpty)
+    }
+}
