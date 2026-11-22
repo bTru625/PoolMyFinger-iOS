@@ -15,6 +15,8 @@ struct ScheduleFilterView: View {
 
     @Bindable var viewModel: ScheduleViewModel
     var mode: Mode = .full
+    /// Postal code saved in Preferences (P3); pre-fills the "Near a postal code" field.
+    @AppStorage(PostalCode.storageKey) private var savedPostalCode = ""
 
     private var calendar: Calendar { .current }
 
@@ -31,15 +33,17 @@ struct ScheduleFilterView: View {
             swimmerTypeSection
             if mode == .full {
                 Group {
-                    locationTypeSection
+                    if viewModel.showsPoolTypeFilter { locationTypeSection }
                     daySection
                     timeSection
+                    postalCodeSection
                     boroughSection
                 }
                 .transition(.opacity)
             }
         }
         .padding(.horizontal, PMFSpacing.l)
+        .onAppear { viewModel.autofillPostalCode(from: savedPostalCode) }
     }
 
     // MARK: Header
@@ -50,7 +54,7 @@ struct ScheduleFilterView: View {
                 .font(PMFFont.headline)
                 .foregroundStyle(PMFColor.text)
             Spacer()
-            Button("Clear all") { viewModel.filter.clearAll() }
+            Button("Clear all") { viewModel.clearAllFilters() }
                 .font(PMFFont.chip)
                 .disabled(!viewModel.filter.isActive)
         }
@@ -63,7 +67,7 @@ struct ScheduleFilterView: View {
             PMFFlowLayout {
                 ForEach(chips) { chip in
                     Button {
-                        viewModel.filter.remove(chip.removal)
+                        viewModel.remove(chip.removal)
                     } label: {
                         Label(chip.title, systemImage: "xmark")
                             .labelStyle(TrailingIconLabelStyle())
@@ -90,9 +94,9 @@ struct ScheduleFilterView: View {
             ))
             .font(.headline)
             .tint(PMFColor.primary)
-            Text("Pools open right now with at least 30 minutes left, or starting within the next hour. Choosing a day or time turns this off.")
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
+            // The explainer under the toggle was removed; kept for reference:
+            // "Pools open right now with at least 30 minutes left, or starting within the next hour.
+            //  Choosing a day or time turns this off."
         }
         .pmfCard(padding: PMFSpacing.l)
     }
@@ -115,7 +119,7 @@ struct ScheduleFilterView: View {
     }
 
     private var locationTypeSection: some View {
-        section("Indoor or outdoor") {
+        section("Pool Type") {
             PMFFlowLayout {
                 PMFFilterChip(title: "Indoor", isSelected: viewModel.filter.poolTypes.contains(.indoor)) {
                     toggle(.indoor, in: &viewModel.filter.poolTypes)
@@ -124,9 +128,6 @@ struct ScheduleFilterView: View {
                     toggle(.outdoor, in: &viewModel.filter.poolTypes)
                 }
             }
-            Text("Outdoor pools are seasonal.")
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
         }
     }
 
@@ -155,12 +156,14 @@ struct ScheduleFilterView: View {
         }
     }
 
+    /// Its own card, no title: the toggle is the heading, and the options open inside the card.
     private var timeSection: some View {
-        section("Time") {
+        VStack(alignment: .leading, spacing: PMFSpacing.m) {
             Toggle("Only at certain times", isOn: Binding(
                 get: { viewModel.filter.hasTimeRange },
                 set: { viewModel.filter.setTimeRangeActive($0) }
             ))
+            .font(.headline)
             .tint(PMFColor.primary)
 
             if viewModel.filter.hasTimeRange {
@@ -168,24 +171,78 @@ struct ScheduleFilterView: View {
                 DatePicker("To", selection: endBinding, displayedComponents: .hourAndMinute)
                 Toggle("Only slots fully inside my range", isOn: $viewModel.filter.requireFullyInside)
                     .tint(PMFColor.primary)
-                Text(viewModel.filter.days.isEmpty
-                     ? "With no day chosen, this looks at every day of the week."
-                     : "Shows every slot that overlaps this range.")
-                    .font(PMFFont.secondary)
-                    .foregroundStyle(PMFColor.textSecondary)
             }
+        }
+        .pmfCard(padding: PMFSpacing.l)
+    }
+
+    /// Not saved anywhere: the code lives in the view model for this session only. Saving a
+    /// postal code is done in Profile > Preferences; this field just starts from that value.
+    private var postalCodeSection: some View {
+        VStack(alignment: .leading, spacing: PMFSpacing.m) {
+            Toggle("Near a Postal Code", isOn: Binding(
+                get: { viewModel.useNearPostalCode },
+                set: { viewModel.setUseNearPostalCode($0) }
+            ))
+            .font(.headline)
+            .tint(PMFColor.primary)
+
+            TextField("e.g. H2X 1Y4", text: Binding(
+                get: { viewModel.postalCodeDraft },
+                set: { viewModel.setPostalCodeDraft($0) }
+            ))
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
+            .textContentType(.postalCode)
+            .padding(PMFSpacing.m)
+            .background(PMFColor.tint, in: RoundedRectangle(cornerRadius: PMFRadius.chip))
+            .accessibilityLabel("Postal code")
         }
     }
 
+    /// A pull-down menu where every item is a checkmark (not a radio button), so several
+    /// neighbourhoods can be picked. The menu stays open between taps.
     private var boroughSection: some View {
-        section("Neighbourhood") {
-            PMFFlowLayout {
-                ForEach(viewModel.availableBoroughs, id: \.self) { borough in
-                    PMFFilterChip(title: borough, isSelected: viewModel.filter.boroughs.contains(borough)) {
-                        toggle(borough, in: &viewModel.filter.boroughs)
-                    }
-                }
+        section("Neighbourhood", trailing: {
+            if !viewModel.filter.boroughs.isEmpty {
+                Button("Clear") { viewModel.filter.boroughs = [] }
+                    .font(PMFFont.chip)
             }
+        }) {
+            Menu {
+                ForEach(viewModel.availableBoroughs, id: \.self) { borough in
+                    Toggle(borough, isOn: Binding(
+                        get: { viewModel.filter.boroughs.contains(borough) },
+                        set: { isOn in
+                            if isOn { viewModel.filter.boroughs.insert(borough) }
+                            else { viewModel.filter.boroughs.remove(borough) }
+                        }
+                    ))
+                }
+            } label: {
+                HStack {
+                    Text(boroughMenuTitle)
+                        .foregroundStyle(viewModel.filter.boroughs.isEmpty ? PMFColor.textSecondary : PMFColor.text)
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(PMFColor.primary)
+                }
+                .padding(PMFSpacing.m)
+                .background(PMFColor.tint, in: RoundedRectangle(cornerRadius: PMFRadius.chip))
+            }
+            .menuActionDismissBehavior(.disabled)
+            .accessibilityLabel("Neighbourhood")
+            .accessibilityValue(boroughMenuTitle)
+        }
+    }
+
+    private var boroughMenuTitle: String {
+        let selected = viewModel.filter.boroughs
+        switch selected.count {
+        case 0: return "Any neighbourhood"
+        case 1: return selected.first ?? ""
+        default: return "\(selected.count) neighbourhoods"
         }
     }
 

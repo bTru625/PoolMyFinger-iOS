@@ -51,9 +51,29 @@ final class PoolDetailViewModel {
     static let daysShown = 7
 
     let pool: Pool
+    /// The Swim Times filter the pool was opened from. nil when opened from anywhere else.
+    let filter: ScheduleFilter?
 
-    init(pool: Pool) {
+    init(pool: Pool, filter: ScheduleFilter? = nil) {
         self.pool = pool
+        self.filter = filter
+    }
+
+    /// The week's slots that match the Swim Times filter, grouped by day, for the highlighted
+    /// "Based on your filters" card. Only slots that can still be swum (not ended or cancelled).
+    /// Empty when no filter picks out slots, or nothing matches: the card is then hidden.
+    func highlightedDays(from now: Date, calendar: Calendar = .current) -> [PoolDetailDay] {
+        guard let filter, filter.hasSlotFilters else { return [] }
+        return week(from: now, calendar: calendar).compactMap { day in
+            let matching = day.slots.filter {
+                $0.isPlannable && filter.slotMatches($0.slot, now: now, calendar: calendar)
+            }
+            guard !matching.isEmpty else { return nil }
+            return PoolDetailDay(
+                date: day.date, isToday: day.isToday, isTomorrow: day.isTomorrow,
+                slots: matching, closure: nil, notices: []
+            )
+        }
     }
 
     /// The next seven days starting today, with each day's slots, closures and notices.

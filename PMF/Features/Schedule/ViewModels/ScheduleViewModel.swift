@@ -3,6 +3,7 @@
 //  PMF
 //
 
+import CoreLocation
 import SwiftUI
 
 @MainActor
@@ -18,19 +19,116 @@ final class ScheduleViewModel {
     /// when anything is pushed.
     var navigationPath = NavigationPath()
 
+    /// True while the user is typing a search. The bottom accessory then hands over to a field
+    /// that rides above the keyboard (ScheduleListView), so they can see what they type.
+    var isSearchActive = false
+
+    /// True once the large "Swim Times" title has collapsed into the inline nav bar. The search
+    /// bar then moves from the bottom accessory into the nav bar, in line with the title.
+    private(set) var isNavBarCollapsed = false
+    private var isScrolledPastTitle = false
+
     /// Drives the badge on the filter button.
     var activeFilterCount: Int { filter.activeCount }
 
-    private let repository: ScheduleRepository
+    // MARK: Near a postal code
 
-    init(repository: ScheduleRepository = SampleScheduleRepository()) {
+    /// What the filter sheet's postal code field holds. Kept here so it survives closing the sheet.
+    private(set) var postalCodeDraft = ""
+    /// The "Near a postal code" toggle. It only has an effect once the draft is a valid code.
+    private(set) var useNearPostalCode = false
+    /// Where the postal code is on the map, once looked up. Pools sort by distance from it.
+    private(set) var nearLocation: CLLocation?
+
+    private let repository: ScheduleRepository
+    private let locator: PostalCodeLocator
+
+    init(
+        repository: ScheduleRepository = SampleScheduleRepository(),
+        locator: PostalCodeLocator = MapKitPostalCodeLocator()
+    ) {
         self.repository = repository
+        self.locator = locator
+    }
+
+    /// Fills the field from the postal code saved in Preferences, when it's empty. Leaves the
+    /// toggle alone: opening the sheet never changes the results by itself.
+    func autofillPostalCode(from saved: String) {
+        guard postalCodeDraft.isEmpty, let code = PostalCode(saved) else { return }
+        postalCodeDraft = code.value
+        refreshNearPostalCode()
+    }
+
+    /// Typing the first character into an empty field turns the toggle on.
+    func setPostalCodeDraft(_ text: String) {
+        let startedTyping = postalCodeDraft.isEmpty && !text.isEmpty
+        postalCodeDraft = text
+        if startedTyping { useNearPostalCode = true }
+        refreshNearPostalCode()
+    }
+
+    func setUseNearPostalCode(_ on: Bool) {
+        useNearPostalCode = on
+        refreshNearPostalCode()
+    }
+
+    /// The draft is something to look up, but isn't a valid postal code (yet).
+    var postalCodeDraftIsInvalid: Bool {
+        !postalCodeDraft.trimmingCharacters(in: .whitespaces).isEmpty && PostalCode(postalCodeDraft) == nil
+    }
+
+    private func refreshNearPostalCode() {
+        filter.nearPostalCode = useNearPostalCode ? PostalCode(postalCodeDraft) : nil
+        if filter.nearPostalCode == nil { nearLocation = nil }
+    }
+
+    /// Looks the postal code up on the map. ScheduleListView runs this whenever it changes.
+    func updateNearLocation() async {
+        guard let code = filter.nearPostalCode else { nearLocation = nil; return }
+        let location = try? await locator.location(for: code)
+        guard !Task.isCancelled, filter.nearPostalCode == code else { return }
+        nearLocation = location
+    }
+
+    func remove(_ removal: ScheduleFilter.Removal) {
+        filter.remove(removal)
+        if removal == .nearPostalCode { useNearPostalCode = false }
+    }
+
+    func clearAllFilters() {
+        filter.clearAll()
+        useNearPostalCode = false
+        nearLocation = nil
+    }
+
+    /// Called as the list scrolls. `pastTitle` is true when the large title has collapsed.
+    func scrolled(pastTitle: Bool) {
+        isScrolledPastTitle = pastTitle
+        updateNavBarCollapsed()
+    }
+
+    /// Stays collapsed while a search is typed: fewer results shorten the list, which would
+    /// otherwise scroll it back to the top and swap the field out from under the keyboard.
+    func updateNavBarCollapsed() {
+        if isScrolledPastTitle {
+            isNavBarCollapsed = true
+        } else if searchText.isEmpty {
+            isNavBarCollapsed = false
+        }
     }
 
     func load() async {
         isLoading = true
         defer { isLoading = false }
         pools = (try? await repository.fetchPools()) ?? []
+        // An Outdoor choice can't linger once the filter is gone.
+        if !showsPoolTypeFilter { filter.poolTypes = [] }
+    }
+
+    /// The Pool Type (Indoor / Outdoor) filter only makes sense while some outdoor pool is open.
+    /// An outdoor pool with no free-swim slots is closed for the season, so it doesn't count.
+    var showsPoolTypeFilter: Bool {
+        pools.contains { $0.types.contains(.outdoor) && !$0.slots.isEmpty }
     }
 
     /// Boroughs that have at least one pool, for the neighbourhood filter.
@@ -48,12 +146,26 @@ final class ScheduleViewModel {
                 || pool.region.name.localizedStandardContains(query)
             return matchesSearch && filter.matches(pool, now: now)
         }
+        if let origin = nearLocation, filter.nearPostalCode != nil {
+            // Nearest first; pools without coordinates go last.
+            return matches.sorted { a, b in
+                let da = distance(of: a, from: origin)
+                let db = distance(of: b, from: origin)
+                if da != db { return da < db }
+                return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+            }
+        }
         return matches.sorted { a, b in
             let aNow = isFreeSwimNow(a, at: now)
             let bNow = isFreeSwimNow(b, at: now)
             if aNow != bNow { return aNow }
             return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
         }
+    }
+
+    private func distance(of pool: Pool, from origin: CLLocation) -> CLLocationDistance {
+        guard let latitude = pool.latitude, let longitude = pool.longitude else { return .greatestFiniteMagnitude }
+        return origin.distance(from: CLLocation(latitude: latitude, longitude: longitude))
     }
 
     private func isFreeSwimNow(_ pool: Pool, at now: Date) -> Bool {

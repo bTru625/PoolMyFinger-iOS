@@ -45,7 +45,7 @@ struct UpdateInfoView: View {
 
     private var usernameCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text("Username")
+            Text("Change Username")
                 .font(.headline)
                 .foregroundStyle(PMFColor.text)
             if let username = viewModel.profile?.username {
@@ -105,7 +105,7 @@ struct UpdateInfoView: View {
 
     private var passwordCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text("Password")
+            Text("Update Password")
                 .font(.headline)
                 .foregroundStyle(PMFColor.text)
 

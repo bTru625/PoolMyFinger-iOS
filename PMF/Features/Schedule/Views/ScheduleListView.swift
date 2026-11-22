@@ -12,18 +12,31 @@ struct ScheduleListView: View {
     @Bindable var viewModel: ScheduleViewModel
     @Environment(AppSession.self) private var session
     @State private var showAboutData = false
-    @State private var filterDetent: PresentationDetent = .large
+    @FocusState private var isSearchFocused: Bool
+    // Opens at the half-height stop; "More filters" expands it.
+    @State private var filterDetent: PresentationDetent = ScheduleFilterSheet.miniDetent
     @Environment(\.planSwimDestination) private var planSwimDestination
 
     var body: some View {
         NavigationStack(path: $viewModel.navigationPath) {
-            // Re-evaluates each minute so "Free swim now" and "Next" stay current.
-            TimelineView(.everyMinute) { context in
-                content(now: context.date)
+            // The scroll view is the screen's root, so the large title collapses as it scrolls.
+            content
+            // While typing, the search field rides above the keyboard.
+            .safeAreaInset(edge: .bottom) {
+                if viewModel.isSearchActive { activeSearchBar }
             }
             .navigationTitle("Swim Times")
+            .navigationBarTitleDisplayMode(.large)
             .pmfScreenBackground()
             .toolbar {
+                // Search used to move into the nav bar here once the title collapsed. Now it stays
+                // in the bottom accessory, which the system slides beside the minimized tab bar.
+                // if viewModel.isNavBarCollapsed {
+                //     ToolbarItem(placement: .principal) {
+                //         ScheduleSearchAccessory(viewModel: viewModel, style: .navBar)
+                //             .transition(.opacity)
+                //     }
+                // }
                 // Guests only (CLAUDE.md section 6): signed-in users don't need it.
                 if !session.isSignedIn {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -33,13 +46,21 @@ struct ScheduleListView: View {
             }
             .sheet(isPresented: $viewModel.isFilterSheetPresented) {
                 ScheduleFilterSheet(viewModel: viewModel, detent: $filterDetent)
-                    .presentationDetents([ScheduleFilterSheet.miniDetent, .large], selection: $filterDetent)
+                    // At full size only the full stop is offered, so swiping down closes the sheet instead
+                    // of stopping at half height.
+                    .presentationDetents(
+                        filterDetent == .large ? [.large] : [ScheduleFilterSheet.miniDetent, .large],
+                        selection: $filterDetent
+                    )
+                    // Previously both stops were always offered:
+                    // .presentationDetents([ScheduleFilterSheet.miniDetent, .large], selection: $filterDetent)
                     .presentationDragIndicator(.visible)
                     .presentationBackgroundInteraction(.enabled(upThrough: ScheduleFilterSheet.miniDetent))
             }
             .sheet(isPresented: $showAboutData) { AboutDataSheet() }
             .navigationDestination(for: Pool.self) { pool in
-                PoolDetailView(pool: pool)
+                // Pool detail highlights the times that match the filter it was opened with.
+                PoolDetailView(pool: pool, filter: viewModel.filter)
             }
             .navigationDestination(for: PlanSwimRequest.self) { request in
                 planSwimDestination(request)
@@ -52,12 +73,35 @@ struct ScheduleListView: View {
             }
         }
         .task { await viewModel.load() }
+        // Looks the "near a postal code" location up whenever that code changes.
+        .task(id: viewModel.filter.nearPostalCode) { await viewModel.updateNearLocation() }
     }
 
-    private func content(now: Date) -> some View {
+    private var content: some View {
+        ScrollView {
+            // Re-evaluates each minute so "Free swim now" and "Next" stay current.
+            TimelineView(.everyMinute) { context in
+                poolList(now: context.date)
+            }
+            .padding(.horizontal, PMFSpacing.l)
+            .padding(.bottom, PMFSpacing.l)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        // The large title is gone once the content has scrolled up by about its height.
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top > Self.titleCollapseOffset
+        } action: { _, pastTitle in
+            withAnimation(.smooth(duration: 0.25)) { viewModel.scrolled(pastTitle: pastTitle) }
+        }
+        .onChange(of: viewModel.searchText) { viewModel.updateNavBarCollapsed() }
+    }
+
+    /// How far the list scrolls before the large title has collapsed into the nav bar.
+    private static let titleCollapseOffset: CGFloat = 40
+
+    private func poolList(now: Date) -> some View {
         let pools = viewModel.visiblePools(at: now)
-        return ScrollView {
-            LazyVStack(spacing: PMFSpacing.l) {
+        return LazyVStack(spacing: PMFSpacing.l) {
                 dataCredit
 
                 if pools.isEmpty && !viewModel.isLoading {
@@ -67,7 +111,7 @@ struct ScheduleListView: View {
                         } description: {
                             Text("Try removing a filter.")
                         } actions: {
-                            Button("Clear all filters") { viewModel.filter.clearAll() }
+                            Button("Clear all filters") { viewModel.clearAllFilters() }
                         }
                     } else {
                         ContentUnavailableView.search(text: viewModel.searchText)
@@ -76,17 +120,46 @@ struct ScheduleListView: View {
                     ForEach(pools) { pool in
                         // The whole card opens pool detail (S4); the expand button inside still works.
                         NavigationLink(value: pool) {
-                            PoolCardView(pool: pool, now: now)
+                            PoolCardView(pool: pool, now: now, selectedDays: viewModel.filter.days)
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Opens pool details")
                     }
                 }
+        }
+    }
+
+    private var activeSearchBar: some View {
+        HStack(spacing: PMFSpacing.s) {
+            HStack(spacing: PMFSpacing.s) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(PMFColor.textSecondary)
+                TextField("Search", text: $viewModel.searchText)
+                    .focused($isSearchFocused)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.search)
+                    .onSubmit { isSearchFocused = false }
+                if !viewModel.searchText.isEmpty {
+                    Button {
+                        viewModel.searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(PMFColor.textSecondary)
+                    }
+                    .accessibilityLabel("Clear search")
+                }
             }
             .padding(.horizontal, PMFSpacing.l)
-            .padding(.bottom, PMFSpacing.l)
+            .frame(minHeight: 44)
+            .glassEffect(.regular, in: .capsule)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .padding(.horizontal, PMFSpacing.l)
+        .padding(.vertical, PMFSpacing.s)
+        .onAppear { isSearchFocused = true }
+        // Closing the keyboard (return, or scrolling the list) hands back to the accessory.
+        .onChange(of: isSearchFocused) { _, focused in
+            if !focused { viewModel.isSearchActive = false }
+        }
     }
 
     private var dataCredit: some View {
