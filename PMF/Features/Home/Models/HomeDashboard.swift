@@ -15,12 +15,39 @@ struct CFloEntry: Hashable, Sendable {
 
 /// What the Home dashboard (H1) shows.
 struct HomeDashboard: Hashable, Sendable {
-    /// C.Flo stays hidden until the swimmer has a weekly goal.
-    var hasGoal: Bool
+    /// The swimmer's weekly goal, or nil when they haven't set one. C.Flo stays hidden until
+    /// there is one.
+    var weeklyGoal: WeeklyGoal?
     /// Weekly C.Flo scores, oldest first. Empty when there is no history yet.
     var cfloHistory: [CFloEntry]
     /// Start time of every logged swim.
     var swims: [Date]
+    /// Planned swims from the in-app calendar (any order; cancelled ones are ignored).
+    var scheduledSwims: [ScheduledSwim] = []
+    /// For the welcome line. nil when unknown (the line then has no name).
+    // TODO: Fill from the backend profile (GET /me) once the profile endpoint exists.
+    var firstName: String? = nil
+    /// What the swimmer has done so far this week, for the goal ring.
+    var weekProgress = WeekProgress()
+    /// Time and distance of every logged swim, for the All Time time and distance charts.
+    /// Empty when there are none (the charts then show zero).
+    var swimAmounts: [SwimAmount] = []
 
-    static let empty = HomeDashboard(hasGoal: false, cfloHistory: [], swims: [])
+    var hasGoal: Bool { weeklyGoal != nil }
+
+    static let empty = HomeDashboard(weeklyGoal: nil, cfloHistory: [], swims: [])
+}
+
+/// Totals for the current week, whatever the goal type.
+struct WeekProgress: Hashable, Sendable {
+    var swims = 0
+    var metres = 0
+    var minutes = 0
+}
+
+/// How long and how far one logged swim was.
+struct SwimAmount: Hashable, Sendable {
+    var date: Date
+    var minutes: Int
+    var metres: Int
 }

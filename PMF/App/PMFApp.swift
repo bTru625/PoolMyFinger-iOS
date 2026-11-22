@@ -12,6 +12,7 @@ struct PMFApp: App {
         let auth = SupabaseAuthService()
         self.auth = auth
         api = APIClient(baseURL: AppConfig.current.apiBaseURL, tokens: auth)
+        PMFSegmentedAppearance.apply()
     }
 
     var body: some Scene {

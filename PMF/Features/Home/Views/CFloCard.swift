@@ -5,58 +5,72 @@
 
 import SwiftUI
 
-/// The C.Flo score at the top of Home, with a hint button that explains it.
+/// The C.Flo score: no background, not square; as wide as its column and only as tall as its
+/// content, the word "C.Flo" on top (left-aligned) and the number centred below it. Tapping
+/// anywhere on it opens the explanation sheet. It's the top-left block of Home's top card,
+/// with `CFloPhraseCard` underneath.
 /// Shows a number only; the score itself comes from the dashboard data.
 struct CFloCard: View {
     /// nil when there's no score to show.
     let score: Int?
-    let hasGoal: Bool
 
     @State private var showInfo = false
+    @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 48
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.xs) {
-            Text("C.Flo")
-                .pmfEyebrow()
+        Button {
+            showInfo = true
+        } label: {
+            VStack(alignment: .leading, spacing: PMFSpacing.xs) {
+                Text("C.Flo")
+                    .pmfEyebrow()
 
-            if let score {
-                Text(String(score))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .foregroundStyle(PMFColor.text)
-                    .monospacedDigit()
-                    .accessibilityLabel("C.Flo score \(score)")
-            } else {
-                Text("—")
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .foregroundStyle(PMFColor.textSecondary)
-                    .accessibilityHidden(true)
-                Text(hasGoal
-                     ? "Your C.Flo appears after your first week with a goal."
-                     : "Set a weekly swim goal to start your C.Flo.")
-                    .font(PMFFont.secondary)
-                    .foregroundStyle(PMFColor.textSecondary)
+                Group {
+                    if let score {
+                        Text(String(score))
+                            .foregroundStyle(PMFColor.text)
+                            .monospacedDigit()
+                    } else {
+                        Text("—")
+                            .foregroundStyle(PMFColor.textSecondary)
+                    }
+                }
+                .font(.system(size: scoreSize, weight: .bold, design: .rounded))
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
             }
+            .padding(.horizontal, PMFSpacing.l)
+            .padding(.vertical, PMFSpacing.s)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .pmfCard()
-        .overlay(alignment: .topTrailing) {
-            Button {
-                showInfo = true
-            } label: {
-                Image(systemName: "questionmark.circle")
-                    .font(.title3)
-                    .foregroundStyle(PMFColor.primary)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.plain)
-            .padding(PMFSpacing.s)
-            .accessibilityLabel("What is C.Flo?")
-        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(score.map { "C.Flo score \($0)" } ?? "C.Flo, no score yet")
+        .accessibilityHint("Explains what C.Flo is")
         .sheet(isPresented: $showInfo) {
             CFloInfoSheet()
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
         }
+    }
+}
+
+/// The encouraging phrase under the C.Flo score: small centred text with no background. It
+/// fills the space left under `CFloCard` (about three lines), so phrases are kept short:
+/// see `CFloPhrases.maxLength`.
+struct CFloPhraseCard: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.footnote.italic())
+            .foregroundStyle(PMFColor.textSecondary)
+            .multilineTextAlignment(.center)
+            .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, PMFSpacing.s)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -88,14 +102,19 @@ struct CFloInfoSheet: View {
     }
 }
 
-#Preview("Score") {
-    CFloCard(score: 1184, hasGoal: true)
-        .padding()
-        .pmfScreenBackground()
+#Preview("Score and phrase") {
+    VStack(spacing: PMFSpacing.xs) {
+        CFloCard(score: 1184)
+        CFloPhraseCard(text: "You're building a real habit. Keep it going!")
+    }
+    .frame(width: 180, height: 180)
+    .padding()
+    .pmfScreenBackground()
 }
 
-#Preview("No goal") {
-    CFloCard(score: nil, hasGoal: false)
+#Preview("No score") {
+    CFloCard(score: nil)
+        .frame(width: 180)
         .padding()
         .pmfScreenBackground()
 }

@@ -29,6 +29,16 @@ struct Profile: Identifiable, Hashable, Sendable {
         self.timezone = timezone
     }
 
+    /// For greetings: the first word of the display name, or the username when there's no name.
+    var firstName: String {
+        let first = displayName?
+            .split(whereSeparator: \.isWhitespace)
+            .first
+            .map(String.init)
+        if let first, !first.isEmpty { return first }
+        return username
+    }
+
     /// What to call the user on screen: their display name, or their username.
     var nameForDisplay: String {
         if let displayName, !displayName.isEmpty { return displayName }
