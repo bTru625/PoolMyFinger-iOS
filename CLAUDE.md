@@ -2,7 +2,7 @@
 
 Shared context for everyone working on this repo and for their AI coding tools. Claude Code loads this file automatically. Read all of it before changing code.
 
-- **Owner of this file:** Brett (frontend / iOS lead). Last updated 2026-11-20.
+- **Owner of this file:** Brett (frontend / iOS lead). Last updated 2026-11-21.
 - **Decisions here are agreed.** Do not change a decision in code without agreeing it with the team. Items marked **TBD** are not decided: do not build on a guess. Ask, or build the part that does not depend on the answer.
 - **If you change this file**, add a line to the Changelog at the bottom (date, who, what changed), so the team can see what moved.
 
@@ -10,7 +10,7 @@ Shared context for everyone working on this repo and for their AI coding tools. 
 
 ## 1. The product
 
-Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free public pools in one searchable place. It helps swimmers find a free swim, plan swims, log them and track progress. Later phases add Apple Health data, Swim Buddy leaderboards and, possibly, AI swim plans.
+Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free public pools in one searchable place. It helps swimmers find a free swim, plan swims, log them and track progress. Later phases add Apple Health data and Swim Buddy leaderboards.
 
 - **Problem:** schedules live on separate montreal.ca pool pages, in different formats, mostly in French, and they change by season and without notice.
 - **Audience:** recreational and lap swimmers in Montréal who use municipal pools.
@@ -21,7 +21,7 @@ Pool My Finger (PMF) is an iOS app that puts the schedules of Montréal's free p
 
 - **Phase 1 (now):** accounts, Swim Times (schedule browser with filters), pool detail, plan a swim (with weekly repeats, reminders, calendar and one Swim Buddy), Home dashboard, manual swim logging, progress and goals, Profile.
 - **Phase 2:** Apple Health import, Swim Buddy leaderboards.
-- **Phase 3 (undecided):** AI swim plans ("Finn", not yet defined), public leaderboard, endurance and speed goals, voice commands, group swims.
+- **Phase 3 (undecided):** public leaderboard, endurance and speed goals, voice commands, group swims. AI swim plans ("Finn") were dropped on 2026-11-19.
 
 ## 2. Repo and project setup
 
@@ -180,11 +180,18 @@ Header with icon, borough and indoor or outdoor tags (the name is the nav bar ti
 
 - **H1:** a welcome line at the top (no page title); then one container card in one of two versions. **No weekly goal:** the C.Flo score and, beside it, the C.Flo phrase text (or, without a score, what to do to get one, e.g. "Set a weekly swim goal to start your C.Flo."), then a "Set myself a goal" button that opens the goal sheet (section 7.5, F3 / F4). **With a weekly goal:** the C.Flo block (score, with the phrase under it) and a goal ring side by side (the ring fills the whole square and is centred in it, filling with the share of the goal done, no title, the figures in the middle: "Completed 3/5 swims", "Swam 3 / 11 km so far" or "Swam 1.5 / 6 hrs so far"). **Both versions then share** the Next swim card as a full-width horizontal row, right above the expandable Upcoming swims. The expandable Upcoming swims list closes the card (collapsed by default, only when there are swims after the next one). The C.Flo score is always at the top left: no background, not square, as wide as the card beside it and only as tall as its content (the word "C.Flo" left-aligned on top, the number centred below it; tapping anywhere on it opens a short explanation in a bottom sheet, no hint button). The Next swim card is filled with the **primary** colour (teal, not the coral accent): date and time, the pool name as a link to that pool's page, buddy. Under the score, in the space left beside the square, is the C.Flo phrase (small centred italic text, no background, about three lines; **phrases must be at most 60 characters**, `CFloPhrases.maxLength`; nothing shows when there is no phrase, which is the case without a goal or C.Flo history); a consistency tracker with a Month / All Time segmented picker, and Month (calendar grid, filled circle on swim days, then the month's total time and total distance written out) and All Time tabs (no "Consistency" title on the card, no footnotes under the charts). All Time shows one chart at a time, picked with a segmented picker under the graph (Swims / Time / Distance, a system segmented picker; the charts do not swipe vertically; switching slides the old chart out and the new one in sideways, toward the side of the selector the new option is on): Swims (smooth line of swims per month, last segment fading into the current month, y axis to best month + 1), Time (bars of hours per month) and Distance (bars of km per month); the current month is dimmer on the bar charts, its axis label is in the accent colour, each scrolls sideways past 6 months and tapping shows a month's figure. The chart shown first follows the weekly goal (swims: Swims, duration: Time, distance: Distance; no goal: Swims); "Next swim" card (pool, time, countdown, Directions, "with [buddy]" when paired); weekly goal ring plus "Goal met 9 of the last 12 weeks" (no streak resets, no red); upcoming swims; after a planned swim ends, "Did you swim at Pool X today? Log it" with details prefilled.
 - **H2:** in-app calendar of saved swims, opened from an icon at the top of Home.
-- **H3 Swim detail:** edit, directions, cancel, send swim request. Shows "Schedule changed – check" when a schedule change or closure affects the swim.
+- **H3 Swim detail:** edit, directions, cancel, send swim request. Shows the swim's status when something on the City's page affects it (see "Swim status and notices" below).
 - **H4:** send a swim request to one Swim Buddy for one date.
 - **H5:** cancelling a repeating swim offers "Delete this swim" or "Delete this and all future swims at this pool, same day and time".
 - **H6** empty state: "Nothing planned yet" with a Find a swim button.
-- Until push notifications exist, changes to a paired swim show as an in-app notice on next open (TBD).
+
+**Swim status and notices** (decided 2026-11-21)
+
+- Each planned swim has a status that the **backend computes** from the current catalog (never stored on the swim): on as planned; **cancelled** (the City marked that session cancelled; one date only); **no longer on the schedule** (the City dropped the slot; every later date); **pool closed**; **partial closure** (the pool-detail warning, at either level).
+- Every status badge says when the City's page was last checked, e.g. "The City marked this session cancelled · checked 2 h ago".
+- **Notices only for swims in the next 48 hours.** Later swims just show the badge. Notices (schedule changes, buddy requests, paired-swim changes) come from the backend and show as an in-app list when the app opens.
+- **No push notifications for now:** free Apple developer accounts can't use push, and the team has no paid Apple Developer Program account yet. Push stays the goal. Until then, when the app opens (or refreshes in the background), it also cancels or rewrites the reminder of an affected swim and updates its Google Calendar event, so no reminder fires for a cancelled swim.
+- If the City republishes the same slot (same weekday, time and audience) in a new schedule period, the swim moves to it silently, with no notice.
 
 ### 7.5 My Swims (tab, signed in)
 
@@ -244,9 +251,9 @@ The backend team's UML (domain model) is the source for entity names. Table name
 
 **The app talks to the FastAPI backend only** (agreed 2026-11-17). All catalog and user data goes through the backend's JSON API; the app never queries Supabase tables. The Supabase SDK is used **only for Supabase Auth** (sign up, codes, log in, sessions). Every request for user data sends `Authorization: Bearer <access token>` from the Supabase session; the backend verifies it against the project's public keys (JWKS) and uses the token's user ID. The backend's own docs (`ARCHITECTURE.md`, `CLAUDE.md` in the backend repo) describe the API side.
 
-**Catalog (public read):** Region (borough), Pool (name, address, latitude, longitude, sourceUrl, isActive, contentHash, lastScrapedAt), PoolType, Schedule (startDate, endDate, isCurrent, scrapedAt; one activity), FreeSwimSlot (dayOfWeek, startTime, endTime, label), Activity, ScheduleException (onDate, start/end, closed or modified, reason).
+**Catalog (public read):** Region (borough), Pool (name, address, latitude, longitude, sourceUrl, isActive, contentHash, lastScrapedAt), PoolType, Schedule (startDate, endDate, isCurrent, scrapedAt; one activity), FreeSwimSlot (dayOfWeek, startTime, endTime, label; its id stays the same across scrapes, and a slot the City drops is marked removed, not deleted), Activity, ScheduleException (onDate, start/end, closed or modified, reason).
 
-**User data (RLS):** Profile, UserSchedule (one per profile, the in-app calendar), ScheduledSwim (startsAt, endsAt, status, calendar event id), SwimBuddy, CalendarConnection. FreeWindow and BusyInterval are computed, never stored.
+**User data (RLS):** Profile, UserSchedule (one per profile, the in-app calendar), ScheduledSwim (the slot it was planned from, linked by id; startsAt, endsAt; planned or cancelled by the user; calendar event id; its schedule status is computed, see 7.4), Notification (in-app notices), SwimBuddy, CalendarConnection. FreeWindow and BusyInterval are computed, never stored.
 
 **Frontend mapping notes**
 
@@ -258,19 +265,19 @@ The backend team's UML (domain model) is the source for entity names. Table name
 
 1. Auth as in section 6: Profile with unique username, email OTP confirmation and recovery, server-side account deletion.
 2. **Swim Buddy connection** entity (two profiles, status pending/accepted/declined/blocked, request limits), plus per-swim pairing with each user's own copy and a "swimming with" link. **Naming:** the app uses `SwimBuddy` for the connection (not a per-swim invite as in the UML); the per-swim pairing is a "swimming with" link on `ScheduledSwim`. Please rename the UML's per-swim `SwimBuddy` so the names match.
-3. **Weekly repeating swims:** repeat until the schedule ends, "delete this" vs "this and all future", a "schedule changed" flag, closures on a repeat date.
+3. **Weekly repeating swims:** repeat until the schedule ends, "delete this" vs "this and all future", and each date's schedule status (section 7.4), closures on a repeat date included.
 4. **Manual swim entity:** session (start date and time, optional pool **or** a free-text "other pool" name, optional notes, pool length 25 m default, optional link to the planned swim it completes) with an ordered workout of exercises and sets. Exercise: stroke (default Mixed), distance in metres, duration in seconds, rest after in seconds (not inside a set), repeat count. Set: rounds and an ordered list of exercises and rests (rest = seconds). The app's model is `SwimSession` and the contract is `MySwimsRepository`. A planned swim with a linked log counts as logged. Home and goals need each swim's total time (exercise times plus counted rest) and metres.
 5. **Goals:** **one per user** (decided 2026-11-21; replaces "several"), carrying over week to week until changed; type swims per week, metres per week or minutes per week; weekly target. The app's contract is `GoalRepository` (fetch the goal or none; save one, replacing the current goal). Home also needs this week's totals (swims, metres, minutes) to draw the goal ring.
 6. **Slot audience** (All-Ages, Adults-Only, Family, Seniors) and activity type (lap swim vs free swim) on slots, if the source data supports it.
 7. **Calendar:** the provider is Google Calendar (decided 2026-11-18), so the UML's `googleEventId` on ScheduledSwim and `CalendarConnection` (accountEmail, calendarId, connectedAt) stand as modelled. The app connects with the Google Sign-In SDK on the device.
-8. Notifications: buddy requests and paired-swim changes need push (device tokens are not in the model). Baseline until then: in-app notice on next open.
+8. **Notifications:** an in-app list of notices (schedule changes for swims in the next 48 hours, buddy requests, paired-swim changes) with unread and mark-read. Push later, once there is a paid Apple Developer account (device tokens are not in the model yet).
 
 ## 9. Open decisions (TBD)
 
 Do not build past these without checking with Brett and the team.
 
 - Log in with username as well as email?
-- Push notifications and device tokens.
+- Push notifications: wanted, on hold until the team has a paid Apple Developer account (free accounts can't use push). In-app notices until then (section 7.4).
 - Report a problem form design.
 - Whether swimmers get a setting to leave rest out of their time goal (rest counts toward time by default).
 - Goal pause; My Swims secondary navigation (switcher vs tabs); Progress metrics review.
@@ -299,6 +306,7 @@ Do not build past these without checking with Brett and the team.
 
 ## Changelog
 
+- 2026-11-21 (Shayan, via Claude): what happens when the City cancels or changes a swim (sections 7.2, 7.4, 8, 9): statuses computed by the backend, "checked X ago" on every badge, notices only for swims in the next 48 hours, two levels of partial-closure warning, slot ids stay stable so a planned swim links to its slot, and in-app notices instead of push until there's a paid Apple Developer account. Also carried over the 2026-11-19 change below, which was missing from this copy.
 - 2026-11-21 (Brett, via Claude): "Based on your filters" is a normal card with a primary-colour border (not filled); the pool detail address sits above the icon and tags; added a TODO for short borough names (sections 7.2 and 9).
 
 - 2026-11-21 (Brett, via Claude): pool detail (section 7.2): "Based on your filters" card (normal surface, primary-colour border) under Directions, listing the week's upcoming slots that match the day / time / swimmer type / Swim now filters (hidden when none apply or none match; only when opened from Swim Times); days with no free swim get no card; swimmer type is a badge beside the time; the pool name is no longer repeated under the nav bar title; the icon lines up with the tags.
@@ -356,6 +364,7 @@ Do not build past these without checking with Brett and the team.
 
 - 2026-11-20 (Brett, via Claude): the Fitness tab is renamed **My Swims** (tab, docs, `Features/SwimLog` → `Features/MySwims`, `SwimLogListView` → `MySwimsView`). "Log a swim" moved from the top of F1 to the tab bar's bottom accessory, pushing a blank `LogSwimView` (sections 3, 4, 7, 9).
 - 2026-11-20 (Brett, via Claude): pool detail S4 built on seed data, with a Plan a swim placeholder (section 3). New `ScheduleException` and `PlanSwimRequest` models, `Pool` gains coordinates, `sourceURL` and exceptions, and `Core/Navigation/PlanSwimDestination` (section 4). `AboutDataSheet` moved to its own file.
+- 2026-11-19 (Shayan, via Claude): dropped AI swim plans ("Finn") from Phase 3 (section 1).
 - 2026-11-18 (Shayan, via Claude): folder tidy-up, no code changes (sections 2, 3, 4): `SeedData` to `Core/SampleData/`, the Supabase client to `Features/Auth/Services/SupabaseClient+Shared.swift`, `AuthValidation` and `ScheduleFilter` to their feature's `Models/`, and `PMFTests/` folders now mirror `PMF/`.
 - 2026-11-18 (Shayan, via Claude): backend API client in `Core/Networking` with `API_BASE_URL` config (sections 2, 3 and 4).
 - 2026-11-18 (Shayan, via Claude): email codes are 8 digits (Supabase's Email OTP Length), entered in 8 boxes; auth emails go through custom SMTP (Resend) (section 6). Section 3 updated for the auth screens and `AppSession`.
