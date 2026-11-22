@@ -7,24 +7,13 @@ import Charts
 import SwiftUI
 
 /// Consistency tracker on Home. Month (default): this month's days, filled when the
-/// swimmer swam. Lifetime: swims per month as bars, scrolling sideways when there are
-/// more months than fit.
+/// swimmer swam. All Time: `AllTimeChartsView` (swims, time and distance per month).
 struct ConsistencyTrackerCard: View {
     @Bindable var viewModel: HomeViewModel
     let now: Date
 
-    /// Months visible at once in the Lifetime chart before it scrolls.
-    static let visibleMonths = 6
-
-    @State private var selectedMonthID: String?
-
     var body: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text("Consistency")
-                .font(.headline)
-                .foregroundStyle(PMFColor.text)
-                .accessibilityAddTraits(.isHeader)
-
             Picker("View", selection: $viewModel.trackerTab) {
                 ForEach(ConsistencyTab.allCases) { tab in
                     Text(tab.title).tag(tab)
@@ -35,8 +24,8 @@ struct ConsistencyTrackerCard: View {
             switch viewModel.trackerTab {
             case .month:
                 monthGrid(viewModel.month(containing: now))
-            case .lifetime:
-                lifetime(viewModel.monthlyCounts(through: now))
+            case .allTime:
+                AllTimeChartsView(viewModel: viewModel, now: now)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -75,7 +64,42 @@ struct ConsistencyTrackerCard: View {
                     }
                 }
             }
+
+            Divider().overlay(PMFColor.separator)
+
+            VStack(spacing: PMFSpacing.xs) {
+                totalRow("Total time", durationText(minutes: month.minutes))
+                totalRow("Total distance", distanceText(metres: month.metres))
+            }
         }
+    }
+
+    private func totalRow(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title)
+                .foregroundStyle(PMFColor.textSecondary)
+            Spacer()
+            Text(value)
+                .font(PMFFont.body.weight(.semibold))
+                .foregroundStyle(PMFColor.text)
+        }
+        .font(PMFFont.body)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "45 mins", "1 hr", "7 hrs 25 mins".
+    private func durationText(minutes: Int) -> String {
+        let hours = minutes / 60
+        let mins = minutes % 60
+        guard hours > 0 else { return mins == 1 ? "1 min" : "\(mins) mins" }
+        let hoursPart = hours == 1 ? "1 hr" : "\(hours) hrs"
+        return mins == 0 ? hoursPart : "\(hoursPart) \(mins) \(mins == 1 ? "min" : "mins")"
+    }
+
+    /// "12.4 km" (one decimal; "850 m" under a kilometre).
+    private func distanceText(metres: Int) -> String {
+        guard metres >= 1000 else { return "\(metres) m" }
+        return "\((Double(metres) / 1000).formatted(.number.precision(.fractionLength(1)))) km"
     }
 
     private func dayCircle(_ cell: CalendarDayCell) -> some View {
@@ -102,88 +126,6 @@ struct ConsistencyTrackerCard: View {
 
     private func swimDaysText(_ count: Int) -> String {
         count == 1 ? "1 swim day" : "\(count) swim days"
-    }
-
-    // MARK: Lifetime
-
-    @ViewBuilder
-    private func lifetime(_ counts: [MonthlySwimCount]) -> some View {
-        if counts.isEmpty {
-            Text("Your swims per month will show here once you log a swim.")
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
-                .frame(maxWidth: .infinity, minHeight: 120)
-        } else {
-            VStack(alignment: .leading, spacing: PMFSpacing.s) {
-                selectionSummary(counts)
-                lifetimeChart(counts)
-                Text("The lighter bar is this month, still in progress.")
-                    .font(.caption)
-                    .foregroundStyle(PMFColor.textSecondary)
-            }
-        }
-    }
-
-    /// Doubles as the chart's tooltip: shows the tapped month, or this month by default.
-    private func selectionSummary(_ counts: [MonthlySwimCount]) -> some View {
-        let month = counts.first { $0.id == selectedMonthID } ?? counts[counts.count - 1]
-        let swims = month.count == 1 ? "1 swim" : "\(month.count) swims"
-        let text = month.isCurrent
-            ? "This month: \(swims) so far"
-            : "\(month.monthStart.formatted(.dateTime.month(.wide).year())): \(swims)"
-        return Text(text)
-            .font(PMFFont.body.weight(.semibold))
-            .foregroundStyle(PMFColor.text)
-    }
-
-    private func lifetimeChart(_ counts: [MonthlySwimCount]) -> some View {
-        let yMax = HomeViewModel.chartYMax(for: counts)
-        let yStep = max(1, Int((Double(yMax) / 4).rounded(.up)))
-        let visible = min(counts.count, Self.visibleMonths)
-        let labels = Dictionary(uniqueKeysWithValues: counts.map { ($0.id, axisLabel(for: $0.monthStart)) })
-
-        return Chart(counts) { month in
-            BarMark(
-                x: .value("Month", month.id),
-                y: .value("Swims", month.count),
-                width: .ratio(0.6)
-            )
-            // Single series in the primary teal; the month in progress is a faded fill
-            // (also explained in text under the chart).
-            .foregroundStyle(month.isCurrent ? PMFColor.primary.opacity(0.35) : PMFColor.primary)
-            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
-            .accessibilityLabel(month.monthStart.formatted(.dateTime.month(.wide).year()))
-            .accessibilityValue("\(month.count) swims" + (month.isCurrent ? ", in progress" : ""))
-        }
-        .chartYScale(domain: 0...yMax)
-        .chartXAxis {
-            AxisMarks { value in
-                AxisValueLabel {
-                    if let id = value.as(String.self), let label = labels[id] {
-                        Text(label)
-                    }
-                }
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .leading, values: .stride(by: Double(yStep))) { _ in
-                AxisGridLine().foregroundStyle(PMFColor.separator)
-                AxisValueLabel()
-            }
-        }
-        .chartScrollableAxes(counts.count > Self.visibleMonths ? .horizontal : [])
-        .chartXVisibleDomain(length: visible)
-        .chartScrollPosition(initialX: counts[counts.count - visible].id)
-        .chartXSelection(value: $selectedMonthID)
-        .frame(height: 200)
-    }
-
-    /// "Nov", or "Jan 26" for January so the year change is visible.
-    private func axisLabel(for month: Date) -> String {
-        if Calendar.current.component(.month, from: month) == 1 {
-            return month.formatted(.dateTime.month(.abbreviated).year(.twoDigits))
-        }
-        return month.formatted(.dateTime.month(.abbreviated))
     }
 }
 

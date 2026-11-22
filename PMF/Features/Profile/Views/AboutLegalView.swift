@@ -12,6 +12,15 @@ struct AboutLegalView: View {
             VStack(alignment: .leading, spacing: PMFSpacing.xl) {
                 dataCreditCard
 
+                ProfileSection(title: "C.Flo") {
+                    NavigationLink {
+                        CFloAboutView()
+                    } label: {
+                        ProfileRow(title: "What is C.Flo?", systemImage: "chart.line.uptrend.xyaxis")
+                    }
+                }
+                .buttonStyle(.plain)
+
                 ProfileSection(title: "Legal") {
                     // TODO: Replace with the real privacy policy once the website exists
                     // (required by the App Store; CLAUDE.md section 9).

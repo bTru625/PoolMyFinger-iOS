@@ -5,11 +5,15 @@
 
 import SwiftUI
 
-/// Tab 1 (signed-in users), H1. Built so far: the C.Flo score with its hint sheet, the
-/// C.Flo phrase, and the consistency tracker. Still to come: next swim, goal progress,
-/// upcoming swims and the log prompt.
+/// Tab 1 (signed-in users), H1. Built so far: the welcome line; one top card (C.Flo with the
+/// Next swim or the weekly goal ring, a "Set myself a goal" button when there's no goal, and the
+/// expandable upcoming swims); and the consistency tracker. Still to come: the log prompt.
 struct HomeView: View {
     @State private var viewModel: HomeViewModel
+    /// The shared goal; nil in previews that don't set one (they use the sample dashboard's goal).
+    @Environment(GoalStore.self) private var goals: GoalStore?
+    @Environment(\.goalSheetDestination) private var goalSheet
+    @State private var isShowingGoalSheet = false
 
     init(viewModel: HomeViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -21,38 +25,132 @@ struct HomeView: View {
         self.init(viewModel: HomeViewModel())
     }
 
+    /// The top-left block: the C.Flo score (as tall as its content), with the C.Flo phrase in
+    /// the space under it. It's as tall as the square beside it.
+    private var cfloColumn: some View {
+        VStack(spacing: PMFSpacing.xs) {
+            CFloCard(score: viewModel.cflo)
+            if viewModel.phrase.isEmpty {
+                Spacer(minLength: 0)
+            } else {
+                CFloPhraseCard(text: viewModel.phrase)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// One container card, in one of two versions. The C.Flo column is always at the top left.
+    /// - With a weekly goal: the goal ring on the right, then the Next swim row.
+    /// - Without one: the Next swim square on the right, then a "Set myself a goal" button.
+    /// Either way the expandable Upcoming swims list closes the card (only when there are
+    /// planned swims after the next one).
+    private func topCard(now: Date) -> some View {
+        let upcoming = viewModel.upcomingSwims(at: now)
+        let nextSwim = viewModel.nextSwim(at: now)
+        return VStack(spacing: PMFSpacing.m) {
+            if let goal = viewModel.weeklyGoal {
+                HStack(spacing: PMFSpacing.m) {
+                    cfloColumn
+                    WeeklyGoalCard(progress: goal)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                NextSwimCard(swim: nextSwim, now: now, layout: .row)
+            } else {
+                HStack(spacing: PMFSpacing.m) {
+                    cfloColumn
+                    NextSwimCard(swim: nextSwim, now: now)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                // On the card's own surface, no background of its own.
+                Button("Set myself a goal") {
+                    isShowingGoalSheet = true
+                }
+                .buttonStyle(.pmfSecondary)
+            }
+            if !upcoming.isEmpty {
+                Divider().overlay(PMFColor.separator)
+                UpcomingSwimsCard(swims: upcoming, now: now)
+            }
+        }
+        .pmfCard(padding: PMFSpacing.m)
+    }
+
+    #if DEBUG
+    /// Debug builds only: flips the top card between its goal and no-goal versions.
+    private var goalSwitch: some View {
+        Toggle(isOn: Binding(
+            get: { viewModel.weeklyGoal != nil },
+            set: { viewModel.debugHasGoal = $0 }
+        )) {
+            Text("DEBUG: weekly goal")
+                .font(.caption.monospaced())
+                .foregroundStyle(PMFColor.textSecondary)
+        }
+        .tint(PMFColor.primary)
+        .padding(.horizontal, PMFSpacing.xs)
+    }
+    #endif
+
     var body: some View {
         NavigationStack {
             // Re-evaluates each minute so "today" in the Month grid rolls over at midnight.
             TimelineView(.everyMinute) { context in
                 ScrollView {
                     VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                        CFloCard(score: viewModel.cflo, hasGoal: viewModel.hasGoal)
-
-                        // Takes no space at all when there's no phrase (no C.Flo history).
-                        if !viewModel.phrase.isEmpty {
-                            Text(viewModel.phrase)
-                                .font(PMFFont.body.italic())
-                                .foregroundStyle(PMFColor.textSecondary)
+                        // Waits for the data, so "Welcome" doesn't flash before "Welcome back".
+                        if viewModel.hasLoaded {
+                            Text(viewModel.welcomeText)
+                                .font(PMFFont.screenTitle)
+                                .foregroundStyle(PMFColor.text)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, PMFSpacing.xs)
+                                .padding(.top, PMFSpacing.xxl)
+                                .accessibilityAddTraits(.isHeader)
                         }
+
+                        #if DEBUG
+                        goalSwitch
+                        #endif
+
+                        topCard(now: context.date)
 
                         ConsistencyTrackerCard(viewModel: viewModel, now: context.date)
                     }
                     .padding(.horizontal, PMFSpacing.l)
-                    .padding(.bottom, PMFSpacing.l)
+                    .padding(.vertical, PMFSpacing.l)
                 }
             }
-            .navigationTitle("Home")
+            .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
         }
-        .task { await viewModel.load() }
+        .task {
+            await viewModel.load()
+            if let goals {
+                await goals.loadIfNeeded()
+                viewModel.applyGoal(goals.goal)
+            }
+        }
+        .onChange(of: goals?.goal) { _, goal in
+            guard goals?.hasLoaded == true else { return }
+            viewModel.applyGoal(goal)
+        }
+        .sheet(isPresented: $isShowingGoalSheet, onDismiss: {
+            // Also covers saving the same goal again, which doesn't trigger onChange.
+            if let goals, goals.hasLoaded { viewModel.applyGoal(goals.goal) }
+        }) { goalSheet() }
     }
 }
 
-#Preview("Regular") {
+#Preview("Goal: swims") {
     HomeView()
+}
+
+#Preview("Goal: distance") {
+    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .distanceGoal)))
+}
+
+#Preview("Goal: duration") {
+    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .durationGoal)))
 }
 
 #Preview("New user (no C.Flo history)") {
@@ -61,4 +159,10 @@ struct HomeView: View {
 
 #Preview("No goal") {
     HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .noGoal)))
+}
+
+#Preview("No goal, set one (goal sheet)") {
+    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .noGoal)))
+        .environment(GoalStore(repository: SampleGoalRepository(goal: nil)))
+        .environment(\.goalSheetDestination, GoalSheetDestination { AnyView(GoalSheet()) })
 }

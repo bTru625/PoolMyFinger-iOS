@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Drives the Profile tab (P1): the account header, sign out and delete account (P7).
+/// Drives the Profile tab (P1): the account header, update info, sign out and delete account (P7).
 @MainActor
 @Observable
 final class ProfileViewModel {
@@ -45,6 +45,17 @@ final class ProfileViewModel {
     func signOut() async throws {
         try await accountActions.signOut()
         reset()
+    }
+
+    /// Saves a new username, then shows it. Pass the username as typed; it is stored lowercase.
+    func changeUsername(to username: String) async throws {
+        let normalized = AuthValidation.normalizedUsername(username)
+        try await accountActions.changeUsername(to: normalized)
+        profile?.username = normalized
+    }
+
+    func changePassword(current: String, new: String) async throws {
+        try await accountActions.changePassword(current: current, new: new)
     }
 
     func deleteAccount(password: String) async throws {
