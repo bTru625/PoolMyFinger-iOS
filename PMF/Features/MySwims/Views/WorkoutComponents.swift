@@ -158,3 +158,134 @@ extension View {
             .listRowInsets(EdgeInsets(top: PMFSpacing.xs, leading: PMFSpacing.l, bottom: PMFSpacing.xs, trailing: PMFSpacing.l))
     }
 }
+
+// MARK: - Read-only and stroke-only workouts
+
+/// The swim step by step with repeats expanded (a, b, c, b, c ...), read only. Used in a swim's
+/// details.
+struct ExpandedWorkout: View {
+    let session: SwimSession
+
+    var body: some View {
+        VStack(spacing: PMFSpacing.s) {
+            ForEach(Array(session.segments.enumerated()), id: \.offset) { _, segment in
+                Group {
+                    switch segment {
+                    case .swim(let exercise):
+                        row(title: exercise.stroke.title, detail: Self.swimDetail(exercise))
+                    case .rest(let seconds):
+                        row(title: "Rest", detail: SwimTimeText.clock(seconds))
+                    }
+                }
+                .padding(PMFSpacing.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(PMFColor.tint, in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
+            }
+        }
+    }
+
+    private func row(title: String, detail: String) -> some View {
+        HStack {
+            Text(title)
+                .font(PMFFont.body.weight(.semibold))
+                .foregroundStyle(PMFColor.text)
+            Spacer(minLength: PMFSpacing.s)
+            Text(detail)
+                .font(PMFFont.secondary)
+                .foregroundStyle(PMFColor.textSecondary)
+        }
+    }
+
+    /// "400 m · 8:00", leaving out what wasn't given (rest is its own step).
+    static func swimDetail(_ exercise: SwimExercise) -> String {
+        var parts: [String] = []
+        if let metres = exercise.metres { parts.append(SwimTimeText.metres(metres)) }
+        if let seconds = exercise.durationSeconds { parts.append(SwimTimeText.clock(seconds)) }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// An Apple Health workout while editing: distances, times, rests and repeats are shown but
+/// fixed, and each exercise gets a stroke pull-down. Nothing can be added, moved or deleted.
+struct StrokeOnlyWorkout: View {
+    let items: [WorkoutItem]
+    let onStroke: (Stroke, UUID) -> Void
+
+    var body: some View {
+        VStack(spacing: PMFSpacing.s) {
+            ForEach(items) { item in
+                switch item {
+                case .exercise(let exercise):
+                    StrokeOnlyExerciseRow(exercise: exercise, onStroke: onStroke)
+                case .set(let set):
+                    VStack(alignment: .leading, spacing: PMFSpacing.s) {
+                        HStack {
+                            Text("Set")
+                                .font(PMFFont.body.weight(.semibold))
+                                .foregroundStyle(PMFColor.text)
+                            Spacer(minLength: PMFSpacing.s)
+                            PMFChip(text: "× \(set.rounds)")
+                        }
+                        ForEach(set.items) { setItem in
+                            switch setItem {
+                            case .exercise(let exercise):
+                                StrokeOnlyExerciseRow(exercise: exercise, onStroke: onStroke)
+                            case .rest(let rest):
+                                RestSummary(rest: rest)
+                                    .padding(PMFSpacing.m)
+                                    .background(PMFColor.surface, in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
+                            }
+                        }
+                    }
+                    .padding(PMFSpacing.m)
+                    .background(PMFColor.tint, in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
+                }
+            }
+        }
+    }
+}
+
+/// One exercise of an Apple Health workout: its distance, time and repeats as text, and the
+/// stroke as a pull-down.
+struct StrokeOnlyExerciseRow: View {
+    let exercise: SwimExercise
+    let onStroke: (Stroke, UUID) -> Void
+
+    var body: some View {
+        HStack(spacing: PMFSpacing.m) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(exercise.detailText)
+                    .font(PMFFont.body)
+                    .foregroundStyle(PMFColor.text)
+                if exercise.repeatCount > 1 {
+                    Text("× \(exercise.repeatCount)")
+                        .font(PMFFont.secondary)
+                        .foregroundStyle(PMFColor.textSecondary)
+                }
+            }
+            Spacer(minLength: PMFSpacing.s)
+            Menu {
+                Picker("Stroke", selection: Binding(
+                    get: { exercise.stroke },
+                    set: { onStroke($0, exercise.id) }
+                )) {
+                    ForEach(Stroke.allCases) { stroke in
+                        Text(stroke.title).tag(stroke)
+                    }
+                }
+            } label: {
+                HStack(spacing: PMFSpacing.xs) {
+                    Text(exercise.stroke.title)
+                        .font(PMFFont.body.weight(.semibold))
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(PMFColor.primary)
+            }
+            .accessibilityLabel("Stroke, \(exercise.stroke.title)")
+        }
+        .padding(PMFSpacing.m)
+        .background(PMFColor.tint, in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
+    }
+}

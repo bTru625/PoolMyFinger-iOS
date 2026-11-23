@@ -284,65 +284,6 @@ struct HomeGoalTests {
 }
 
 @MainActor
-struct AllTimeChartTests {
-    private func loaded(_ dashboard: HomeDashboard) async -> HomeViewModel {
-        struct Fixed: HomeRepository {
-            let dashboard: HomeDashboard
-            func fetchDashboard() async throws -> HomeDashboard { dashboard }
-        }
-        let viewModel = HomeViewModel(repository: Fixed(dashboard: dashboard))
-        await viewModel.load()
-        return viewModel
-    }
-
-    private var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "America/Toronto")!
-        return calendar
-    }
-
-    private func date(_ month: Int, _ day: Int) -> Date {
-        calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 18))!
-    }
-
-    @Test func defaultChartFollowsTheGoal() async {
-        func chart(_ goal: WeeklyGoal?) async -> AllTimeChart {
-            await loaded(HomeDashboard(weeklyGoal: goal, cfloHistory: [], swims: [])).allTimeChart
-        }
-        #expect(await chart(nil) == .frequency)
-        #expect(await chart(WeeklyGoal(kind: .swims, target: 3)) == .frequency)
-        #expect(await chart(WeeklyGoal(kind: .duration, target: 360)) == .time)
-        #expect(await chart(WeeklyGoal(kind: .distance, target: 11_000)) == .distance)
-    }
-
-    @Test func monthlyTotalsSumTimeAndDistancePerMonth() async {
-        let now = date(11, 20)
-        let swims = [date(9, 3), date(9, 10), date(11, 2)]
-        let amounts = [
-            SwimAmount(date: date(9, 3), minutes: 30, metres: 1000),
-            SwimAmount(date: date(9, 10), minutes: 45, metres: 1500),
-            SwimAmount(date: date(11, 2), minutes: 60, metres: 2000),
-        ]
-        let viewModel = await loaded(HomeDashboard(
-            weeklyGoal: nil, cfloHistory: [], swims: swims, swimAmounts: amounts
-        ))
-        let totals = viewModel.monthlyTotals(through: now, calendar: calendar)
-
-        #expect(totals.map(\.id) == ["2026-09", "2026-10", "2026-11"])
-        #expect(totals.map(\.minutes) == [75, 0, 60])
-        #expect(totals.map(\.metres) == [2500, 0, 2000])
-        #expect(totals.map(\.isCurrent) == [false, false, true])
-        #expect(totals[0].hours == 1.25)
-        #expect(totals[0].kilometers == 2.5)
-    }
-
-    @Test func amountChartTopIsBestMonthPlusFifteenPercent() {
-        #expect(HomeViewModel.amountYMax(for: [2, 9.2, 4]) == 11)
-        #expect(HomeViewModel.amountYMax(for: []) == 1)
-    }
-}
-
-@MainActor
 struct MonthTotalsTests {
     @Test func monthGridSumsTimeAndDistanceForThatMonthOnly() async {
         struct Fixed: HomeRepository {

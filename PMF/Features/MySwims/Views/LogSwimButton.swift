@@ -5,10 +5,9 @@
 
 import SwiftUI
 
-/// The "Log a swim" button for My Swims: a small glass capsule just big enough for its label,
-/// pinned bottom-right above the tab bar (MySwimsView adds it as a bottom safe-area inset).
-/// When the tab bar collapses on scroll, the bottom inset shrinks and the button drops down
-/// with it, staying clear of the collapsed tab button on the left.
+/// Not used right now: My Swims shows LogSwimAccessory in the tab bar's bottom accessory instead.
+/// This small glass capsule was pinned bottom-right as a bottom safe-area inset, but it didn't
+/// drop when the tab bar minimized (the safe area doesn't change). Kept in case we go back.
 struct LogSwimButton: View {
     let action: () -> Void
 

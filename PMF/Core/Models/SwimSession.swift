@@ -167,6 +167,16 @@ enum SwimLocation: Hashable, Sendable {
     }
 }
 
+/// Where a logged swim came from. Apple Health swims (Phase 2) are read-only except for the
+/// stroke, so leaderboards stay fair.
+enum SwimSource: String, Hashable, Sendable {
+    case manual
+    case appleHealth
+
+    /// Date, times, distances and the workout's structure can't be changed; only strokes can.
+    var isStrokeEditOnly: Bool { self == .appleHealth }
+}
+
 /// One logged swim.
 struct SwimSession: Identifiable, Hashable, Sendable {
     static let defaultPoolLength = 25
@@ -182,6 +192,8 @@ struct SwimSession: Identifiable, Hashable, Sendable {
     var items: [WorkoutItem]
     /// The planned swim this log completes, if one was picked.
     var scheduledSwimID: UUID?
+    /// Typed by the swimmer (default) or imported from Apple Health (Phase 2).
+    var source: SwimSource
 
     init(
         id: UUID = UUID(),
@@ -190,7 +202,8 @@ struct SwimSession: Identifiable, Hashable, Sendable {
         poolLengthMetres: Int = SwimSession.defaultPoolLength,
         notes: String? = nil,
         items: [WorkoutItem] = [],
-        scheduledSwimID: UUID? = nil
+        scheduledSwimID: UUID? = nil,
+        source: SwimSource = .manual
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -199,6 +212,7 @@ struct SwimSession: Identifiable, Hashable, Sendable {
         self.notes = notes
         self.items = items
         self.scheduledSwimID = scheduledSwimID
+        self.source = source
     }
 }
 
@@ -291,5 +305,33 @@ extension SwimSession {
     /// exercise.
     var isValid: Bool {
         !items.isEmpty && items.allSatisfy(\.isValid)
+    }
+}
+
+// MARK: - Stroke-only editing (Apple Health swims)
+
+extension SwimSession {
+    /// A copy with the strokes replaced from `strokes` (exercise id to stroke) and nothing else
+    /// changed: the date, times, distances, rests, repeats and structure stay as they were.
+    func replacingStrokes(_ strokes: [UUID: Stroke]) -> SwimSession {
+        func updated(_ exercise: SwimExercise) -> SwimExercise {
+            var copy = exercise
+            if let stroke = strokes[exercise.id] { copy.stroke = stroke }
+            return copy
+        }
+        var copy = self
+        copy.items = items.map { item in
+            switch item {
+            case .exercise(let exercise):
+                return .exercise(updated(exercise))
+            case .set(var set):
+                set.items = set.items.map { setItem in
+                    if case .exercise(let exercise) = setItem { return .exercise(updated(exercise)) }
+                    return setItem
+                }
+                return .set(set)
+            }
+        }
+        return copy
     }
 }

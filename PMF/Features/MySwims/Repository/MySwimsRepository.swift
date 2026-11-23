@@ -12,6 +12,8 @@ protocol MySwimsRepository: Sendable {
     func fetchSessions() async throws -> [SwimSession]
     /// Adds a logged swim, or replaces the one with the same id.
     func saveSession(_ session: SwimSession) async throws
+    /// Deletes a logged swim. A planned swim it completed goes back to counting as not logged.
+    func deleteSession(id: UUID) async throws
     /// The swimmer's planned swims (in-app calendar), past and future.
     func fetchPlannedSwims() async throws -> [ScheduledSwim]
     /// The pool catalog, for the pool picker.
@@ -60,6 +62,11 @@ final class SampleMySwimsRepository: MySwimsRepository {
         } else {
             sessions.append(session)
         }
+    }
+
+    func deleteSession(id: UUID) async throws {
+        try await Task.sleep(for: .milliseconds(250))
+        sessions.removeAll { $0.id == id }
     }
 
     func fetchPlannedSwims() async throws -> [ScheduledSwim] {
@@ -115,7 +122,7 @@ final class SampleMySwimsRepository: MySwimsRepository {
             (10, 40, 1400, 1), (12, 60, 2200, 2), (15, 45, 1600, 0), (17, 30, 1000, 1),
             (20, 60, 2100, 2), (22, 45, 1500, 0), (25, 50, 1700, 1), (33, 45, 1500, 2),
         ]
-        return rows.compactMap { daysAgo, minutes, metres, poolIndex in
+        let logs = rows.compactMap { daysAgo, minutes, metres, poolIndex -> SwimSession? in
             guard let start = at(-daysAgo, hour: 18, now: now, calendar: calendar) else { return nil }
             let location: SwimLocation
             if let poolIndex, pools.indices.contains(poolIndex) {
@@ -134,5 +141,19 @@ final class SampleMySwimsRepository: MySwimsRepository {
                 scheduledSwimID: linked?.id
             )
         }
+        // TEST DATA: a swim as Apple Health would hand it over (Phase 2): read-only except for the
+        // strokes. Two exercises with different strokes, no pool.
+        var health: [SwimSession] = []
+        if let start = at(-2, hour: 7, now: now, calendar: calendar) {
+            health.append(SwimSession(
+                startedAt: start,
+                items: [
+                    .exercise(SwimExercise(stroke: .frontCrawl, metres: 800, durationSeconds: 1_080)),
+                    .exercise(SwimExercise(stroke: .mixed, metres: 400, durationSeconds: 600)),
+                ],
+                source: .appleHealth
+            ))
+        }
+        return logs + health
     }
 }

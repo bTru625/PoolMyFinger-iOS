@@ -58,10 +58,14 @@ struct RootView: View {
         // Previously the tab bar stayed fixed on the Swim Times list, so the search accessory
         // owned the bottom edge. Kept here in case we go back to it.
         // .tabBarMinimizeBehavior(onSwimTimesList ? .never : .onScrollDown)
-        // The accessory slot is only for search, on the Swim Times list. (My Swims' "Log a swim"
-        // button is part of that tab's own view.)
-        .bottomAccessory(isEnabled: showsSearchAccessory) {
-            ScheduleSearchAccessory(viewModel: scheduleViewModel)
+        // The accessory slot holds search on the Swim Times list and "Log a swim" on the My Swims
+        // root. Either way the system slides it down beside the tab bar when that minimizes.
+        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory) {
+            if selection == .mySwims {
+                LogSwimAccessory { mySwimsViewModel.logSwim() }
+            } else {
+                ScheduleSearchAccessory(viewModel: scheduleViewModel)
+            }
         }
         // Features open Plan a swim through this, without importing the Planner feature.
         .environment(\.planSwimDestination, PlanSwimDestination { request in
@@ -105,6 +109,12 @@ struct RootView: View {
         onSwimTimesList && !scheduleViewModel.isSearchActive
         // Search used to move into the nav bar once the large title collapsed:
         // onSwimTimesList && !scheduleViewModel.isNavBarCollapsed
+    }
+
+    /// "Log a swim" sits in the accessory on the My Swims root only; anything pushed there (Log a
+    /// swim itself) covers it.
+    private var showsLogSwimAccessory: Bool {
+        session.isSignedIn && selection == .mySwims && mySwimsViewModel.navigationPath.isEmpty
     }
 
     private var authPrompt: Binding<AppSession.AuthPrompt?> {

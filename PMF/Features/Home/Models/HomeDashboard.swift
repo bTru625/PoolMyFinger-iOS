@@ -29,8 +29,8 @@ struct HomeDashboard: Hashable, Sendable {
     var firstName: String? = nil
     /// What the swimmer has done so far this week, for the goal ring.
     var weekProgress = WeekProgress()
-    /// Time and distance of every logged swim, for the All Time time and distance charts.
-    /// Empty when there are none (the charts then show zero).
+    /// Time and distance of every logged swim, for the Month tab's totals.
+    /// Empty when there are none.
     var swimAmounts: [SwimAmount] = []
 
     var hasGoal: Bool { weeklyGoal != nil }

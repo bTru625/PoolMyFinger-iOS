@@ -9,8 +9,14 @@ import SwiftUI
 /// From the top: planned swim pull-down (blank by default), one card with the date, start time
 /// and pool, the workout (Quick Log sheet, or Manually Log pushing the Log Workout view), read-only
 /// totals, notes, then Save.
+///
+/// Also the form for editing a saved swim (F7), inside the swim's bottom sheet: the same layout
+/// with the saved values filled in. An Apple Health swim is locked except for its strokes
+/// (each exercise gets a stroke pull-down); everything else is shown greyed out.
 struct LogSwimView: View {
-    let onSaved: () async -> Void
+    let onSaved: (SwimSession) async -> Void
+    /// Shown as a Cancel button when editing.
+    let onCancel: (() -> Void)?
 
     @State private var viewModel: LogSwimViewModel
     @AppStorage(PostalCode.storageKey) private var savedPostalCode = ""
@@ -23,16 +29,21 @@ struct LogSwimView: View {
     init(
         repository: MySwimsRepository,
         locator: PostalCodeLocator = MapKitPostalCodeLocator(),
-        onSaved: @escaping () async -> Void = {}
+        editing: SwimSession? = nil,
+        onCancel: (() -> Void)? = nil,
+        onSaved: @escaping (SwimSession) async -> Void = { _ in }
     ) {
         self.onSaved = onSaved
-        _viewModel = State(initialValue: LogSwimViewModel(repository: repository, locator: locator))
+        self.onCancel = onCancel
+        _viewModel = State(initialValue: LogSwimViewModel(repository: repository, locator: locator, editing: editing))
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                plannedSwimCard
+                if !viewModel.isStrokeEditOnly {
+                    plannedSwimCard
+                }
                 whenAndPoolCard
                 workoutCard
                 totalsCard
@@ -42,9 +53,16 @@ struct LogSwimView: View {
             .padding(PMFSpacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle("Log a swim")
+        .navigationTitle(viewModel.isEditing ? "Edit swim" : "Log a swim")
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
+        .toolbar {
+            if let onCancel {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", action: onCancel)
+                }
+            }
+        }
         .task {
             guard !viewModel.hasLoaded else { return }
             await viewModel.load(postalCode: savedPostalCode)
@@ -107,6 +125,8 @@ struct LogSwimView: View {
             .font(PMFFont.body)
             .foregroundStyle(PMFColor.text)
             .tint(PMFColor.primary)
+            // Apple Health swims keep their date and start time.
+            .disabled(viewModel.isStrokeEditOnly)
 
             DatePicker(
                 "Start time",
@@ -117,6 +137,7 @@ struct LogSwimView: View {
             .font(PMFFont.body)
             .foregroundStyle(PMFColor.text)
             .tint(PMFColor.primary)
+            .disabled(viewModel.isStrokeEditOnly)
 
             //Text("Pool").pmfEyebrow()
             Button {
@@ -161,8 +182,26 @@ struct LogSwimView: View {
     /// anything is logged) and Manually Log.
     private var workoutCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text("Log Workout").pmfEyebrow()
+            Text(viewModel.isStrokeEditOnly ? "Workout" : "Log Workout").pmfEyebrow()
 
+            if viewModel.isStrokeEditOnly {
+                // Only the strokes can change; nothing can be added, moved or deleted.
+                StrokeOnlyWorkout(items: viewModel.items) { stroke, id in
+                    viewModel.setStroke(stroke, forExerciseID: id)
+                }
+            } else {
+                if !viewModel.items.isEmpty {
+                    loggedItems
+                }
+                logButtons
+            }
+        }
+        .pmfCard(padding: PMFSpacing.l)
+    }
+
+    /// The workout so far; tapping an item opens Log Workout.
+    private var loggedItems: some View {
+        VStack(alignment: .leading, spacing: PMFSpacing.m) {
             ForEach(viewModel.items) { item in
                 Button {
                     isLoggingWorkout = true
@@ -175,17 +214,18 @@ struct LogSwimView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens Log Workout")
             }
+        }
+    }
 
-            HStack(spacing: PMFSpacing.m) {
-                if viewModel.canQuickLog {
-                    Button("Quick Log") { isQuickLogging = true }
-                        .buttonStyle(.pmfSecondary)
-                }
-                Button("Manually Log") { isLoggingWorkout = true }
+    private var logButtons: some View {
+        HStack(spacing: PMFSpacing.m) {
+            if viewModel.canQuickLog {
+                Button("Quick Log") { isQuickLogging = true }
                     .buttonStyle(.pmfSecondary)
             }
+            Button("Manually Log") { isLoggingWorkout = true }
+                .buttonStyle(.pmfSecondary)
         }
-        .pmfCard(padding: PMFSpacing.l)
     }
 
     // MARK: Totals
@@ -240,11 +280,15 @@ struct LogSwimView: View {
                     .font(PMFFont.secondary)
                     .foregroundStyle(Color.red)
             }
-            Button(viewModel.isSaving ? "Saving…" : "Save swim") {
+            Button(viewModel.isSaving ? "Saving…" : (viewModel.isEditing ? "Save changes" : "Save swim")) {
                 Task {
                     if await viewModel.save() {
-                        await onSaved()
-                        dismiss()
+                        if let saved = viewModel.savedSession {
+                            await onSaved(saved)
+                        }
+                        // Editing happens inside the swim's sheet, which swaps back to the
+                        // details by itself; dismissing here would close the whole sheet.
+                        if !viewModel.isEditing { dismiss() }
                     }
                 }
             }
