@@ -18,7 +18,7 @@ final class GoalStore {
 
     private let repository: GoalRepository
 
-    init(repository: GoalRepository = SampleGoalRepository()) {
+    init(repository: GoalRepository = APIGoalRepository()) {
         self.repository = repository
     }
 

@@ -105,7 +105,7 @@ struct PoolPickerSheet: View {
 }
 
 #Preview {
-    let pools = PMFSeedData.pools()
+    let pools = PMFFixtures.pools()
     return Color.clear.sheet(isPresented: .constant(true)) {
         PoolPickerSheet(
             list: { query in

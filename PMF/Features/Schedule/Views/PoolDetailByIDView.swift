@@ -14,7 +14,7 @@ struct PoolDetailByIDView: View {
     @State private var pool: Pool?
     @State private var didLoad = false
 
-    init(poolID: UUID, repository: ScheduleRepository = SampleScheduleRepository()) {
+    init(poolID: UUID, repository: ScheduleRepository = APIScheduleRepository()) {
         self.poolID = poolID
         self.repository = repository
     }
@@ -44,7 +44,7 @@ struct PoolDetailByIDView: View {
 
 #Preview {
     NavigationStack {
-        PoolDetailByIDView(poolID: PMFSeedData.pools()[0].id)
+        PoolDetailByIDView(poolID: PMFFixtures.pools()[0].id)
     }
     .environment(AppSession(mode: .signedIn))
 }

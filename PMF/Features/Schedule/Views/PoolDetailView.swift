@@ -446,21 +446,33 @@ struct ReportProblemPlaceholderView: View {
 
 #Preview("Signed in") {
     NavigationStack {
-        PoolDetailView(pool: PMFSeedData.pools()[0])
+        PoolDetailView(pool: PMFFixtures.pools()[0])
     }
     .environment(AppSession(mode: .signedIn))
 }
 
 #Preview("Guest") {
     NavigationStack {
-        PoolDetailView(pool: PMFSeedData.pools()[0])
+        PoolDetailView(pool: PMFFixtures.pools()[0])
     }
     .environment(AppSession(mode: .guest))
 }
 
 #Preview("Stale, no map") {
     NavigationStack {
-        PoolDetailView(pool: PMFSeedData.pools().first { $0.latitude == nil }!)
+        PoolDetailView(pool: stalePoolWithoutMap())
     }
     .environment(AppSession(mode: .signedIn))
+}
+
+/// The catalog always has coordinates and a City link, so this preview removes them to show
+/// the fallbacks, and uses a pool checked more than 5 days ago.
+@MainActor
+private func stalePoolWithoutMap() -> Pool {
+    let pools = PMFFixtures.pools()
+    var pool = pools.first { $0.isStale(at: .now) } ?? pools[0]
+    pool.latitude = nil
+    pool.longitude = nil
+    pool.sourceURL = nil
+    return pool
 }

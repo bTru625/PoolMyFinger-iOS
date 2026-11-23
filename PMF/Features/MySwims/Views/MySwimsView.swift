@@ -86,5 +86,5 @@ struct MySwimsView: View {
 }
 
 #Preview("No swims") {
-    MySwimsView(viewModel: MySwimsViewModel(repository: SampleMySwimsRepository(scenario: .empty)))
+    MySwimsView(viewModel: MySwimsViewModel(repository: APIMySwimsRepository(client: .fixtures(.empty))))
 }

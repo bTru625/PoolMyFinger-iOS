@@ -149,23 +149,23 @@ struct HomeView: View {
 }
 
 #Preview("Goal: distance") {
-    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .distanceGoal)))
+    HomeView(viewModel: HomeViewModel(repository: APIHomeRepository(client: .fixtures(.distanceGoal))))
 }
 
 #Preview("Goal: duration") {
-    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .durationGoal)))
+    HomeView(viewModel: HomeViewModel(repository: APIHomeRepository(client: .fixtures(.durationGoal))))
 }
 
 #Preview("New user (no C.Flo history)") {
-    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .newUser)))
+    HomeView(viewModel: HomeViewModel(repository: APIHomeRepository(client: .fixtures(.newUser))))
 }
 
 #Preview("No goal") {
-    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .noGoal)))
+    HomeView(viewModel: HomeViewModel(repository: APIHomeRepository(client: .fixtures(.noGoal))))
 }
 
 #Preview("No goal, set one (goal sheet)") {
-    HomeView(viewModel: HomeViewModel(repository: SampleHomeRepository(scenario: .noGoal)))
-        .environment(GoalStore(repository: SampleGoalRepository(goal: nil)))
+    HomeView(viewModel: HomeViewModel(repository: APIHomeRepository(client: .fixtures(.noGoal))))
+        .environment(GoalStore(repository: APIGoalRepository(client: .fixtures(.noGoal))))
         .environment(\.goalSheetDestination, GoalSheetDestination { AnyView(GoalSheet()) })
 }

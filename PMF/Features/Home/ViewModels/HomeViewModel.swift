@@ -65,7 +65,7 @@ final class HomeViewModel {
 
     private let repository: HomeRepository
 
-    init(repository: HomeRepository = SampleHomeRepository()) {
+    init(repository: HomeRepository = APIHomeRepository()) {
         self.repository = repository
     }
 

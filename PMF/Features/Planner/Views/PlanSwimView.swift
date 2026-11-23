@@ -55,7 +55,7 @@ struct PlanSwimView: View {
 }
 
 #Preview {
-    let pool = PMFSeedData.pools()[0]
+    let pool = PMFFixtures.pools()[0]
     NavigationStack {
         PlanSwimView(request: PlanSwimRequest(
             pool: pool,

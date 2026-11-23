@@ -10,16 +10,13 @@ protocol ProfileRepository: Sendable {
     func fetchProfile() async throws -> Profile
 }
 
-// TODO: Replace with the FastAPI-backed repository once the backend has a profile endpoint.
-// It sends `Authorization: Bearer <access token>` from the Supabase session (CLAUDE.md section 8).
-/// Serves a fictional test profile for UI development.
-struct SampleProfileRepository: ProfileRepository {
+/// GET /me/profile (proposed). Served from the JSON fixtures until the backend route exists
+/// (`APIClient.appData`).
+struct APIProfileRepository: ProfileRepository {
+    var client: APIClient = .appData
+
     func fetchProfile() async throws -> Profile {
-        Profile(
-            username: "test_swimmer",
-            email: "test.swimmer@example.com",
-            displayName: "Test Swimmer",
-            timezone: "America/Toronto"
-        )
+        let dto = try await client.send(.myProfile)
+        return UserDataMapping.profile(from: dto)
     }
 }

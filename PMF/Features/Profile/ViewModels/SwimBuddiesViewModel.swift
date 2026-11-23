@@ -18,7 +18,7 @@ final class SwimBuddiesViewModel {
 
     private let repository: SwimBuddyRepository
 
-    init(repository: SwimBuddyRepository = SampleSwimBuddyRepository()) {
+    init(repository: SwimBuddyRepository = APISwimBuddyRepository()) {
         self.repository = repository
     }
 

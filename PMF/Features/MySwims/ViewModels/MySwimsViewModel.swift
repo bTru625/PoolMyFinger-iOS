@@ -23,7 +23,7 @@ final class MySwimsViewModel {
     /// Shared with Log a swim, which saves through it.
     let repository: MySwimsRepository
 
-    init(repository: MySwimsRepository = SampleMySwimsRepository()) {
+    init(repository: MySwimsRepository = APIMySwimsRepository()) {
         self.repository = repository
     }
 
