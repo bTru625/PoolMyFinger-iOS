@@ -3,6 +3,7 @@
 //  PMFTests
 //
 
+import Foundation
 import Testing
 @testable import PMF
 

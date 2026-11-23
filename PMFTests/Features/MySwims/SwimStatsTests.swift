@@ -7,6 +7,9 @@ import Foundation
 import Testing
 @testable import PMF
 
+// The app's models are main-actor isolated by default (SWIFT_DEFAULT_ACTOR_ISOLATION), so
+// comparing them in #expect needs the main actor too.
+@MainActor
 struct SwimStatsTests {
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
@@ -20,7 +23,7 @@ struct SwimStatsTests {
         calendar.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 12))!
     }
 
-    private func swim(_ year: Int = 2026, _ month: Int, _ day: Int, minutes: Int, metres: Int) -> SwimSession {
+    private func swim(_ month: Int, _ day: Int, year: Int = 2026, minutes: Int, metres: Int) -> SwimSession {
         SwimSession(
             startedAt: calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 18))!,
             items: [.exercise(SwimExercise(metres: metres, durationSeconds: minutes * 60))]
@@ -78,7 +81,7 @@ struct SwimStatsTests {
 
     @Test func monthsKeepTheirYear() {
         let months = SwimStats.monthlyTotals(
-            [swim(2025, 12, 28, minutes: 30, metres: 1000)], through: now, calendar: calendar
+            [swim(12, 28, year: 2025, minutes: 30, metres: 1000)], through: now, calendar: calendar
         )
         #expect(months.first?.id == "2025-12")
         #expect(months.count == 12)
