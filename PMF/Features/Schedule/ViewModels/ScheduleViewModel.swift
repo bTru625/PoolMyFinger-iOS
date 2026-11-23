@@ -44,7 +44,7 @@ final class ScheduleViewModel {
     private let locator: PostalCodeLocator
 
     init(
-        repository: ScheduleRepository = SampleScheduleRepository(),
+        repository: ScheduleRepository = APIScheduleRepository(),
         locator: PostalCodeLocator = MapKitPostalCodeLocator()
     ) {
         self.repository = repository

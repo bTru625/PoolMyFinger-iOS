@@ -53,94 +53,85 @@ nonisolated enum SwimBuddyError: Error, Equatable, LocalizedError {
     }
 }
 
-// TODO: Replace with the FastAPI-backed repository once the backend adds the Swim Buddy
-// connection entity, its endpoints and the daily request limit (CLAUDE.md section 8, item 2).
-/// In-memory fictional data for UI development. All usernames start with "test_".
-final class SampleSwimBuddyRepository: SwimBuddyRepository {
-    /// The signed-in user in the sample data (matches SampleProfileRepository).
-    static let currentUsername = "test_swimmer"
-    /// Fictional users that exist in the sample data.
-    static let knownUsers: [String: String?] = [
-        "test_ana": "Test Ana",
-        "test_ben": "Test Ben",
-        "test_chloe": "Test Chloé",
-        "test_dev": nil,
-        "test_emma": "Test Emma",
-        "test_felix": nil,
-    ]
-
-    private var buddies: [SwimBuddy]
-    private var requestsSentToday = 0
-    private let dailyLimit: Int
-
-    init(buddies: [SwimBuddy] = SampleSwimBuddyRepository.defaultBuddies(), dailyLimit: Int = 10) {
-        self.buddies = buddies
-        self.dailyLimit = dailyLimit
-    }
-
-    static func defaultBuddies(now: Date = .now) -> [SwimBuddy] {
-        let day: TimeInterval = 24 * 60 * 60
-        return [
-            SwimBuddy(username: "test_ana", displayName: "Test Ana", status: .accepted, since: now - 30 * day),
-            SwimBuddy(username: "test_ben", displayName: "Test Ben", status: .accepted, since: now - 12 * day),
-            SwimBuddy(username: "test_chloe", displayName: "Test Chloé", status: .pendingIncoming, since: now - day),
-            SwimBuddy(username: "test_dev", status: .pendingOutgoing, since: now - 2 * day),
-        ]
-    }
+/// GET /me/buddies and the request routes (proposed; Endpoint+SwimBuddies.swift). Served from
+/// the JSON fixtures until the backend routes exist (`APIClient.appData`). The backend applies
+/// the rules (username lookup, duplicates, daily limit) and answers with an error code that
+/// this repository turns into a `SwimBuddyError`.
+struct APISwimBuddyRepository: SwimBuddyRepository {
+    var client: APIClient = .appData
 
     func fetchBuddies() async throws -> [SwimBuddy] {
-        buddies
+        try await client.send(.myBuddies).compactMap { Self.buddy(from: $0) }
     }
 
     func sendRequest(toUsername username: String) async throws -> SwimBuddy {
-        let username = username.lowercased()
-        guard username != Self.currentUsername else { throw SwimBuddyError.cannotAddYourself }
-        guard let displayName = Self.knownUsers[username] else { throw SwimBuddyError.userNotFound }
-
-        if let existing = buddies.first(where: { $0.username == username }) {
-            switch existing.status {
-            case .accepted:        throw SwimBuddyError.alreadyBuddies
-            case .pendingOutgoing: throw SwimBuddyError.requestAlreadySent
-            case .pendingIncoming: throw SwimBuddyError.requestPendingFromThem
-            case .blocked:         buddies.removeAll { $0.id == existing.id } // re-adding unblocks
-            }
+        let endpoint = try Endpoint<SwimBuddyDTO>.sendBuddyRequest(username: username)
+        return try await mappingErrors {
+            let dto = try await client.send(endpoint)
+            return try Self.require(Self.buddy(from: dto))
         }
-        guard requestsSentToday < dailyLimit else { throw SwimBuddyError.dailyLimitReached }
-
-        requestsSentToday += 1
-        let request = SwimBuddy(username: username, displayName: displayName, status: .pendingOutgoing, since: .now)
-        buddies.append(request)
-        return request
     }
 
     func accept(_ id: SwimBuddy.ID) async throws -> SwimBuddy {
-        let index = try indexOfIncomingRequest(id)
-        buddies[index].status = .accepted
-        buddies[index].since = .now
-        return buddies[index]
+        try await mappingErrors {
+            let dto = try await client.send(.acceptBuddy(id: id))
+            return try Self.require(Self.buddy(from: dto))
+        }
     }
 
     func decline(_ id: SwimBuddy.ID) async throws {
-        let index = try indexOfIncomingRequest(id)
-        buddies.remove(at: index)
+        try await mappingErrors { _ = try await client.send(.buddyAction(id: id, "decline")) }
     }
 
     func block(_ id: SwimBuddy.ID) async throws {
-        let index = try indexOfIncomingRequest(id)
-        buddies[index].status = .blocked
+        try await mappingErrors { _ = try await client.send(.buddyAction(id: id, "block")) }
     }
 
     func remove(_ id: SwimBuddy.ID) async throws {
-        guard let index = buddies.firstIndex(where: { $0.id == id }),
-              buddies[index].status == .accepted || buddies[index].status == .pendingOutgoing
-        else { throw SwimBuddyError.requestNoLongerAvailable }
-        buddies.remove(at: index)
+        try await mappingErrors { _ = try await client.send(.removeBuddy(id: id)) }
     }
 
-    private func indexOfIncomingRequest(_ id: SwimBuddy.ID) throws -> Int {
-        guard let index = buddies.firstIndex(where: { $0.id == id && $0.status == .pendingIncoming }) else {
-            throw SwimBuddyError.requestNoLongerAvailable
+    // MARK: Mapping
+
+    /// nil for a status the app doesn't know.
+    static func buddy(from dto: SwimBuddyDTO) -> SwimBuddy? {
+        let status: SwimBuddy.Status
+        switch dto.status {
+        case "pending_incoming": status = .pendingIncoming
+        case "pending_outgoing": status = .pendingOutgoing
+        case "accepted": status = .accepted
+        case "blocked": status = .blocked
+        default: return nil
         }
-        return index
+        return SwimBuddy(id: dto.id, username: dto.username, displayName: dto.displayName, status: status, since: dto.since)
+    }
+
+    /// The backend's error codes (`{"detail": "user_not_found"}`) as the app's errors.
+    static func buddyError(from error: APIError) -> SwimBuddyError? {
+        guard case .http(_, let detail) = error else { return nil }
+        switch detail {
+        case "user_not_found": return .userNotFound
+        case "cannot_add_yourself": return .cannotAddYourself
+        case "already_buddies": return .alreadyBuddies
+        case "request_already_sent": return .requestAlreadySent
+        case "request_pending_from_them": return .requestPendingFromThem
+        case "daily_limit_reached": return .dailyLimitReached
+        case "request_no_longer_available": return .requestNoLongerAvailable
+        default: return nil
+        }
+    }
+
+    private func mappingErrors<T>(_ work: () async throws -> T) async throws -> T {
+        do {
+            return try await work()
+        } catch let error as APIError {
+            if let buddyError = Self.buddyError(from: error) { throw buddyError }
+            throw error
+        }
+    }
+
+    private static func require(_ buddy: SwimBuddy?) throws -> SwimBuddy {
+        guard let buddy else { throw APIError.decoding("Unknown Swim Buddy status") }
+        return buddy
     }
 }

@@ -84,7 +84,7 @@ struct MySwimsViewModelTests {
     }
 
     @Test func deletingReloadsTheList() async {
-        let repository = SampleMySwimsRepository(now: now, calendar: calendar)
+        let repository = APIMySwimsRepository(client: .fixtures(FixtureServer(now: now, latency: .zero)))
         let viewModel = MySwimsViewModel(repository: repository)
         await viewModel.load()
         let before = viewModel.sessions.count

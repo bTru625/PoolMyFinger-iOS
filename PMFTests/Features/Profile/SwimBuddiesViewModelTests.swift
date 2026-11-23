@@ -2,7 +2,7 @@
 //  SwimBuddiesViewModelTests.swift
 //  PMFTests
 //
-//  Uses SampleSwimBuddyRepository's fictional "test_" users.
+//  Uses the fixture server's fictional "test_" users (buddies.json, fixture_users.json).
 //
 
 import Foundation
@@ -12,7 +12,8 @@ import Testing
 @MainActor
 struct SwimBuddiesViewModelTests {
     private func loadedViewModel(dailyLimit: Int = 10) async -> SwimBuddiesViewModel {
-        let viewModel = SwimBuddiesViewModel(repository: SampleSwimBuddyRepository(dailyLimit: dailyLimit))
+        let server = FixtureServer(dailyRequestLimit: dailyLimit, latency: .zero)
+        let viewModel = SwimBuddiesViewModel(repository: APISwimBuddyRepository(client: .fixtures(server)))
         await viewModel.load()
         return viewModel
     }

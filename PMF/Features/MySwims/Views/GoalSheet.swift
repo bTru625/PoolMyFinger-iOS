@@ -177,5 +177,5 @@ private struct GoalSheetContent: View {
 #Preview("Set first goal") {
     Color.clear
         .sheet(isPresented: .constant(true)) { GoalSheet() }
-        .environment(GoalStore(repository: SampleGoalRepository(goal: nil)))
+        .environment(GoalStore(repository: APIGoalRepository(client: .fixtures(.noGoal))))
 }

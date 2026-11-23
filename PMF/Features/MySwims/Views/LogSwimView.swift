@@ -322,7 +322,7 @@ struct LogSwimView: View {
 #Preview("Regular") {
     NavigationStack {
         LogSwimView(
-            repository: SampleMySwimsRepository(),
+            repository: APIMySwimsRepository(client: .fixtures(.regular)),
             locator: FixedPostalCodeLocator(fixedLocation: nil)
         )
     }
@@ -331,7 +331,7 @@ struct LogSwimView: View {
 #Preview("New swimmer") {
     NavigationStack {
         LogSwimView(
-            repository: SampleMySwimsRepository(scenario: .empty),
+            repository: APIMySwimsRepository(client: .fixtures(.empty)),
             locator: FixedPostalCodeLocator(fixedLocation: nil)
         )
     }

@@ -224,6 +224,6 @@ struct SwimBuddiesView: View {
 
 #Preview("Empty") {
     NavigationStack {
-        SwimBuddiesView(viewModel: SwimBuddiesViewModel(repository: SampleSwimBuddyRepository(buddies: [])))
+        SwimBuddiesView(viewModel: SwimBuddiesViewModel(repository: APISwimBuddyRepository(client: .fixtures(.empty))))
     }
 }

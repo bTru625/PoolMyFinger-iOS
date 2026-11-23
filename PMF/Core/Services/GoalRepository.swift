@@ -3,8 +3,8 @@
 //  PMF
 //
 //  The swimmer's weekly goal (one at a time; it carries over week to week until edited).
-//  The backend doesn't have a goal entity yet (CLAUDE.md section 8, item 5), so this protocol
-//  is also the contract to share with the backend team.
+//  The backend doesn't have a goal entity yet (CLAUDE.md section 8, item 5), so the routes
+//  used here are the frontend's proposal (docs/api-fixtures.md).
 //
 
 import Foundation
@@ -17,24 +17,16 @@ protocol GoalRepository: Sendable {
     func saveGoal(_ goal: WeeklyGoal) async throws
 }
 
-// TODO: Replace with the FastAPI-backed repository once the backend adds the goal entity and
-// its endpoints (CLAUDE.md section 8, item 5).
-/// TEST DATA for UI development: keeps the goal in memory, so it resets on relaunch.
-/// Starts with 5 swims a week, matching `SampleHomeRepository`'s regular scenario.
-final class SampleGoalRepository: GoalRepository {
-    private var goal: WeeklyGoal?
-
-    init(goal: WeeklyGoal? = WeeklyGoal(kind: .swims, target: 5)) {
-        self.goal = goal
-    }
+/// GET /me/goal and PUT /me/goal (proposed). Served from the JSON fixtures until the backend
+/// routes exist (`APIClient.appData`).
+struct APIGoalRepository: GoalRepository {
+    var client: APIClient = .appData
 
     func fetchGoal() async throws -> WeeklyGoal? {
-        goal
+        try await client.send(.myGoal).goal.flatMap { UserDataMapping.goal(from: $0) }
     }
 
     func saveGoal(_ goal: WeeklyGoal) async throws {
-        // A short pause, like a network round trip, so the saving state is visible.
-        try await Task.sleep(for: .milliseconds(250))
-        self.goal = goal
+        _ = try await client.send(Endpoint<GoalEnvelopeDTO>.saveGoal(UserDataMapping.goalDTO(from: goal)))
     }
 }

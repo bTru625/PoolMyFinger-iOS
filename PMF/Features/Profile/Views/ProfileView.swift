@@ -322,7 +322,7 @@ private struct APICheckCard: View {
 #Preview("Signed in, no goal") {
     ProfileView()
         .environment(AppSession(mode: .signedIn))
-        .environment(GoalStore(repository: SampleGoalRepository(goal: nil)))
+        .environment(GoalStore(repository: APIGoalRepository(client: .fixtures(.noGoal))))
         .environment(\.goalSheetDestination, GoalSheetDestination { AnyView(GoalSheet()) })
 }
 

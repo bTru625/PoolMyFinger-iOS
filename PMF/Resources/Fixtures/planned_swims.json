@@ -1,0 +1,170 @@
+[
+  {
+    "id": "fe92ee62-e61d-5122-b00b-77ef376b1982",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "slot_id": 9004,
+    "starts_at": "2026-10-28T12:00:00-04:00",
+    "ends_at": "2026-10-28T13:30:00-04:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "e83a64e8-dad7-5d82-87c2-600b2ca22f1e",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "slot_id": 9069,
+    "starts_at": "2026-11-06T13:00:00-05:00",
+    "ends_at": "2026-11-06T17:00:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "08d1ed0c-220f-570b-a278-33e6f5a1386b",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "slot_id": 9063,
+    "starts_at": "2026-11-08T10:00:00-05:00",
+    "ends_at": "2026-11-08T11:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "51ac33bd-0838-5d86-a7fa-8e934da8597a",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "slot_id": 9044,
+    "starts_at": "2026-11-14T08:00:00-05:00",
+    "ends_at": "2026-11-14T09:00:00-05:00",
+    "status": "cancelled",
+    "swimming_with": null
+  },
+  {
+    "id": "a56ce13b-e4f3-5f30-8b9f-2bfcc2afea18",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "slot_id": 9063,
+    "starts_at": "2026-11-15T10:00:00-05:00",
+    "ends_at": "2026-11-15T11:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "1ca7e6f0-3700-5224-8f4a-73477f10beb1",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "slot_id": 9003,
+    "starts_at": "2026-11-17T12:00:00-05:00",
+    "ends_at": "2026-11-17T13:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "45c8eba3-e79b-5d31-9847-4f4250dab2d0",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "slot_id": 9068,
+    "starts_at": "2026-11-19T13:00:00-05:00",
+    "ends_at": "2026-11-19T17:00:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "f9a6c6ed-bf60-5d39-a812-50ae1f4d5eb6",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "slot_id": 9007,
+    "starts_at": "2026-11-21T12:00:00-05:00",
+    "ends_at": "2026-11-21T13:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "c47dad22-5337-560b-a278-c54027ffeb9e",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "slot_id": 9002,
+    "starts_at": "2026-11-23T12:00:00-05:00",
+    "ends_at": "2026-11-23T13:30:00-05:00",
+    "status": "planned",
+    "swimming_with": {
+      "id": "0983bbd1-e3f7-52a9-a2e4-7af6dbcfea3b",
+      "username": "test_ana",
+      "display_name": "Test Ana"
+    }
+  },
+  {
+    "id": "0bc7044f-7124-5f78-8a31-b8e82ed4f947",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "slot_id": 9087,
+    "starts_at": "2026-11-24T09:00:00-05:00",
+    "ends_at": "2026-11-24T10:00:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "eb7cc569-0d0f-5b16-8d96-92d0aaccbb94",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "slot_id": 9018,
+    "starts_at": "2026-11-26T07:00:00-05:00",
+    "ends_at": "2026-11-26T08:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "33454355-85ba-5818-a2c1-57b26ac8ed91",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "slot_id": 9006,
+    "starts_at": "2026-11-27T12:00:00-05:00",
+    "ends_at": "2026-11-27T13:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "889e5dc0-250c-5c09-84a0-8b8e38ae86c2",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "slot_id": 9062,
+    "starts_at": "2026-11-28T10:00:00-05:00",
+    "ends_at": "2026-11-28T11:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "8a05dd6b-48ee-53e4-86be-bd0d9be1d69f",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "slot_id": 9007,
+    "starts_at": "2026-11-28T12:00:00-05:00",
+    "ends_at": "2026-11-28T13:30:00-05:00",
+    "status": "planned",
+    "swimming_with": {
+      "id": "0983bbd1-e3f7-52a9-a2e4-7af6dbcfea3b",
+      "username": "test_ana",
+      "display_name": "Test Ana"
+    }
+  },
+  {
+    "id": "57e0a03c-a5ac-5dbb-8018-cb896defe7c1",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "slot_id": 9086,
+    "starts_at": "2026-11-30T09:00:00-05:00",
+    "ends_at": "2026-11-30T10:00:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  },
+  {
+    "id": "ac64ec66-45c4-5aa9-afd4-1b87902dd83a",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "slot_id": 9062,
+    "starts_at": "2026-12-05T10:00:00-05:00",
+    "ends_at": "2026-12-05T11:30:00-05:00",
+    "status": "planned",
+    "swimming_with": null
+  }
+]

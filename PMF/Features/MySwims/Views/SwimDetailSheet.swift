@@ -196,7 +196,7 @@ struct SwimDetailSheet: View {
                     ])),
                 ]
             ),
-            repository: SampleMySwimsRepository(),
+            repository: APIMySwimsRepository(client: .fixtures(.regular)),
             onChanged: {},
             onDelete: { _ in true }
         )
@@ -211,7 +211,7 @@ struct SwimDetailSheet: View {
                 items: [.exercise(SwimExercise(stroke: .mixed, metres: 1200, durationSeconds: 1_680))],
                 source: .appleHealth
             ),
-            repository: SampleMySwimsRepository(),
+            repository: APIMySwimsRepository(client: .fixtures(.regular)),
             onChanged: {},
             onDelete: { _ in true }
         )

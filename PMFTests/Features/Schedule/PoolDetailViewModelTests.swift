@@ -156,10 +156,11 @@ struct PoolDetailViewModelTests {
     }
 }
 
-struct SeedPoolIDTests {
-    @Test func seedPoolIDsAreStableBetweenCalls() {
-        let first = PMFSeedData.pools().map(\.id)
-        let second = PMFSeedData.pools().map(\.id)
+@MainActor
+struct FixturePoolIDTests {
+    @Test func fixturePoolIDsAreStableBetweenCalls() {
+        let first = PMFFixtures.pools().map(\.id)
+        let second = PMFFixtures.pools().map(\.id)
         #expect(first == second)
         #expect(Set(first).count == first.count)
     }

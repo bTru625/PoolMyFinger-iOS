@@ -18,7 +18,7 @@ final class ProfileViewModel {
 
     // TODO: (Auth) Pass the real AccountActions here once auth is built (see AccountActions.swift).
     init(
-        repository: ProfileRepository = SampleProfileRepository(),
+        repository: ProfileRepository = APIProfileRepository(),
         accountActions: AccountActions = PlaceholderAccountActions()
     ) {
         self.repository = repository
