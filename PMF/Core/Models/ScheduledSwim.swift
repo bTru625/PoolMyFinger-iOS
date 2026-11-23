@@ -19,8 +19,9 @@ struct ScheduledSwim: Identifiable, Hashable, Sendable {
     var startsAt: Date
     var endsAt: Date
     var status: Status
-    /// The paired Swim Buddy ("swimming with"), if any. One buddy per swim.
-    var swimmingWith: SwimBuddy?
+    /// Everyone else in this swim ("swimming with"): any number of Swim Buddies, empty when
+    /// swimming alone.
+    var swimmingWith: [SwimBuddy]
 
     init(
         id: UUID = UUID(),
@@ -29,7 +30,7 @@ struct ScheduledSwim: Identifiable, Hashable, Sendable {
         startsAt: Date,
         endsAt: Date,
         status: Status = .planned,
-        swimmingWith: SwimBuddy? = nil
+        swimmingWith: [SwimBuddy] = []
     ) {
         self.id = id
         self.poolID = poolID
@@ -38,6 +39,18 @@ struct ScheduledSwim: Identifiable, Hashable, Sendable {
         self.endsAt = endsAt
         self.status = status
         self.swimmingWith = swimmingWith
+    }
+}
+
+extension ScheduledSwim {
+    /// "With Ana", "With Ana and Ben", "With Ana and 2 others"; nil when swimming alone.
+    var swimmingWithText: String? {
+        guard let first = swimmingWith.first else { return nil }
+        switch swimmingWith.count {
+        case 1: return "With \(first.shownName)"
+        case 2: return "With \(first.shownName) and \(swimmingWith[1].shownName)"
+        default: return "With \(first.shownName) and \(swimmingWith.count - 1) others"
+        }
     }
 }
 

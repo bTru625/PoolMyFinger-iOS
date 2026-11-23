@@ -1,6 +1,8 @@
 {
   "goal": {
-    "kind": "swims",
-    "target": 3
+    "week_start": "2026-11-22",
+    "type": "frequency",
+    "goal_value": 3,
+    "value_achieved": null
   }
 }

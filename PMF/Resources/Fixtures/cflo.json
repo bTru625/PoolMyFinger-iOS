@@ -1,122 +1,122 @@
 [
   {
     "week_start": "2026-05-03",
-    "rating": 1000
+    "score": 1000
   },
   {
     "week_start": "2026-05-10",
-    "rating": 1038
+    "score": 1038
   },
   {
     "week_start": "2026-05-17",
-    "rating": 1068
+    "score": 1068
   },
   {
     "week_start": "2026-05-24",
-    "rating": 1089
+    "score": 1089
   },
   {
     "week_start": "2026-05-31",
-    "rating": 1101
+    "score": 1101
   },
   {
     "week_start": "2026-06-07",
-    "rating": 1094
+    "score": 1094
   },
   {
     "week_start": "2026-06-14",
-    "rating": 1104
+    "score": 1104
   },
   {
     "week_start": "2026-06-21",
-    "rating": 1113
+    "score": 1113
   },
   {
     "week_start": "2026-06-28",
-    "rating": 1121
+    "score": 1121
   },
   {
     "week_start": "2026-07-05",
-    "rating": 1117
+    "score": 1117
   },
   {
     "week_start": "2026-07-12",
-    "rating": 1124
+    "score": 1124
   },
   {
     "week_start": "2026-07-19",
-    "rating": 1130
+    "score": 1130
   },
   {
     "week_start": "2026-07-26",
-    "rating": 1136
+    "score": 1136
   },
   {
     "week_start": "2026-08-02",
-    "rating": 1128
+    "score": 1128
   },
   {
     "week_start": "2026-08-09",
-    "rating": 1133
+    "score": 1133
   },
   {
     "week_start": "2026-08-16",
-    "rating": 1138
+    "score": 1138
   },
   {
     "week_start": "2026-08-23",
-    "rating": 1142
+    "score": 1142
   },
   {
     "week_start": "2026-08-30",
-    "rating": 1146
+    "score": 1146
   },
   {
     "week_start": "2026-09-06",
-    "rating": 1143
+    "score": 1143
   },
   {
     "week_start": "2026-09-13",
-    "rating": 1147
+    "score": 1147
   },
   {
     "week_start": "2026-09-20",
-    "rating": 1150
+    "score": 1150
   },
   {
     "week_start": "2026-09-27",
-    "rating": 1153
+    "score": 1153
   },
   {
     "week_start": "2026-10-04",
-    "rating": 1148
+    "score": 1148
   },
   {
     "week_start": "2026-10-11",
-    "rating": 1151
+    "score": 1151
   },
   {
     "week_start": "2026-10-18",
-    "rating": 1154
+    "score": 1154
   },
   {
     "week_start": "2026-10-25",
-    "rating": 1156
+    "score": 1156
   },
   {
     "week_start": "2026-11-01",
-    "rating": 1159
+    "score": 1159
   },
   {
     "week_start": "2026-11-08",
-    "rating": 1157
+    "score": 1157
   },
   {
     "week_start": "2026-11-15",
-    "rating": 1159
+    "score": 1159
   },
   {
     "week_start": "2026-11-22",
-    "rating": 1162
+    "score": 1162
   }
 ]

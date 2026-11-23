@@ -33,6 +33,8 @@ actor FixtureServer {
     /// Loaded (and date-shifted) files by resource name, changed by writes.
     private var store: [String: Any] = [:]
     private var requestsSentToday = 0
+    /// Ids for workout steps and buddy rows the server creates, above any in the fixtures.
+    private var nextID = 1_000_000
 
     /// - Parameters:
     ///   - scenario: which files to serve (previews use the variants).
@@ -97,6 +99,11 @@ actor FixtureServer {
         if method == "PUT", let params = Self.match("me/swims/:id", path) {
             guard var swim = Self.object(from: body) else { return .error(422, "Expected a JSON object") }
             swim["id"] = params[0].lowercased()
+            // Like the backend: new workout steps get an id, and a pool name comes from the catalog.
+            swim["items"] = assigningIDs(swim["items"] as? [[String: Any]] ?? [])
+            if let poolID = swim["pool_id"] as? Int {
+                swim["pool_name"] = try list("pools").first { ($0["id"] as? Int) == poolID }?["name"]
+            }
             var swims = try list("swims")
             if let index = swims.firstIndex(where: { Self.sameID($0["id"], params[0]) }) {
                 swims[index] = swim
@@ -122,7 +129,11 @@ actor FixtureServer {
             return try .json(resource("goal"))
         }
         if method == "PUT", Self.match("me/goal", path) != nil {
-            guard let goal = Self.object(from: body) else { return .error(422, "Expected a JSON object") }
+            guard let body = Self.object(from: body) else { return .error(422, "Expected a JSON object") }
+            // Replaces this week's row; it carries over to later weeks.
+            var goal = body
+            goal["week_start"] = Self.thisWeekStart()
+            goal["value_achieved"] = NSNull()
             let stored: [String: Any] = ["goal": goal]
             store["goal"] = stored
             return try .json(stored)
@@ -139,7 +150,8 @@ actor FixtureServer {
     /// Swim Buddy routes, with the rules the app expects the backend to apply.
     private func buddyRoute(method: String, path: [String], body: Data?) throws -> FixtureReply? {
         if method == "GET", Self.match("me/buddies", path) != nil {
-            return try .json(resource("buddies"))
+            // Requests the signed-in user declined are kept (to limit asking again) but not shown.
+            return try .json(list("buddies").filter { ($0["status"] as? String) != "declined" })
         }
         if method == "POST", Self.match("me/buddies", path) != nil {
             let raw = Self.object(from: body)?["username"] as? String ?? ""
@@ -155,14 +167,17 @@ actor FixtureServer {
                 case "accepted": return .error(409, "already_buddies")
                 case "pending_outgoing": return .error(409, "request_already_sent")
                 case "pending_incoming": return .error(409, "request_pending_from_them")
-                default: buddies.remove(at: index) // re-adding a blocked user unblocks them
+                // Blocked or declined by the signed-in user: asking them now starts over (the
+                // backend reuses the row and swaps requester and addressee).
+                default: buddies.remove(at: index)
                 }
             }
             guard requestsSentToday < dailyRequestLimit else { return .error(429, "daily_limit_reached") }
 
             requestsSentToday += 1
+            nextID += 1
             let request: [String: Any] = [
-                "id": UUID().uuidString.lowercased(),
+                "id": nextID,
                 "username": username,
                 "display_name": (entry as? String).map { $0 as Any } ?? NSNull(),
                 "status": "pending_outgoing",
@@ -184,7 +199,7 @@ actor FixtureServer {
                 store["buddies"] = buddies
                 return try .json(buddies[index])
             case "decline":
-                buddies.remove(at: index)
+                buddies[index]["status"] = "declined"
                 store["buddies"] = buddies
                 return .noContent
             case "block":
@@ -224,6 +239,28 @@ actor FixtureServer {
 
     // MARK: Helpers
 
+    /// Gives every workout step without an id a new one, sets included.
+    private func assigningIDs(_ items: [[String: Any]]) -> [[String: Any]] {
+        items.map { item in
+            var copy = item
+            if !(copy["id"] is Int) {
+                nextID += 1
+                copy["id"] = nextID
+            }
+            if let children = copy["items"] as? [[String: Any]] {
+                copy["items"] = assigningIDs(children)
+            }
+            return copy
+        }
+    }
+
+    /// The first day of this week in the app's calendar, "2026-11-22".
+    nonisolated private static func thisWeekStart() -> String {
+        let calendar = Calendar.current
+        let start = calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        return WireFormat.dayString(start, calendar: calendar)
+    }
+
     /// Matches "me/swims/:id" against the request path; returns the ":" parts in order.
     nonisolated private static func match(_ pattern: String, _ path: [String]) -> [String]? {
         let parts = pattern.split(separator: "/").map(String.init)
@@ -244,9 +281,11 @@ actor FixtureServer {
         return (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
     }
 
-    /// UUIDs compared without case (Swift writes them upper case, the fixtures lower case).
+    /// Integer ids, or UUIDs compared without case (Swift writes them upper case, the
+    /// fixtures lower case).
     nonisolated private static func sameID(_ value: Any?, _ id: String) -> Bool {
-        (value as? String)?.lowercased() == id.lowercased()
+        if let number = value as? Int { return String(number) == id }
+        return (value as? String)?.lowercased() == id.lowercased()
     }
 }
 

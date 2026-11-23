@@ -22,43 +22,38 @@ enum UserDataMapping {
 
     // MARK: Goal
 
-    /// nil for a kind the app doesn't know.
-    static func goal(from dto: WeeklyGoalDTO) -> WeeklyGoal? {
-        let kind: WeeklyGoal.Kind
-        switch dto.kind {
-        case "swims": kind = .swims
-        case "metres": kind = .distance
-        case "minutes": kind = .duration
-        default: return nil
-        }
-        return WeeklyGoal(kind: kind, target: dto.target)
+    /// Backend goal types → the app's kinds.
+    static let goalTypes: [String: WeeklyGoal.Kind] = [
+        "frequency": .swims, "distance_meters": .distance, "time_mins": .duration,
+    ]
+
+    /// nil for a type the app doesn't know.
+    static func goal(from dto: GoalDTO) -> WeeklyGoal? {
+        goalTypes[dto.type].map { WeeklyGoal(kind: $0, target: dto.goalValue) }
     }
 
-    static func goalDTO(from goal: WeeklyGoal) -> WeeklyGoalDTO {
-        let kind = switch goal.kind {
-        case .swims: "swims"
-        case .distance: "metres"
-        case .duration: "minutes"
-        }
-        return WeeklyGoalDTO(kind: kind, target: goal.target)
+    static func goalSaveDTO(from goal: WeeklyGoal) -> GoalSaveDTO {
+        let type = goalTypes.first { $0.value == goal.kind }?.key ?? "frequency"
+        return GoalSaveDTO(type: type, goalValue: goal.target)
     }
 
     // MARK: Planned swims
 
     static func scheduledSwim(from dto: ScheduledSwimDTO) -> ScheduledSwim {
         ScheduledSwim(
-            id: dto.id,
+            id: WireID.uuid(dto.id, .scheduledSwim),
             poolID: CatalogMapping.appPoolID(dto.poolId),
             poolName: dto.poolName,
             startsAt: dto.startsAt,
             endsAt: dto.endsAt,
             status: dto.status == "cancelled" ? .cancelled : .planned,
-            swimmingWith: dto.swimmingWith.map { buddy in
-                // The summary carries no "since"; it isn't shown for a paired swim.
+            swimmingWith: dto.swimmingWith.map { person in
+                // The connection's id when they're the user's buddy. "since" isn't sent: it
+                // isn't shown for a swim.
                 SwimBuddy(
-                    id: buddy.id,
-                    username: buddy.username,
-                    displayName: buddy.displayName,
+                    id: person.swimBuddyId.map { WireID.uuid($0, .swimBuddy) } ?? UUID(),
+                    username: person.username,
+                    displayName: person.displayName,
                     status: .accepted,
                     since: dto.startsAt
                 )
@@ -69,54 +64,53 @@ enum UserDataMapping {
     // MARK: Logged swims
 
     static func session(from dto: SwimSessionDTO) -> SwimSession {
-        SwimSession(
+        let location: SwimLocation? = if let poolID = dto.poolId {
+            .pool(id: CatalogMapping.appPoolID(poolID), name: dto.poolName ?? "Pool")
+        } else if let name = dto.otherPoolName {
+            .other(name: name)
+        } else {
+            nil
+        }
+        return SwimSession(
             id: dto.id,
             startedAt: dto.startedAt,
-            location: dto.location.flatMap { location(from: $0) },
-            poolLengthMetres: dto.poolLengthMetres,
+            location: location,
+            poolLengthMetres: dto.poolLengthMeters,
             notes: dto.notes,
             items: dto.items.compactMap { workoutItem(from: $0) },
-            scheduledSwimID: dto.scheduledSwimId,
-            source: dto.source == "apple_health" ? .appleHealth : .manual
+            scheduledSwimID: dto.scheduledSwimId.map { WireID.uuid($0, .scheduledSwim) },
+            source: dto.isHealthKit ? .appleHealth : .manual
         )
     }
 
+    /// "Other pool" with no name is sent as no pool (the backend doesn't keep that case).
+    /// A pool or planned swim whose id didn't come from the backend is sent without it.
     static func sessionDTO(from session: SwimSession) -> SwimSessionDTO {
-        SwimSessionDTO(
+        var poolID: Int?
+        var poolName: String?
+        var otherPoolName: String?
+        switch session.location {
+        case .pool(let id, let name):
+            poolID = CatalogMapping.backendPoolID(id)
+            if poolID == nil { otherPoolName = name } else { poolName = name }
+        case .other(let name):
+            let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            otherPoolName = trimmed.isEmpty ? nil : trimmed
+        case nil:
+            break
+        }
+        return SwimSessionDTO(
             id: session.id,
             startedAt: session.startedAt,
-            location: session.location.map { locationDTO(from: $0) },
-            poolLengthMetres: session.poolLengthMetres,
+            poolId: poolID,
+            poolName: poolName,
+            otherPoolName: otherPoolName,
+            poolLengthMeters: session.poolLengthMetres,
             notes: session.notes,
-            source: session.source == .appleHealth ? "apple_health" : "manual",
-            scheduledSwimId: session.scheduledSwimID,
+            isHealthKit: session.source == .appleHealth,
+            scheduledSwimId: session.scheduledSwimID.flatMap { WireID.int($0, .scheduledSwim) },
             items: session.items.map { itemDTO(from: $0) }
         )
-    }
-
-    static func location(from dto: SwimLocationDTO) -> SwimLocation? {
-        switch dto.kind {
-        case "pool":
-            guard let poolID = dto.poolId else { return nil }
-            return .pool(id: CatalogMapping.appPoolID(poolID), name: dto.poolName ?? "Pool")
-        case "other":
-            return .other(name: dto.name)
-        default:
-            return nil
-        }
-    }
-
-    /// A pool whose id didn't come from the catalog is sent as "other" with its name.
-    static func locationDTO(from location: SwimLocation) -> SwimLocationDTO {
-        switch location {
-        case .pool(let id, let name):
-            if let poolID = CatalogMapping.backendPoolID(id) {
-                return SwimLocationDTO(kind: "pool", poolId: poolID, poolName: name)
-            }
-            return SwimLocationDTO(kind: "other", name: name)
-        case .other(let name):
-            return SwimLocationDTO(kind: "other", name: name)
-        }
     }
 
     // MARK: Workout
@@ -143,7 +137,7 @@ enum UserDataMapping {
             return .exercise(exercise(from: dto))
         case "set":
             return .set(SwimSet(
-                id: dto.id,
+                id: appID(dto.id, .set),
                 rounds: dto.rounds ?? 1,
                 items: (dto.items ?? []).compactMap { setItem(from: $0) }
             ))
@@ -155,18 +149,18 @@ enum UserDataMapping {
     static func setItem(from dto: WorkoutItemDTO) -> SwimSetItem? {
         switch dto.type {
         case "exercise": .exercise(exercise(from: dto))
-        case "rest": .rest(SwimRest(id: dto.id, seconds: dto.seconds ?? 0))
+        case "rest": .rest(SwimRest(id: appID(dto.id, .rest), seconds: dto.seconds ?? 0))
         default: nil
         }
     }
 
     static func exercise(from dto: WorkoutItemDTO) -> SwimExercise {
         SwimExercise(
-            id: dto.id,
+            id: appID(dto.id, .exercise),
             stroke: stroke(from: dto.stroke),
-            metres: dto.metres,
+            metres: dto.distanceMeters,
             durationSeconds: dto.durationSeconds,
-            restSeconds: dto.restSeconds,
+            restSeconds: dto.restAfterSeconds,
             repeatCount: dto.repeatCount ?? 1
         )
     }
@@ -178,12 +172,13 @@ enum UserDataMapping {
         case .set(let set):
             return WorkoutItemDTO(
                 type: "set",
-                id: set.id,
+                id: WireID.int(set.id, .set),
                 rounds: set.rounds,
                 items: set.items.map { setItem -> WorkoutItemDTO in
                     switch setItem {
                     case .exercise(let exercise): exerciseDTO(from: exercise)
-                    case .rest(let rest): WorkoutItemDTO(type: "rest", id: rest.id, seconds: rest.seconds)
+                    case .rest(let rest):
+                        WorkoutItemDTO(type: "rest", id: WireID.int(rest.id, .rest), seconds: rest.seconds)
                     }
                 }
             )
@@ -193,12 +188,17 @@ enum UserDataMapping {
     static func exerciseDTO(from exercise: SwimExercise) -> WorkoutItemDTO {
         WorkoutItemDTO(
             type: "exercise",
-            id: exercise.id,
+            id: WireID.int(exercise.id, .exercise),
             stroke: wireName(of: exercise.stroke),
-            metres: exercise.metres,
+            distanceMeters: exercise.metres,
             durationSeconds: exercise.durationSeconds,
-            restSeconds: exercise.restSeconds,
+            restAfterSeconds: exercise.restSeconds,
             repeatCount: exercise.repeatCount
         )
+    }
+
+    /// The app id for a workout step: its backend id when it has one, otherwise a new UUID.
+    private static func appID(_ id: Int?, _ kind: WireID.Kind) -> UUID {
+        id.map { WireID.uuid($0, kind) } ?? UUID()
     }
 }

@@ -1,6 +1,8 @@
 {
   "goal": {
-    "kind": "minutes",
-    "target": 360
+    "week_start": "2026-11-22",
+    "type": "time_mins",
+    "goal_value": 360,
+    "value_achieved": null
   }
 }

@@ -1,6 +1,6 @@
 # API fixtures and contract discrepancies (iOS)
 
-Written 2026-11-22 by Brett (via Claude), branch `repos`. Status: fixtures in use, no backend route is live yet.
+Written 2026-11-22 by Brett (via Claude). Updated 2026-11-23 to match the backend's user-data tables (migrations `80f6239c9e46` … `5dfdaecf02ef`). Status: fixtures in use, no backend route is live yet.
 
 **Why this exists.** The app now reads all of its data through repositories that call the FastAPI routes with `APIClient`. Until the backend builds those routes, a `FixtureServer` answers the same requests from JSON files in the app bundle. When a route is built, the app switches its client and the repositories stay as they are.
 
@@ -25,6 +25,7 @@ Rule used throughout: **where the backend has a contract, the JSON matches it ex
 | Pools for previews and tests | `PMFFixtures.pools()` |
 | DTOs and endpoints | `Core/Networking/Endpoint+Pools.swift`, `Endpoint+UserData.swift`, `Features/Home/Repository/Endpoint+CFlo.swift`, `Features/Profile/Repository/Endpoint+SwimBuddies.swift` |
 | Mapping to app models | `Core/Networking/CatalogMapping.swift`, `Core/Networking/UserDataMapping.swift`, plus small mappers in `APIHomeRepository` and `APISwimBuddyRepository` |
+| Integer ids ↔ app UUIDs | `Core/Networking/WireID.swift` (the backend uses integer ids except for profiles and logged swims; the app's models use UUIDs) |
 
 **Repositories.** `APIScheduleRepository`, `APIMySwimsRepository`, `APIHomeRepository`, `APIGoalRepository`, `APIProfileRepository` and `APISwimBuddyRepository` replace the `Sample...` repositories. `Core/SampleData/SeedData.swift` is deleted.
 
@@ -81,32 +82,34 @@ Fixture coverage worth knowing: a cancelled slot (Ville-Marie, Wednesday noon), 
 
 ---
 
-## 3. Proposed user-data routes (no backend contract yet)
+## 3. Proposed user-data routes (no backend route yet; tables exist)
 
-These follow the catalog's conventions:
+The tables were written on 2026-11-23 (backend `docs/model-changes.md`). The routes aren't built yet, so these JSON shapes are still the frontend's proposal, but every field now uses the table's column name and type.
+
+They follow the catalog's conventions:
 - snake_case keys
 - ISO 8601 timestamps with an offset
 - plain `"YYYY-MM-DD"` dates
-- **UUID ids for user rows** and integer ids for catalog rows
+- **integer ids**, except profiles and logged swims (UUIDs)
 - FastAPI errors as `{"detail": "..."}`
 
 Every route needs `Authorization: Bearer <token>`, and each user sees only their own rows.
 
-| Route | Returns | Used by | Fixture |
-|---|---|---|---|
-| `GET /me/profile` | `ProfileDTO` | Profile, Home's welcome line | `profile.json` |
-| `GET /me/swims` | `[SwimSessionDTO]` | My Swims, Log a swim, Home | `swims.json` (125 swims over about 14 months) |
-| `PUT /me/swims/{id}` | the stored `SwimSessionDTO` | Log a swim / Edit swim (creates or replaces) | in memory |
-| `DELETE /me/swims/{id}` | 204 | Swim detail | in memory |
-| `GET /me/planned-swims` | `[ScheduledSwimDTO]` | Home, Log a swim's planned-swim picker | `planned_swims.json` (16, two paired, one cancelled) |
-| `GET /me/goal` | `{"goal": WeeklyGoalDTO \| null}` | Goal sheet, Home, Profile | `goal.json` |
-| `PUT /me/goal` | `{"goal": WeeklyGoalDTO}` | Goal sheet (replaces any goal) | in memory |
-| `GET /me/cflo` | `[{"week_start", "rating"}]` | Home | `cflo.json` (30 weeks) |
-| `GET /me/buddies` | `[SwimBuddyDTO]` | Swim Buddies | `buddies.json` |
-| `POST /me/buddies` `{"username"}` | 201 `SwimBuddyDTO` (pending_outgoing) | Add a Swim Buddy | in memory |
-| `POST /me/buddies/{id}/accept` | `SwimBuddyDTO` (accepted) | Requests | in memory |
-| `POST /me/buddies/{id}/decline` / `block` | 204 | Requests | in memory |
-| `DELETE /me/buddies/{id}` | 204 | Remove a buddy, cancel a sent request | in memory |
+| Route | Returns | Table(s) | Used by | Fixture |
+|---|---|---|---|---|
+| `GET /me/profile` | `ProfileDTO` | `profile` | Profile, Home's welcome line | `profile.json` |
+| `GET /me/swims` | `[SwimSessionDTO]` | `swim_session`, `swim_exercise`, `swim_set`, `swim_set_rest` | My Swims, Log a swim, Home | `swims.json` (125 swims over about 14 months) |
+| `PUT /me/swims/{uuid}` | the stored `SwimSessionDTO` | same | Log a swim / Edit swim (creates or replaces the whole workout) | in memory |
+| `DELETE /me/swims/{uuid}` | 204 | same | Swim detail | in memory |
+| `GET /me/planned-swims` | `[ScheduledSwimDTO]` | `scheduled_swim` (+ series, group) | Home, Log a swim's planned-swim picker | `planned_swims.json` (16; two in a group, one cancelled, one weekly series) |
+| `GET /me/goal` | `{"goal": GoalDTO \| null}` | `goal` (this week's row) | Goal sheet, Home, Profile | `goal.json` |
+| `PUT /me/goal` `{"type", "goal_value"}` | `{"goal": GoalDTO}` | `goal` | Goal sheet (replaces this week's row) | in memory |
+| `GET /me/cflo` | `[{"week_start", "score"}]` | `cflo` | Home | `cflo.json` (30 weeks) |
+| `GET /me/buddies` | `[SwimBuddyDTO]` | `swim_buddy` | Swim Buddies | `buddies.json` |
+| `POST /me/buddies` `{"username"}` | 201 `SwimBuddyDTO` (pending_outgoing) | `swim_buddy` | Add a Swim Buddy | in memory |
+| `POST /me/buddies/{id}/accept` | `SwimBuddyDTO` (accepted) | `swim_buddy` | Requests | in memory |
+| `POST /me/buddies/{id}/decline` / `block` | 204 | `swim_buddy` | Requests | in memory |
+| `DELETE /me/buddies/{id}` | 204 | `swim_buddy` | Remove a buddy, cancel a sent request | in memory |
 
 There is **no dashboard route**. Home builds itself from profile, goal, swims, planned swims and C.Flo. It works out this week's goal progress and each swim's time and distance from the logged swims, using the same rules as the rest of the app.
 
@@ -115,32 +118,41 @@ There is **no dashboard route**. Home builds itself from profile, goal, swims, p
 ```
 ProfileDTO        id (uuid), username, email, display_name | null, timezone (IANA)
 
-SwimSessionDTO    id (uuid), started_at (timestamp), location | null, pool_length_metres (int, 25),
-                  notes | null, source ("manual" | "apple_health"), scheduled_swim_id (uuid) | null,
-                  items [WorkoutItem]
-  location        kind ("pool" | "other"), pool_id (int, for "pool"), pool_name (for "pool"),
-                  name (free text for "other", optional)
-  WorkoutItem     type "exercise": id, stroke, metres | null, duration_seconds | null,
-                                   rest_seconds | null (not inside a set), repeat_count
-                  type "set":      id, rounds, items [exercise | rest]
-                  type "rest":     id, seconds (only inside a set)
+SwimSessionDTO    id (uuid, made by the app), started_at (timestamp),
+                  pool_id (int) | null, pool_name | null (filled from pool_id),
+                  other_pool_name | null, pool_length_meters (int, 25), notes | null,
+                  is_health_kit (bool), scheduled_swim_id (int) | null,
+                  items [WorkoutItem] (order = position)
+  WorkoutItem     type "exercise": id (int) | null, stroke, distance_meters | null,
+                                   duration_seconds | null, rest_after_seconds | null
+                                   (not inside a set), repeat_count
+                  type "set":      id | null, rounds, items [exercise | rest]
+                  type "rest":     id | null, seconds (only inside a set)
+                  A step the app just added has no id; the backend assigns one.
   stroke          front_crawl | backstroke | breaststroke | butterfly | kick | pull | drill | mixed
 
-ScheduledSwimDTO  id (uuid), pool_id (int), pool_name, slot_id (int) | null, starts_at, ends_at,
-                  status ("planned" | "cancelled"), swimming_with { id, username, display_name } | null
+ScheduledSwimDTO  id (int), pool_id (int), pool_name, slot_id (int), starts_at, ends_at,
+                  status ("planned" | "cancelled"), reminder_minutes_before (15 | 60 | 120) | null,
+                  series_id (int) | null,
+                  swimming_with [{ swim_buddy_id (int) | null, username, display_name | null }]
+                  (everyone else in the group; swim_buddy_id is null when that person isn't
+                  the user's buddy)
 
-WeeklyGoalDTO     kind ("swims" | "metres" | "minutes"), target (int, per week)
+GoalDTO           week_start (date), type ("frequency" | "distance_meters" | "time_mins"),
+                  goal_value (int), value_achieved (int) | null
 
-CFloWeekDTO       week_start (date), rating (int)
+CFloWeekDTO       week_start (date), score (int)
 
-SwimBuddyDTO      id (uuid, the connection), username, display_name | null,
+SwimBuddyDTO      id (int, the connection), username, display_name | null,
                   status ("pending_incoming" | "pending_outgoing" | "accepted" | "blocked"),
                   since (timestamp)
 ```
 
 ### Rules the backend should apply (the app relies on them; the fixtures copy them)
 
-- **Swims.** `PUT` with a new id creates the swim; with an existing id it replaces it. For an `apple_health` swim, refuse any change except the strokes, the pool and the notes (CLAUDE.md 8, item 4). The fixture server doesn't enforce this.
+- **Swims.** `PUT` with a new id creates the swim; with an existing id it replaces it, whole workout included. Steps the app sends with an id keep it; steps without one get a new one. For an `is_health_kit` swim, refuse any change except the strokes, the pool and the notes (CLAUDE.md 8, item 4). The fixture server doesn't enforce this.
+- **Other pool.** Both `pool_id` and `other_pool_name` set is refused. The app sends an "other pool" with no name as no pool.
+- **Buddies.** The table has requester / addressee; the route shows each row from the user's side (`pending_incoming` / `pending_outgoing`). A request the user **declined** is kept but not returned to them. Asking again reuses the row.
 - **Buddy errors**, as `detail` codes that the app turns into its messages:
   - `user_not_found` (404)
   - `cannot_add_yourself` (400)
@@ -149,13 +161,14 @@ SwimBuddyDTO      id (uuid, the connection), username, display_name | null,
   - `request_pending_from_them` (409)
   - `daily_limit_reached` (429; the limit is TBD, and the fixtures use 10)
   - `request_no_longer_available` (404, for accept, decline, block or remove on a row that changed)
+  - A code for "asked too often after a decline" is still to be named (the limit is TBD).
 - Usernames are matched without case. Sending a request to someone you blocked unblocks them.
+- **Goals.** `GET /me/goal` returns this week's row, copying last week's goal forward if this week has none yet. `PUT` replaces this week's row.
 
 ### Choices worth a second look
 
 - **Profile at `/me/profile`**, not on `GET /me`. `/me` already exists with another shape (`id`, `email`, `is_anonymous`). Merging the two is fine too: tell us and we'll move it.
-- **`location.pool_name`** is repeated on swims and planned swims, so the app doesn't have to load the catalog to show a name. The backend can fill it from `pool_id` and ignore it on writes.
-- **Ids.** Swim, exercise, set and rest ids are created by the app (UUIDs), so a swim saved offline keeps its id. The backend should accept client ids.
-- **Totals.** The app doesn't send a swim's total time or distance; it works them out from the workout. If the backend needs totals (leaderboards, goals on the server), it should compute them with the same rules (CLAUDE.md 7.5, "Rest counts toward time") instead of trusting a client value.
-- **Planned swim status.** `status` here is only "planned" or "cancelled" by the user. The computed schedule status (cancelled by the City, no longer on the schedule, pool closed; CLAUDE.md 7.4) isn't modelled yet and would be another field.
-- **Not covered yet:** creating or changing planned swims (S5), notifications, calendar connection, account routes. They'll follow the same conventions when those screens are built.
+- **`pool_name`** is repeated on swims and planned swims, so the app doesn't have to load the catalog to show a name.
+- **Totals.** The app doesn't send a swim's total time or distance; it works them out from the workout. If the backend needs totals (leaderboards, `goal.value_achieved`), it should compute them with the same rules (CLAUDE.md 7.5, "Rest counts toward time") instead of trusting a client value.
+- **Planned swim status.** `status` here is only "planned" or "cancelled" by the user. The computed schedule status (cancelled by the City, no longer on the schedule, pool closed; CLAUDE.md 7.4) would be another field.
+- **Not covered yet:** creating or changing planned swims, invites and series (S5), goal history for "goal met N of the last 12 weeks", notifications, calendar connection, account routes. They'll follow the same conventions when those screens are built.

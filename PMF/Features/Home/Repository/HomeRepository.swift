@@ -57,6 +57,6 @@ struct APIHomeRepository: HomeRepository {
 
     static func entry(from dto: CFloWeekDTO) -> CFloEntry? {
         guard let weekStart = WireFormat.day(dto.weekStart, calendar: .current) else { return nil }
-        return CFloEntry(weekStart: weekStart, rating: dto.rating)
+        return CFloEntry(weekStart: weekStart, rating: dto.score)
     }
 }

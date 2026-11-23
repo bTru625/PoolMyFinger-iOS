@@ -74,21 +74,25 @@ struct APISwimBuddyRepository: SwimBuddyRepository {
 
     func accept(_ id: SwimBuddy.ID) async throws -> SwimBuddy {
         try await mappingErrors {
-            let dto = try await client.send(.acceptBuddy(id: id))
+            let dto = try await client.send(.acceptBuddy(id: try Self.backendID(id)))
             return try Self.require(Self.buddy(from: dto))
         }
     }
 
     func decline(_ id: SwimBuddy.ID) async throws {
-        try await mappingErrors { _ = try await client.send(.buddyAction(id: id, "decline")) }
+        try await mappingErrors {
+            _ = try await client.send(.buddyAction(id: try Self.backendID(id), "decline"))
+        }
     }
 
     func block(_ id: SwimBuddy.ID) async throws {
-        try await mappingErrors { _ = try await client.send(.buddyAction(id: id, "block")) }
+        try await mappingErrors {
+            _ = try await client.send(.buddyAction(id: try Self.backendID(id), "block"))
+        }
     }
 
     func remove(_ id: SwimBuddy.ID) async throws {
-        try await mappingErrors { _ = try await client.send(.removeBuddy(id: id)) }
+        try await mappingErrors { _ = try await client.send(.removeBuddy(id: try Self.backendID(id))) }
     }
 
     // MARK: Mapping
@@ -103,7 +107,7 @@ struct APISwimBuddyRepository: SwimBuddyRepository {
         case "blocked": status = .blocked
         default: return nil
         }
-        return SwimBuddy(id: dto.id, username: dto.username, displayName: dto.displayName, status: status, since: dto.since)
+        return SwimBuddy(id: WireID.uuid(dto.id, .swimBuddy), username: dto.username, displayName: dto.displayName, status: status, since: dto.since)
     }
 
     /// The backend's error codes (`{"detail": "user_not_found"}`) as the app's errors.
@@ -128,6 +132,13 @@ struct APISwimBuddyRepository: SwimBuddyRepository {
             if let buddyError = Self.buddyError(from: error) { throw buddyError }
             throw error
         }
+    }
+
+    /// The connection's backend id. A connection the app didn't get from the backend can't
+    /// be acted on.
+    private static func backendID(_ id: SwimBuddy.ID) throws -> Int {
+        guard let backendID = WireID.int(id, .swimBuddy) else { throw SwimBuddyError.requestNoLongerAvailable }
+        return backendID
     }
 
     private static func require(_ buddy: SwimBuddy?) throws -> SwimBuddy {

@@ -1,6 +1,8 @@
 {
   "goal": {
-    "kind": "metres",
-    "target": 11000
+    "week_start": "2026-11-22",
+    "type": "distance_meters",
+    "goal_value": 11000,
+    "value_achieved": null
   }
 }

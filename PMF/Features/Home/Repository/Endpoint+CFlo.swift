@@ -2,7 +2,7 @@
 //  Endpoint+CFlo.swift
 //  PMF
 //
-//  GET /me/cflo: the swimmer's weekly C.Flo scores, oldest first. The app never calculates
+//  GET /me/cflo: the swimmer's weekly C.Flo scores (table `cflo`), oldest first. The app never calculates
 //  C.Flo (CLAUDE.md section 3); where it is calculated is not decided. FRONTEND'S PROPOSAL
 //  (docs/api-fixtures.md). An empty list means no history yet.
 //
@@ -12,7 +12,7 @@ import Foundation
 nonisolated struct CFloWeekDTO: Decodable, Sendable, Equatable {
     /// The first day of the week the score is for, "2026-11-15".
     let weekStart: String
-    let rating: Int
+    let score: Int
 }
 
 nonisolated extension Endpoint where Response == [CFloWeekDTO] {

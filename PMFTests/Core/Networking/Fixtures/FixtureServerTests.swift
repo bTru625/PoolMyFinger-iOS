@@ -33,7 +33,8 @@ struct FixtureServerTests {
         #expect(try await api.send(.pools).count == 14)
         #expect(try await api.send(.mySwims).count > 100)
         #expect(try await api.send(.myPlannedSwims).count == 16)
-        #expect(try await api.send(.myGoal).goal == WeeklyGoalDTO(kind: "swims", target: 5))
+        #expect(try await api.send(.myGoal).goal?.type == "frequency")
+        #expect(try await api.send(.myGoal).goal?.goalValue == 5)
         #expect(try await api.send(.myCFlo).count == 30)
         #expect(try await api.send(.myBuddies).count == 4)
     }
@@ -41,7 +42,7 @@ struct FixtureServerTests {
     @Test func scenariosSwapFiles() async throws {
         #expect(try await client(.noGoal).send(.myGoal).goal == nil)
         #expect(try await client(.noGoal).send(.mySwims).isEmpty)
-        #expect(try await client(.distanceGoal).send(.myGoal).goal?.kind == "metres")
+        #expect(try await client(.distanceGoal).send(.myGoal).goal?.type == "distance_meters")
         #expect(try await client(.empty).send(.myBuddies).isEmpty)
     }
 
@@ -72,6 +73,61 @@ struct FixtureServerTests {
 
         try await repository.deleteSession(id: swim.id)
         #expect(try await repository.fetchSessions().isEmpty)
+    }
+
+    @Test func newWorkoutStepsGetIDsAndKeepThem() async throws {
+        let repository = APIMySwimsRepository(client: client(.empty))
+        let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 7)))
+        let swim = SwimSession(
+            startedAt: start,
+            items: [.set(SwimSet(rounds: 2, items: [
+                .exercise(SwimExercise(stroke: .kick, metres: 50)),
+                .rest(SwimRest(seconds: 15)),
+            ]))]
+        )
+
+        try await repository.saveSession(swim)
+        let stored = try #require(try await repository.fetchSessions().first)
+        guard case .set(let set) = stored.items.first else {
+            Issue.record("Expected a set")
+            return
+        }
+        #expect(WireID.int(set.id, .set) != nil)
+        #expect(set.items.allSatisfy { item in
+            switch item {
+            case .exercise(let exercise): WireID.int(exercise.id, .exercise) != nil
+            case .rest(let rest): WireID.int(rest.id, .rest) != nil
+            }
+        })
+
+        // Saved again, the steps keep the ids the server gave them.
+        try await repository.saveSession(stored)
+        #expect(try await repository.fetchSessions().first == stored)
+    }
+
+    @Test func otherPoolWithoutANameIsSavedAsNoPool() async throws {
+        let repository = APIMySwimsRepository(client: client(.empty))
+        let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 7)))
+        let swim = SwimSession(
+            startedAt: start,
+            location: .other(name: "  "),
+            items: [.exercise(SwimExercise(metres: 500))]
+        )
+
+        try await repository.saveSession(swim)
+        #expect(try await repository.fetchSessions().first?.location == nil)
+    }
+
+    @Test func declinedRequestsAreKeptButNotShown() async throws {
+        let repository = APISwimBuddyRepository(client: client())
+        let incoming = try #require(try await repository.fetchBuddies().first { $0.status == .pendingIncoming })
+
+        try await repository.decline(incoming.id)
+
+        #expect(try await !repository.fetchBuddies().contains { $0.id == incoming.id })
+        // Asking them afterwards starts over with a new request.
+        let request = try await repository.sendRequest(toUsername: incoming.username)
+        #expect(request.status == .pendingOutgoing)
     }
 
     @Test func savingAGoalReplacesIt() async throws {

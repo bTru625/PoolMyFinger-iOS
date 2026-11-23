@@ -2,24 +2,21 @@
   {
     "id": "1ce51b91-db94-529d-9d19-8b4fca179304",
     "started_at": "2026-11-20T18:00:00-05:00",
-    "location": {
-      "kind": "pool",
-      "pool_id": 1,
-      "pool_name": "Piscine Test Ville-Marie",
-      "name": null
-    },
-    "pool_length_metres": 25,
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
     "notes": null,
-    "source": "manual",
+    "is_health_kit": false,
     "scheduled_swim_id": null,
     "items": [
       {
         "type": "exercise",
-        "id": "a68c0cb0-5ba4-5234-9dcc-ecf0dcdda90b",
+        "id": 133,
         "stroke": "mixed",
-        "metres": 1500,
+        "distance_meters": 1500,
         "duration_seconds": 2700,
-        "rest_seconds": null,
+        "rest_after_seconds": null,
         "repeat_count": 1
       }
     ]
@@ -27,24 +24,21 @@
   {
     "id": "e0ee3ee3-de2a-56f1-9c93-db52cc2b9960",
     "started_at": "2026-11-22T07:00:00-05:00",
-    "location": {
-      "kind": "pool",
-      "pool_id": 9,
-      "pool_name": "Piscine Test Anjou",
-      "name": null
-    },
-    "pool_length_metres": 25,
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
     "notes": null,
-    "source": "manual",
+    "is_health_kit": false,
     "scheduled_swim_id": null,
     "items": [
       {
         "type": "exercise",
-        "id": "06d96ac3-5f03-5e2b-b801-6f3803d0e217",
+        "id": 134,
         "stroke": "mixed",
-        "metres": 1000,
+        "distance_meters": 1000,
         "duration_seconds": 1800,
-        "rest_seconds": null,
+        "rest_after_seconds": null,
         "repeat_count": 1
       }
     ]

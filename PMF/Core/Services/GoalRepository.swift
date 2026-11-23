@@ -17,7 +17,8 @@ protocol GoalRepository: Sendable {
     func saveGoal(_ goal: WeeklyGoal) async throws
 }
 
-/// GET /me/goal and PUT /me/goal (proposed). Served from the JSON fixtures until the backend
+/// GET /me/goal and PUT /me/goal (proposed; table `goal`, one row per week, so this reads
+/// and replaces this week's row). Served from the JSON fixtures until the backend
 /// routes exist (`APIClient.appData`).
 struct APIGoalRepository: GoalRepository {
     var client: APIClient = .appData
@@ -27,6 +28,6 @@ struct APIGoalRepository: GoalRepository {
     }
 
     func saveGoal(_ goal: WeeklyGoal) async throws {
-        _ = try await client.send(Endpoint<GoalEnvelopeDTO>.saveGoal(UserDataMapping.goalDTO(from: goal)))
+        _ = try await client.send(Endpoint<GoalEnvelopeDTO>.saveGoal(UserDataMapping.goalSaveDTO(from: goal)))
     }
 }

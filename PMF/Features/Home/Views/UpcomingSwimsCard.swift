@@ -104,8 +104,8 @@ struct UpcomingSwimsCard: View {
                     .font(PMFFont.secondary)
                     .foregroundStyle(PMFColor.textSecondary)
                     .lineLimit(1)
-                if let buddy = swim.swimmingWith {
-                    Label("With \(buddy.shownName)", systemImage: "person.2.fill")
+                if let text = swim.swimmingWithText {
+                    Label(text, systemImage: "person.2.fill")
                         .font(.caption)
                         .foregroundStyle(PMFColor.textSecondary)
                 }

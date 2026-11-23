@@ -9,9 +9,11 @@
 
 import Foundation
 
-/// One connection, seen from the signed-in user's side.
+/// One connection (table `swim_buddy`), seen from the signed-in user's side: the backend
+/// turns requester / addressee into incoming / outgoing, and leaves out requests the user
+/// declined.
 nonisolated struct SwimBuddyDTO: Decodable, Sendable, Equatable {
-    let id: UUID
+    let id: Int
     /// The other user's username.
     let username: String
     let displayName: String?
@@ -37,19 +39,19 @@ nonisolated extension Endpoint where Response == SwimBuddyDTO {
     }
 
     /// POST /me/buddies/{id}/accept → the accepted connection.
-    static func acceptBuddy(id: UUID) -> Endpoint {
-        Endpoint(.post, "me/buddies/\(id.uuidString.lowercased())/accept")
+    static func acceptBuddy(id: Int) -> Endpoint {
+        Endpoint(.post, "me/buddies/\(id)/accept")
     }
 }
 
 nonisolated extension Endpoint where Response == EmptyResponse {
     /// POST /me/buddies/{id}/decline or /block → 204. Only for an incoming request.
-    static func buddyAction(id: UUID, _ action: String) -> Endpoint {
-        Endpoint(.post, "me/buddies/\(id.uuidString.lowercased())/\(action)")
+    static func buddyAction(id: Int, _ action: String) -> Endpoint {
+        Endpoint(.post, "me/buddies/\(id)/\(action)")
     }
 
     /// DELETE /me/buddies/{id} → 204. Removes a buddy or cancels a sent request.
-    static func removeBuddy(id: UUID) -> Endpoint {
-        Endpoint(.delete, "me/buddies/\(id.uuidString.lowercased())")
+    static func removeBuddy(id: Int) -> Endpoint {
+        Endpoint(.delete, "me/buddies/\(id)")
     }
 }

@@ -6,8 +6,9 @@
 //  planned swims and the weekly goal. The backend has no routes for these yet, so these
 //  shapes are the FRONTEND'S PROPOSAL (docs/api-fixtures.md, "Proposed routes"). They follow
 //  the catalog contract's conventions: snake_case keys, ISO 8601 timestamps with an offset,
-//  plain "2026-11-22" dates, UUID ids for user rows, integer ids for catalog rows (pools,
-//  slots). All of them need `Authorization: Bearer <token>`.
+//  plain "2026-11-22" dates. Field names and ids follow the backend's tables (migrations of
+//  2026-11-23): integer ids, except profiles and logged swims (UUIDs). `WireID` maps the
+//  integer ids to the app's UUIDs. All of them need `Authorization: Bearer <token>`.
 //
 
 import Foundation
@@ -29,46 +30,41 @@ nonisolated extension Endpoint where Response == ProfileDTO {
 
 // MARK: Logged swims — GET /me/swims, PUT /me/swims/{id}, DELETE /me/swims/{id}
 
-/// One logged swim (the app's `SwimSession`; CLAUDE.md section 8, item 4).
+/// One logged swim (table `swim_session`; the app's `SwimSession`).
 nonisolated struct SwimSessionDTO: Codable, Sendable, Equatable {
+    /// Made by the app, so a swim logged offline keeps its id.
     var id: UUID
     var startedAt: Date
-    /// nil when no pool was picked.
-    var location: SwimLocationDTO?
-    var poolLengthMetres: Int
+    /// A catalog pool, or the name of a pool not in the list, or neither.
+    var poolId: Int?
+    /// The catalog pool's name (read convenience; the backend fills it from pool_id).
+    var poolName: String?
+    var otherPoolName: String?
+    var poolLengthMeters: Int
     var notes: String?
-    /// "manual" or "apple_health". The backend must refuse changes to anything but the
-    /// strokes, pool and notes of an "apple_health" swim.
-    var source: String
+    /// Pre-filled from Apple Health. The backend must refuse changes to anything but the
+    /// strokes, pool and notes of such a swim.
+    var isHealthKit: Bool
     /// The planned swim this log completes.
-    var scheduledSwimId: UUID?
-    /// The workout in the order it was swum.
+    var scheduledSwimId: Int?
+    /// The workout in the order it was swum (the backend stores the order as `position`).
     var items: [WorkoutItemDTO]
 }
 
-nonisolated struct SwimLocationDTO: Codable, Sendable, Equatable {
-    /// "pool" (a catalog pool) or "other" (a pool not in the list).
-    var kind: String
-    /// The catalog pool id, for "pool".
-    var poolId: Int?
-    /// The pool's name, for "pool" (read convenience; the backend can fill it from pool_id).
-    var poolName: String?
-    /// The swimmer's free-text name, for "other" (optional).
-    var name: String?
-}
-
-/// A workout step. "exercise" and "set" at the top level; "exercise" and "rest" inside a set.
+/// A workout step: "exercise" and "set" at the top level; "exercise" and "rest" inside a set
+/// (tables `swim_exercise`, `swim_set`, `swim_set_rest`).
 nonisolated struct WorkoutItemDTO: Codable, Sendable, Equatable {
     /// "exercise", "set" or "rest".
     var type: String
-    var id: UUID
+    /// The backend's id. nil for a step the app has just added; the backend assigns one.
+    var id: Int?
     // exercise
     /// "front_crawl", "backstroke", "breaststroke", "butterfly", "kick", "pull", "drill", "mixed".
     var stroke: String?
-    var metres: Int?
+    var distanceMeters: Int?
     var durationSeconds: Int?
     /// Rest after each repeat. Not used inside a set.
-    var restSeconds: Int?
+    var restAfterSeconds: Int?
     var repeatCount: Int?
     // set
     var rounds: Int?
@@ -98,24 +94,30 @@ nonisolated extension Endpoint where Response == EmptyResponse {
 
 // MARK: Planned swims — GET /me/planned-swims
 
-/// One saved swim from the in-app calendar.
+/// One planned swim on one date (table `scheduled_swim`).
 nonisolated struct ScheduledSwimDTO: Decodable, Sendable, Equatable {
-    let id: UUID
+    let id: Int
     let poolId: Int
     let poolName: String
-    /// The catalog slot it was planned from (stable id), when there is one.
-    let slotId: Int?
+    /// The catalog slot it was planned from.
+    let slotId: Int
     let startsAt: Date
     let endsAt: Date
     /// "planned" or "cancelled" (cancelled by the user).
     let status: String
-    /// The paired Swim Buddy, if any.
-    let swimmingWith: BuddySummaryDTO?
+    /// 15, 60 or 120; nil for no reminder.
+    let reminderMinutesBefore: Int?
+    /// Set when the swim is one date of a weekly repeat.
+    let seriesId: Int?
+    /// Everyone else in the swim's group (computed by the backend from the group root).
+    let swimmingWith: [SwimmingWithDTO]
 }
 
-/// Who a planned swim is paired with: the buddy connection's id and the other user.
-nonisolated struct BuddySummaryDTO: Decodable, Sendable, Equatable {
-    let id: UUID
+/// Someone in a planned swim's group: the signed-in user's connection to them, if any.
+nonisolated struct SwimmingWithDTO: Decodable, Sendable, Equatable {
+    /// The `swim_buddy` connection to this person. nil when they joined through someone else
+    /// and aren't the signed-in user's buddy.
+    let swimBuddyId: Int?
     let username: String
     let displayName: String?
 }
@@ -126,22 +128,32 @@ nonisolated extension Endpoint where Response == [ScheduledSwimDTO] {
 
 // MARK: Weekly goal — GET /me/goal, PUT /me/goal
 
-nonisolated struct WeeklyGoalDTO: Codable, Sendable, Equatable {
-    /// "swims", "metres" or "minutes" (per week).
-    var kind: String
-    var target: Int
+/// This week's goal row (table `goal`, one row per week).
+nonisolated struct GoalDTO: Codable, Sendable, Equatable {
+    /// The first day of the week, "2026-11-22".
+    var weekStart: String
+    /// "frequency" (swims), "distance_meters" or "time_mins".
+    var type: String
+    var goalValue: Int
+    /// What the swimmer did that week, in the goal's unit; set when the week ends.
+    var valueAchieved: Int?
 }
 
-/// {"goal": {...}} or {"goal": null} when the swimmer has none.
+/// {"goal": {...}} or {"goal": null} when the swimmer has none this week.
 nonisolated struct GoalEnvelopeDTO: Decodable, Sendable, Equatable {
-    let goal: WeeklyGoalDTO?
+    let goal: GoalDTO?
+}
+
+/// PUT /me/goal body: replaces this week's goal; it carries over to later weeks.
+nonisolated struct GoalSaveDTO: Encodable, Sendable, Equatable {
+    var type: String
+    var goalValue: Int
 }
 
 nonisolated extension Endpoint where Response == GoalEnvelopeDTO {
     static var myGoal: Endpoint { Endpoint(.get, "me/goal") }
 
-    /// Replaces the current goal, whatever its kind.
-    static func saveGoal(_ goal: WeeklyGoalDTO) throws -> Endpoint {
+    static func saveGoal(_ goal: GoalSaveDTO) throws -> Endpoint {
         try .json(.put, "me/goal", body: goal)
     }
 }

@@ -25,14 +25,12 @@ enum CatalogMapping {
 
     /// The app's `Pool.id` for a backend pool id (12 → 00000000-0000-0000-0000-000000000012).
     static func appPoolID(_ id: Int) -> UUID {
-        UUID(uuidString: String(format: "00000000-0000-0000-0000-%012ld", max(0, id))) ?? UUID()
+        WireID.uuid(id, .pool)
     }
 
     /// The backend pool id behind an app `Pool.id`; nil for an id that didn't come from the backend.
     static func backendPoolID(_ id: UUID) -> Int? {
-        let text = id.uuidString
-        guard text.hasPrefix("00000000-0000-0000-0000-") else { return nil }
-        return Int(text.suffix(12))
+        WireID.int(id, .pool)
     }
 
     // MARK: Pools

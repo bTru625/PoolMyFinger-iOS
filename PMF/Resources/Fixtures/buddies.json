@@ -1,27 +1,27 @@
 [
   {
-    "id": "0983bbd1-e3f7-52a9-a2e4-7af6dbcfea3b",
+    "id": 1,
     "username": "test_ana",
     "display_name": "Test Ana",
     "status": "accepted",
     "since": "2026-10-23T12:00:00-04:00"
   },
   {
-    "id": "83c98c24-8293-58c4-a931-a9b69f90c7ba",
+    "id": 2,
     "username": "test_ben",
     "display_name": "Test Ben",
     "status": "accepted",
     "since": "2026-11-10T12:00:00-05:00"
   },
   {
-    "id": "0a141351-ac6c-59ca-b8fb-61d52d506025",
+    "id": 3,
     "username": "test_chloe",
     "display_name": "Test Chloé",
     "status": "pending_incoming",
     "since": "2026-11-21T12:00:00-05:00"
   },
   {
-    "id": "ed1cce58-33d5-5e13-9938-c5c3246465ea",
+    "id": 4,
     "username": "test_dev",
     "display_name": null,
     "status": "pending_outgoing",

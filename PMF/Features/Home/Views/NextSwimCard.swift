@@ -90,8 +90,8 @@ struct NextSwimCard: View {
 
     @ViewBuilder
     private func buddyLabel(_ swim: ScheduledSwim, font: Font) -> some View {
-        if let buddy = swim.swimmingWith {
-            Label("With \(buddy.shownName)", systemImage: "person.2.fill")
+        if let text = swim.swimmingWithText {
+            Label(text, systemImage: "person.2.fill")
                 .font(font)
                 .lineLimit(2)
                 .foregroundStyle(PMFColor.onPrimary)
@@ -117,7 +117,7 @@ private func previewSwim() -> ScheduledSwim {
         poolName: "Piscine Test Ville-Marie",
         startsAt: start,
         endsAt: start.addingTimeInterval(5400),
-        swimmingWith: SwimBuddy(username: "test_ana", displayName: "Ana (test)", status: .accepted, since: Date())
+        swimmingWith: [SwimBuddy(username: "test_ana", displayName: "Ana (test)", status: .accepted, since: Date())]
     )
 }
 
