@@ -15,5 +15,9 @@ API_BASE_URL = http:/$()/localhost:8000
 // over https, so they don't need it and don't get it.
 INFOPLIST_KEY_NSLocalNetworkUsageDescription[config=Debug] = Pool My Finger connects to a development server on your local network while it's being built and tested.
 
+// Apple Health (Phase 2): the reason iOS shows when the app asks to read Health data.
+// Read only, so there is no NSHealthUpdateUsageDescription. Keep slashes out of it.
+INFOPLIST_KEY_NSHealthShareUsageDescription = Pool My Finger reads your swimming workouts from Apple Health to add them to My Swims.
+
 // Included last so its values override the ones above.
 #include? "Secrets.xcconfig"
