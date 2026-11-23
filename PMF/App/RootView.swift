@@ -52,13 +52,20 @@ struct RootView: View {
             }
         }
         .tint(PMFColor.primary)
-        // The search accessory owns the bottom edge on the Swim Times list, so the tab bar
-        // stays in place there; other tabs minimize on scroll.
-        .tabBarMinimizeBehavior(showsSearchAccessory ? .never : .onScrollDown)
-        // The accessory slot is only for search, on the Swim Times list. (My Swims' "Log a swim"
-        // button is part of that tab's own view.)
-        .bottomAccessory(isEnabled: showsSearchAccessory) {
-            ScheduleSearchAccessory(viewModel: scheduleViewModel)
+        // The tab bar minimizes to the side on scroll on every tab, Swim Times included; the
+        // search accessory then sits in line with it.
+        .tabBarMinimizeBehavior(.onScrollDown)
+        // Previously the tab bar stayed fixed on the Swim Times list, so the search accessory
+        // owned the bottom edge. Kept here in case we go back to it.
+        // .tabBarMinimizeBehavior(onSwimTimesList ? .never : .onScrollDown)
+        // The accessory slot holds search on the Swim Times list and "Log a swim" on the My Swims
+        // root. Either way the system slides it down beside the tab bar when that minimizes.
+        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory) {
+            if selection == .mySwims {
+                LogSwimAccessory { mySwimsViewModel.logSwim() }
+            } else {
+                ScheduleSearchAccessory(viewModel: scheduleViewModel)
+            }
         }
         // Features open Plan a swim through this, without importing the Planner feature.
         .environment(\.planSwimDestination, PlanSwimDestination { request in
@@ -91,8 +98,23 @@ struct RootView: View {
         }
     }
 
-    private var showsSearchAccessory: Bool {
+    private var onSwimTimesList: Bool {
         selection == .swimTimes && scheduleViewModel.navigationPath.isEmpty
+    }
+
+    /// The search bar stays in the bottom accessory. When the tab bar minimizes on scroll, the
+    /// system slides the accessory down beside it. While typing, the field moves above the keyboard
+    /// (ScheduleListView) and the accessory is hidden.
+    private var showsSearchAccessory: Bool {
+        onSwimTimesList && !scheduleViewModel.isSearchActive
+        // Search used to move into the nav bar once the large title collapsed:
+        // onSwimTimesList && !scheduleViewModel.isNavBarCollapsed
+    }
+
+    /// "Log a swim" sits in the accessory on the My Swims root only; anything pushed there (Log a
+    /// swim itself) covers it.
+    private var showsLogSwimAccessory: Bool {
+        session.isSignedIn && selection == .mySwims && mySwimsViewModel.navigationPath.isEmpty
     }
 
     private var authPrompt: Binding<AppSession.AuthPrompt?> {

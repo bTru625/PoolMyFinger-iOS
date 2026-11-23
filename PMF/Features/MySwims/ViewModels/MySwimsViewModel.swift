@@ -13,6 +13,13 @@ final class MySwimsViewModel {
     var navigationPath = NavigationPath()
 
     private(set) var sessions: [SwimSession] = []
+    /// False until the first load finishes, so the page doesn't flash its empty state.
+    private(set) var hasLoaded = false
+    /// The swim whose details sheet is open.
+    var selectedSession: SwimSession?
+    /// What the graphs show: weeks or months, time or distance.
+    var progressPeriod: ProgressPeriod = .weeks
+    var progressMetric: ProgressMetric = .time
     /// Shared with Log a swim, which saves through it.
     let repository: MySwimsRepository
 
@@ -23,6 +30,46 @@ final class MySwimsViewModel {
     func load() async {
         // TODO: Show an error state when loading fails once swims come from the backend.
         sessions = (try? await repository.fetchSessions()) ?? []
+        hasLoaded = true
+    }
+
+    /// Logged swims, most recent first.
+    var pastSwims: [SwimSession] {
+        sessions.sorted { $0.startedAt > $1.startedAt }
+    }
+
+    /// The graphs are hidden until the swimmer has logged something.
+    var hasSwims: Bool { !sessions.isEmpty }
+
+    func accomplishments(calendar: Calendar = .current) -> SwimAccomplishments {
+        SwimStats.accomplishments(sessions, calendar: calendar)
+    }
+
+    /// The last six calendar weeks, this one included.
+    func weeklyTotals(through now: Date, calendar: Calendar = .current) -> [PeriodTotal] {
+        SwimStats.weeklyTotals(sessions, through: now, calendar: calendar)
+    }
+
+    /// Every month from the first swim through this one.
+    func monthlyTotals(through now: Date, calendar: Calendar = .current) -> [PeriodTotal] {
+        SwimStats.monthlyTotals(sessions, through: now, calendar: calendar)
+    }
+
+    /// Opens the details sheet for a swim.
+    func select(_ session: SwimSession) {
+        selectedSession = session
+    }
+
+    /// Deletes a swim, then reloads. Returns true when it was deleted.
+    func deleteSession(id: UUID) async -> Bool {
+        do {
+            try await repository.deleteSession(id: id)
+        } catch {
+            // TODO: Show an error when deleting fails once swims come from the backend.
+            return false
+        }
+        await load()
+        return true
     }
 
     /// Opens Log a swim (F5).

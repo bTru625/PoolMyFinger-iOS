@@ -7,7 +7,8 @@ import Charts
 import SwiftUI
 
 /// Consistency tracker on Home. Month (default): this month's days, filled when the
-/// swimmer swam. All Time: `AllTimeChartsView` (swims, time and distance per month).
+/// swimmer swam. All Time: `AllTimeChartsView` (swims per month; time and distance graphs are
+/// in My Swims).
 struct ConsistencyTrackerCard: View {
     @Bindable var viewModel: HomeViewModel
     let now: Date

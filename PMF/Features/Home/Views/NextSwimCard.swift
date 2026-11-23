@@ -5,65 +5,16 @@
 
 import SwiftUI
 
-/// The next planned swim on Home: date and time, pool, and the Swim Buddy if paired. The pool
-/// name links to that pool's page. Filled with the primary colour (teal), with `onPrimary` text.
-///
-/// Two layouts: `.square` sits beside the C.Flo score (no weekly goal); `.row` is a full-width
-/// horizontal card, like a row of the Upcoming swims list (with a weekly goal).
+/// The next planned swim on Home, as a full-width horizontal card like a row of the Upcoming
+/// swims list: date tile, day and time, pool, and the Swim Buddy if paired. The pool name links
+/// to that pool's page. Filled with the primary colour (teal), with `onPrimary` text.
 struct NextSwimCard: View {
-    enum Layout {
-        case square
-        case row
-    }
-
     let swim: ScheduledSwim?
     let now: Date
-    var layout: Layout = .square
 
     @Environment(\.poolDetailDestination) private var poolDetailDestination
 
     var body: some View {
-        switch layout {
-        case .square: square
-        case .row: row
-        }
-    }
-
-    // MARK: Square
-
-    private var square: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.s) {
-            eyebrow
-
-            if let swim {
-                VStack(spacing: 2) {
-                    Text(swim.dayLabel(at: now))
-                        .font(PMFFont.headline)
-                        .minimumScaleFactor(0.7)
-                        .lineLimit(1)
-                    Text(swim.timeRange)
-                        .font(.headline)
-                        .minimumScaleFactor(0.7)
-                }
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .foregroundStyle(PMFColor.onPrimary)
-
-                poolLink(swim, font: PMFFont.secondary, lineLimit: 3)
-                buddyLabel(swim, font: PMFFont.secondary)
-            } else {
-                emptyState
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(PMFSpacing.l)
-        .background(fill)
-        .aspectRatio(1, contentMode: .fit)
-    }
-
-    // MARK: Row
-
-    private var row: some View {
         HStack(spacing: PMFSpacing.m) {
             if let swim {
                 VStack(spacing: 0) {
@@ -170,18 +121,9 @@ private func previewSwim() -> ScheduledSwim {
     )
 }
 
-#Preview("Square") {
+#Preview("Next swim") {
     NavigationStack {
         NextSwimCard(swim: previewSwim(), now: Date())
-            .frame(width: 180)
-            .padding()
-            .pmfScreenBackground()
-    }
-}
-
-#Preview("Row") {
-    NavigationStack {
-        NextSwimCard(swim: previewSwim(), now: Date(), layout: .row)
             .padding()
             .pmfScreenBackground()
     }
@@ -189,13 +131,6 @@ private func previewSwim() -> ScheduledSwim {
 
 #Preview("Nothing planned") {
     NextSwimCard(swim: nil, now: Date())
-        .frame(width: 180)
-        .padding()
-        .pmfScreenBackground()
-}
-
-#Preview("Nothing planned, row") {
-    NextSwimCard(swim: nil, now: Date(), layout: .row)
         .padding()
         .pmfScreenBackground()
 }

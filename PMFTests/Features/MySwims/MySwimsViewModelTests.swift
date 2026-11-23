@@ -33,6 +33,7 @@ struct MySwimsViewModelTests {
         let swims: [SwimSession]
         func fetchSessions() async throws -> [SwimSession] { swims }
         func saveSession(_ session: SwimSession) async throws {}
+        func deleteSession(id: UUID) async throws {}
         func fetchPlannedSwims() async throws -> [ScheduledSwim] { [] }
         func fetchPools() async throws -> [Pool] { [] }
     }
@@ -62,5 +63,35 @@ struct MySwimsViewModelTests {
         #expect(other.minutesText == "95 mins")
         #expect(other.metresText == "4500 m")
         #expect(SwimTotals().hoursText == "0:00 hrs")
+    }
+
+    @Test func pastSwimsAreNewestFirstAndGraphsNeedASwim() async {
+        let swims = [swim(10, minutes: 60, metres: 2000), swim(17, minutes: 45, metres: 1500), swim(15, minutes: 30, metres: 1000)]
+        let viewModel = MySwimsViewModel(repository: FixedRepository(swims: swims))
+        #expect(!viewModel.hasSwims)
+        #expect(!viewModel.hasLoaded)
+        await viewModel.load()
+        #expect(viewModel.hasLoaded)
+        #expect(viewModel.hasSwims)
+        #expect(viewModel.pastSwims.map(\.startedAt) == swims.map(\.startedAt).sorted(by: >))
+    }
+
+    @Test func noSwimsMeansNoGraphs() async {
+        let viewModel = MySwimsViewModel(repository: FixedRepository(swims: []))
+        await viewModel.load()
+        #expect(!viewModel.hasSwims)
+        #expect(viewModel.monthlyTotals(through: now, calendar: calendar).isEmpty)
+    }
+
+    @Test func deletingReloadsTheList() async {
+        let repository = SampleMySwimsRepository(now: now, calendar: calendar)
+        let viewModel = MySwimsViewModel(repository: repository)
+        await viewModel.load()
+        let before = viewModel.sessions.count
+        let doomed = viewModel.pastSwims[0]
+
+        #expect(await viewModel.deleteSession(id: doomed.id))
+        #expect(viewModel.sessions.count == before - 1)
+        #expect(!viewModel.sessions.contains { $0.id == doomed.id })
     }
 }

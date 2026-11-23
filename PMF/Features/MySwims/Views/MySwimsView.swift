@@ -5,56 +5,78 @@
 
 import SwiftUI
 
-/// My Swims tab (F1, signed in only): no page title; this week and this month at the top, and a small
-/// "Log a swim" button pinned bottom-right above the tab bar.
+/// My Swims tab (F1, signed in only): no page title. From the top: the accomplishments card,
+/// the graphs card (time and distance by week and by month; hidden until something is logged),
+/// then the past swims as horizontal cards. Tapping one opens its details in a bottom sheet
+/// (edit and delete from its ⋯ menu). "Log a swim" is in the tab bar's bottom accessory (RootView).
 struct MySwimsView: View {
     @Bindable var viewModel: MySwimsViewModel
 
     var body: some View {
         NavigationStack(path: $viewModel.navigationPath) {
             ScrollView {
-                VStack(alignment: .leading, spacing: PMFSpacing.xl) {
-                    summaryCards
-                    // TODO: Progress, History and Goals (F1 to F4). Layout (switcher vs tabs) is TBD.
+                let now = Date()
+                VStack(alignment: .leading, spacing: PMFSpacing.l) {
+                    SwimAccomplishmentsCard(accomplishments: viewModel.accomplishments())
+                    if viewModel.hasSwims {
+                        SwimProgressView(viewModel: viewModel, now: now)
+                    }
+                    pastSwims
                 }
                 .padding(PMFSpacing.l)
             }
             .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
             .task { await viewModel.load() }
-            // A bottom inset follows the tab bar, so the button drops down when the bar collapses.
-            .safeAreaInset(edge: .bottom, alignment: .trailing) {
-                LogSwimButton { viewModel.logSwim() }
-                    .padding(.horizontal, PMFSpacing.l)
-                    .padding(.bottom, PMFSpacing.s)
+            // "Log a swim" is in the tab bar's bottom accessory (RootView, LogSwimAccessory), so
+            // the system slides it down beside the tab bar when that minimizes. A bottom safe-area
+            // inset didn't move: minimizing the tab bar doesn't change the safe area.
+            // .safeAreaInset(edge: .bottom, alignment: .trailing) {
+            //     LogSwimButton { viewModel.logSwim() }
+            //         .padding(.horizontal, PMFSpacing.l)
+            //         .padding(.bottom, PMFSpacing.s)
+            // }
+            .sheet(item: $viewModel.selectedSession) { session in
+                SwimDetailSheet(
+                    session: session,
+                    repository: viewModel.repository,
+                    onChanged: { await viewModel.load() },
+                    onDelete: { await viewModel.deleteSession(id: $0) }
+                )
             }
             .navigationDestination(for: MySwimsRoute.self) { route in
                 switch route {
                 case .logSwim:
-                    LogSwimView(repository: viewModel.repository) {
+                    LogSwimView(repository: viewModel.repository, onSaved: { _ in
                         await viewModel.load()
-                    }
+                    })
                 }
             }
         }
     }
 
-    /// Two equal square cards side by side.
-    private var summaryCards: some View {
-        let now = Date()
-        let week = viewModel.weekTotals(at: now)
-        let month = viewModel.monthTotals(at: now)
-        return HStack(spacing: PMFSpacing.m) {
-            SwimSummaryCard(
-                title: "This week",
-                headline: week.sessionsText,
-                lines: [week.minutesText, week.metresText]
-            )
-            SwimSummaryCard(
-                title: "This month",
-                headline: month.sessionsText,
-                lines: [month.hoursText, month.kilometersText]
-            )
+    // MARK: Past swims
+
+    private var pastSwims: some View {
+        VStack(alignment: .leading, spacing: PMFSpacing.m) {
+            Text("Past swims")
+                .pmfEyebrow()
+            if viewModel.hasSwims {
+                LazyVStack(spacing: PMFSpacing.s) {
+                    ForEach(viewModel.pastSwims) { session in
+                        Button {
+                            viewModel.select(session)
+                        } label: {
+                            SwimSessionCard(session: session)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } else if viewModel.hasLoaded {
+                Text("No swims logged yet")
+                    .font(PMFFont.body)
+                    .foregroundStyle(PMFColor.textSecondary)
+            }
         }
     }
 }

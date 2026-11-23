@@ -146,4 +146,16 @@ enum SwimTimeText {
     static func metres(_ metres: Int) -> String {
         "\(metres.formatted(.number.grouping(.never))) m"
     }
+
+    /// "12.4 km" from 1 km up (one decimal), "850 m" below.
+    static func distance(_ metres: Int) -> String {
+        guard metres >= 1000 else { return Self.metres(metres) }
+        let km = (Double(metres) / 1000).formatted(.number.precision(.fractionLength(1)))
+        return "\(km) km"
+    }
+
+    /// "7:25 hrs" (hours:minutes).
+    static func hours(minutes: Int) -> String {
+        "\(minutes / 60):\(String(format: "%02d", minutes % 60)) hrs"
+    }
 }

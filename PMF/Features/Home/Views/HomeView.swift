@@ -6,8 +6,9 @@
 import SwiftUI
 
 /// Tab 1 (signed-in users), H1. Built so far: the welcome line; one top card (C.Flo with the
-/// Next swim or the weekly goal ring, a "Set myself a goal" button when there's no goal, and the
-/// expandable upcoming swims); and the consistency tracker. Still to come: the log prompt.
+/// weekly goal ring, or with its phrase and a "Set myself a goal" button when there's no goal;
+/// then the next swim and the expandable upcoming swims); and the consistency tracker. Still to
+/// come: the log prompt.
 struct HomeView: View {
     @State private var viewModel: HomeViewModel
     /// The shared goal; nil in previews that don't set one (they use the sample dashboard's goal).
@@ -25,8 +26,8 @@ struct HomeView: View {
         self.init(viewModel: HomeViewModel())
     }
 
-    /// The top-left block: the C.Flo score (as tall as its content), with the C.Flo phrase in
-    /// the space under it. It's as tall as the square beside it.
+    /// The top-left block of the goal version: the C.Flo score (as tall as its content), with
+    /// the C.Flo phrase in the space under it. It's as tall as the goal ring beside it.
     private var cfloColumn: some View {
         VStack(spacing: PMFSpacing.xs) {
             CFloCard(score: viewModel.cflo)
@@ -39,14 +40,14 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    /// One container card, in one of two versions. The C.Flo column is always at the top left.
-    /// - With a weekly goal: the goal ring on the right, then the Next swim row.
-    /// - Without one: the Next swim square on the right, then a "Set myself a goal" button.
-    /// Either way the expandable Upcoming swims list closes the card (only when there are
-    /// planned swims after the next one).
+    /// One container card. The top differs by version, the rest is shared:
+    /// - With a weekly goal: the C.Flo block on the left and the goal ring on the right.
+    /// - Without one: the C.Flo score and, beside it, the phrase (or what to do to get a score),
+    ///   then a "Set myself a goal" button.
+    /// Then, either way, the Next swim row and the expandable Upcoming swims list (only when
+    /// there are planned swims after the next one).
     private func topCard(now: Date) -> some View {
         let upcoming = viewModel.upcomingSwims(at: now)
-        let nextSwim = viewModel.nextSwim(at: now)
         return VStack(spacing: PMFSpacing.m) {
             if let goal = viewModel.weeklyGoal {
                 HStack(spacing: PMFSpacing.m) {
@@ -54,11 +55,10 @@ struct HomeView: View {
                     WeeklyGoalCard(progress: goal)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                NextSwimCard(swim: nextSwim, now: now, layout: .row)
             } else {
                 HStack(spacing: PMFSpacing.m) {
-                    cfloColumn
-                    NextSwimCard(swim: nextSwim, now: now)
+                    CFloCard(score: viewModel.cflo)
+                    CFloPhraseCard(text: viewModel.cfloNote)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 // On the card's own surface, no background of its own.
@@ -67,6 +67,9 @@ struct HomeView: View {
                 }
                 .buttonStyle(.pmfSecondary)
             }
+
+            NextSwimCard(swim: viewModel.nextSwim(at: now), now: now)
+
             if !upcoming.isEmpty {
                 Divider().overlay(PMFColor.separator)
                 UpcomingSwimsCard(swims: upcoming, now: now)

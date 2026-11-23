@@ -6,7 +6,9 @@
 import CoreLocation
 import SwiftUI
 
-/// Log a swim (F5): the form, its choices (planned swims and pools) and saving.
+/// Log a swim (F5): the form, its choices (planned swims and pools) and saving. Also edits a
+/// saved swim (F7), starting from its saved values. An Apple Health swim can only have its
+/// strokes changed: `draft` keeps everything else exactly as saved.
 @MainActor
 @Observable
 final class LogSwimViewModel {
@@ -39,20 +41,48 @@ final class LogSwimViewModel {
 
     private(set) var isSaving = false
     var errorMessage: String?
+    /// The swim as saved, once `save()` has worked.
+    private(set) var savedSession: SwimSession?
 
     private let repository: MySwimsRepository
     private let locator: PostalCodeLocator
     private let now: () -> Date
+    /// The saved swim being edited; nil when logging a new one.
+    private let editing: SwimSession?
+    /// Id of a new swim, so saving again after a failure replaces it instead of adding another.
+    private let newID = UUID()
 
     init(
         repository: MySwimsRepository,
         locator: PostalCodeLocator = MapKitPostalCodeLocator(),
+        editing: SwimSession? = nil,
         now: @escaping () -> Date = { .now }
     ) {
         self.repository = repository
         self.locator = locator
+        self.editing = editing
         self.now = now
-        self.startedAt = now()
+        self.startedAt = editing?.startedAt ?? now()
+        if let editing {
+            location = editing.location
+            poolLengthMetres = editing.poolLengthMetres
+            notes = editing.notes ?? ""
+            items = editing.items
+            plannedSwimID = editing.scheduledSwimID
+        }
+    }
+
+    // MARK: Editing
+
+    var isEditing: Bool { editing != nil }
+
+    /// Apple Health swims: only the strokes can change (date, times, distances, pool, notes
+    /// and the workout's structure are fixed, so leaderboards stay fair).
+    var isStrokeEditOnly: Bool { editing?.source.isStrokeEditOnly == true }
+
+    /// Changes one exercise's stroke, wherever it sits in the workout.
+    func setStroke(_ stroke: Stroke, forExerciseID id: UUID) {
+        items = SwimSession(startedAt: startedAt, items: items).replacingStrokes([id: stroke]).items
     }
 
     // MARK: Loading
@@ -65,9 +95,18 @@ final class LogSwimViewModel {
         let planned = (try? await repository.fetchPlannedSwims()) ?? []
         pools = (try? await repository.fetchPools()) ?? []
 
-        loggablePlannedSwims = LogSwimRules.loggablePlannedSwims(
-            planned, sessions: sessions, now: now(), calendar: calendar
+        // While editing, the swim's own planned swim counts as free again, and it stays in the
+        // pull-down even when it's now older than three weeks.
+        var loggable = LogSwimRules.loggablePlannedSwims(
+            planned, sessions: sessions.filter { $0.id != editing?.id }, now: now(), calendar: calendar
         )
+        if let linkedID = editing?.scheduledSwimID,
+           !loggable.contains(where: { $0.id == linkedID }),
+           let linked = planned.first(where: { $0.id == linkedID }) {
+            loggable.append(linked)
+            loggable.sort { $0.startsAt > $1.startsAt }
+        }
+        loggablePlannedSwims = loggable
         usedPoolIDs = LogSwimRules.usedPoolIDs(sessions: sessions, planned: planned)
         hasLoaded = true
 
@@ -148,13 +187,26 @@ final class LogSwimViewModel {
             let trimmedName = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             savedLocation = .other(name: trimmedName.isEmpty ? nil : trimmedName)
         }
+        if let editing, editing.source.isStrokeEditOnly {
+            // Only the strokes, the pool and the notes can differ from the saved swim.
+            var strokes: [UUID: Stroke] = [:]
+            for exercise in SwimSession(startedAt: startedAt, items: items).allExercises {
+                strokes[exercise.id] = exercise.stroke
+            }
+            var changed = editing.replacingStrokes(strokes)
+            changed.location = savedLocation
+            changed.notes = trimmedNotes.isEmpty ? nil : trimmedNotes
+            return changed
+        }
         return SwimSession(
+            id: editing?.id ?? newID,
             startedAt: startedAt,
             location: savedLocation,
             poolLengthMetres: poolLengthMetres,
             notes: trimmedNotes.isEmpty ? nil : trimmedNotes,
             items: items,
-            scheduledSwimID: plannedSwim?.id
+            scheduledSwimID: plannedSwimID,
+            source: editing?.source ?? .manual
         )
     }
 
@@ -169,6 +221,7 @@ final class LogSwimViewModel {
         defer { isSaving = false }
         do {
             try await repository.saveSession(session)
+            savedSession = session
             return true
         } catch {
             errorMessage = "Couldn't save your swim. Try again."

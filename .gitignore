@@ -74,3 +74,6 @@ fastlane/test_output
 
 # Local Supabase settings (commit Config/Secrets.example.xcconfig instead)
 Config/Secrets.xcconfig
+build/
+DerivedData/
+xcuserdata/

@@ -18,6 +18,8 @@ struct ScheduleFilter: Equatable {
     var requireFullyInside = false
     var boroughs: Set<String> = []
     var swimNow = false
+    /// When set, pools are listed nearest first from this postal code (it sorts, it doesn't hide).
+    var nearPostalCode: PostalCode?
 
     static let defaultTimeStart = 17 * 60
     static let defaultTimeEnd = 20 * 60
@@ -27,11 +29,17 @@ struct ScheduleFilter: Equatable {
     /// Number of filter groups in use. Drives the badge on the filter button.
     var activeCount: Int {
         [!swimmerTypes.isEmpty, !poolTypes.isEmpty, !days.isEmpty,
-         hasTimeRange, !boroughs.isEmpty, swimNow]
+         hasTimeRange, !boroughs.isEmpty, swimNow, nearPostalCode != nil]
             .filter { $0 }.count
     }
 
     var isActive: Bool { activeCount > 0 }
+
+    /// A filter that picks out particular slots (not just pools). Pool detail highlights the
+    /// slots these match. Pool type, neighbourhood and distance don't count.
+    var hasSlotFilters: Bool {
+        !swimmerTypes.isEmpty || !days.isEmpty || hasTimeRange || swimNow
+    }
 
     // MARK: Changes (keeps "Swim now" and day/time exclusive)
 
@@ -89,6 +97,7 @@ struct ScheduleFilter: Equatable {
         case time
         case borough(String)
         case swimNow
+        case nearPostalCode
     }
 
     struct Chip: Identifiable {
@@ -100,6 +109,7 @@ struct ScheduleFilter: Equatable {
     func chips(calendar: Calendar = .current) -> [Chip] {
         var result: [Chip] = []
         if swimNow { result.append(Chip(title: "Swim now", removal: .swimNow)) }
+        if let nearPostalCode { result.append(Chip(title: "Near \(nearPostalCode.value)", removal: .nearPostalCode)) }
         for type in SwimmerType.allCases where swimmerTypes.contains(type) {
             result.append(Chip(title: type.title, removal: .swimmerType(type)))
         }
@@ -126,6 +136,7 @@ struct ScheduleFilter: Equatable {
         case .time:               setTimeRangeActive(false)
         case .borough(let b):     boroughs.remove(b)
         case .swimNow:            swimNow = false
+        case .nearPostalCode:     nearPostalCode = nil
         }
     }
 
@@ -138,8 +149,7 @@ struct ScheduleFilter: Equatable {
         if !poolTypes.isEmpty && Set(pool.types).isDisjoint(with: poolTypes) { return false }
         if !boroughs.isEmpty && !boroughs.contains(pool.region.name) { return false }
 
-        let needsSlot = !swimmerTypes.isEmpty || !days.isEmpty || hasTimeRange || swimNow
-        guard needsSlot else { return true }
+        guard hasSlotFilters else { return true }
         return pool.slots.contains { slotMatches($0, now: now, calendar: calendar) }
     }
 
