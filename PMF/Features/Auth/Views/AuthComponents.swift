@@ -47,6 +47,9 @@ struct AuthField: View {
     let kind: Kind
     /// Shown under the field once the user has typed something.
     var hint: String?
+    /// Keeps the hint's line even when there's no hint, so what's below doesn't move as
+    /// the hint comes and goes.
+    var reservesHintSpace = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.xs) {
@@ -68,6 +71,10 @@ struct AuthField: View {
                 Text(hint)
                     .font(.caption)
                     .foregroundStyle(PMFColor.textSecondary)
+            } else if reservesHintSpace {
+                Text(" ")
+                    .font(.caption)
+                    .accessibilityHidden(true)
             }
         }
     }

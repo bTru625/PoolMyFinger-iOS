@@ -17,8 +17,9 @@ final class AuthViewModel {
         case signUp            // A2
         case confirmEmail      // A3
         case logIn             // A4
-        case forgotPassword    // A5, step 1
-        case resetPassword     // A5, step 2
+        case forgotPassword    // A5, step 1: email
+        case resetPassword     // A5, step 2: code
+        case newPassword       // A5, step 3: new password
     }
 
     /// Supabase lets a code email be re-sent once a minute.
@@ -38,6 +39,8 @@ final class AuthViewModel {
         }
     }
     var newPassword = ""
+    /// A5 step 3: the new password typed again.
+    var confirmNewPassword = ""
 
     /// A call is in flight: buttons show a spinner and don't fire twice.
     private(set) var isWorking = false
@@ -47,19 +50,26 @@ final class AuthViewModel {
     private(set) var noticeMessage: String?
     /// When "Resend" becomes available again.
     private(set) var resendAvailableAt: Date?
+    /// A5: the recovery code was accepted, so the user is signed in and only the new
+    /// password is left (step 3). The code can't be used twice.
+    private(set) var recoveryCodeAccepted = false
 
     private let auth: any AuthService
     private let now: () -> Date
     /// Called when the flow is done: signed in, or the user chose guest mode.
     private let onFinish: () -> Void
+    /// Shows a short confirmation once the flow has closed (A5's "Password changed").
+    private let onNotice: (String) -> Void
 
     init(
         auth: any AuthService,
         now: @escaping () -> Date = Date.init,
+        onNotice: @escaping (String) -> Void = { _ in },
         onFinish: @escaping () -> Void
     ) {
         self.auth = auth
         self.now = now
+        self.onNotice = onNotice
         self.onFinish = onFinish
     }
 
@@ -69,6 +79,10 @@ final class AuthViewModel {
     var usernameProblem: String? { AuthValidation.usernameProblem(username) }
     var passwordProblem: String? { AuthValidation.passwordProblem(password) }
     var newPasswordProblem: String? { AuthValidation.passwordProblem(newPassword) }
+    /// Shown under "Confirm new password" while the two don't match.
+    var confirmNewPasswordProblem: String? {
+        confirmNewPassword == newPassword ? nil : "The new passwords don't match."
+    }
 
     var canSignUp: Bool {
         !isWorking && emailIsValid && usernameProblem == nil && passwordProblem == nil
@@ -76,8 +90,10 @@ final class AuthViewModel {
     var canLogIn: Bool { !isWorking && emailIsValid && !password.isEmpty }
     var canConfirmEmail: Bool { !isWorking && AuthValidation.isCompleteCode(code) }
     var canSendResetCode: Bool { !isWorking && emailIsValid }
-    var canResetPassword: Bool {
-        !isWorking && AuthValidation.isCompleteCode(code) && newPasswordProblem == nil
+    var canVerifyResetCode: Bool { !isWorking && AuthValidation.isCompleteCode(code) }
+    var canSaveNewPassword: Bool {
+        !isWorking && recoveryCodeAccepted && newPasswordProblem == nil
+            && !confirmNewPassword.isEmpty && confirmNewPasswordProblem == nil
     }
 
     /// Seconds left before "Resend" works again, 0 when it's available.
@@ -98,6 +114,17 @@ final class AuthViewModel {
         onFinish()
     }
 
+    /// The flow's Close button. Leaving A5 after the code was accepted but before a new
+    /// password was saved signs out again, so nobody stays signed in without having set
+    /// a password.
+    func close() async {
+        if recoveryCodeAccepted {
+            try? await auth.signOut()
+            recoveryCodeAccepted = false
+        }
+        continueAsGuest()
+    }
+
     /// A3 "Wrong email?": back to A2 with the fields kept, to fix the address.
     func changeEmail() {
         clearMessages()
@@ -106,6 +133,18 @@ final class AuthViewModel {
             path.removeSubrange((index + 1)...)
         } else {
             path = [.signUp]
+        }
+    }
+
+    /// A5 step 2 "Use a different email": back to step 1 with the email kept.
+    func changeResetEmail() {
+        guard !recoveryCodeAccepted else { return }
+        clearMessages()
+        code = ""
+        if let index = path.lastIndex(of: .forgotPassword) {
+            path.removeSubrange((index + 1)...)
+        } else {
+            path = [.forgotPassword]
         }
     }
 
@@ -175,20 +214,50 @@ final class AuthViewModel {
             try await auth.sendPasswordResetCode(email: AuthValidation.normalizedEmail(email))
             code = ""
             newPassword = ""
+            startResendCooldown()
             path.append(.resetPassword)
         }
     }
 
-    /// A5 step 2 "Save new password". Leaves the user signed in.
-    func resetPassword() async {
-        guard canResetPassword else { return }
+    /// A5 step 2 "Resend code".
+    func resendResetCode() async {
+        guard !isWorking, !recoveryCodeAccepted, resendSecondsLeft(at: now()) == 0 else { return }
         await perform {
-            try await auth.resetPassword(
-                email: AuthValidation.normalizedEmail(email),
-                code: code,
-                newPassword: newPassword
-            )
+            try await auth.sendPasswordResetCode(email: AuthValidation.normalizedEmail(email))
+            code = ""
+            startResendCooldown()
+            noticeMessage = "If \(AuthValidation.normalizedEmail(email)) has an account, "
+                + "we sent it a new code."
+        }
+    }
+
+    /// A5 step 2 "Continue": checks the code, then opens step 3. The user is signed in
+    /// from here on, so step 3 can't go back (the code is used up).
+    func verifyResetCode() async {
+        guard canVerifyResetCode, !recoveryCodeAccepted else { return }
+        await perform {
+            try await auth.verifyRecoveryCode(email: AuthValidation.normalizedEmail(email), code: code)
+            recoveryCodeAccepted = true
+            newPassword = ""
+            confirmNewPassword = ""
+            path.append(.newPassword)
+        }
+    }
+
+    /// A5 step 3 "Save new password". A rejected password stays on this screen to try
+    /// again. Ends signed in, with the account's other devices signed out.
+    func saveNewPassword() async {
+        guard canSaveNewPassword else { return }
+        await perform {
+            try await auth.setNewPassword(newPassword)
+            // The password is already changed, so a failure here doesn't block the user
+            // (the service logs it); the notice just doesn't claim it.
+            let otherDevicesSignedOut = (try? await auth.signOutOtherDevices()) != nil
+            recoveryCodeAccepted = false
             finishSignedIn()
+            onNotice(otherDevicesSignedOut
+                ? "Password changed. Other devices were logged out."
+                : "Password changed.")
         }
     }
 
@@ -210,6 +279,7 @@ final class AuthViewModel {
     private func finishSignedIn() {
         password = ""
         newPassword = ""
+        confirmNewPassword = ""
         code = ""
         onFinish()
     }

@@ -14,9 +14,14 @@ struct AuthFlowView: View {
     let start: Start
     @State private var model: AuthViewModel
 
-    init(start: Start, auth: any AuthService, onFinish: @escaping () -> Void) {
+    init(
+        start: Start,
+        auth: any AuthService,
+        onNotice: @escaping (String) -> Void = { _ in },
+        onFinish: @escaping () -> Void
+    ) {
         self.start = start
-        _model = State(initialValue: AuthViewModel(auth: auth, onFinish: onFinish))
+        _model = State(initialValue: AuthViewModel(auth: auth, onNotice: onNotice, onFinish: onFinish))
     }
 
     var body: some View {
@@ -24,7 +29,7 @@ struct AuthFlowView: View {
             root
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { model.continueAsGuest() }
+                        Button("Close", systemImage: "xmark") { Task { await model.close() } }
                     }
                 }
                 .navigationDestination(for: AuthViewModel.Screen.self) { screen in
@@ -34,6 +39,7 @@ struct AuthFlowView: View {
                     case .logIn: SignInView(model: model)
                     case .forgotPassword: ForgotPasswordView(model: model)
                     case .resetPassword: ResetPasswordView(model: model)
+                    case .newPassword: NewPasswordView(model: model)
                     }
                 }
         }

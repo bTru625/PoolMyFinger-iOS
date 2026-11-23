@@ -75,10 +75,21 @@ nonisolated struct SupabaseAuthService: AuthService {
         }
     }
 
-    func resetPassword(email: String, code: String, newPassword: String) async throws {
+    func verifyRecoveryCode(email: String, code: String) async throws {
         try await mapErrors {
             _ = try await auth.verifyOTP(email: email, token: code, type: .recovery)
+        }
+    }
+
+    func setNewPassword(_ newPassword: String) async throws {
+        try await mapErrors {
             _ = try await auth.update(user: UserAttributes(password: newPassword))
+        }
+    }
+
+    func signOutOtherDevices() async throws {
+        try await mapErrors {
+            try await auth.signOut(scope: .others)
         }
     }
 

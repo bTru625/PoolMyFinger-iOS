@@ -86,8 +86,15 @@ nonisolated protocol AuthService: Sendable {
 
     /// A5, step 1: emails a recovery code.
     func sendPasswordResetCode(email: String) async throws
-    /// A5, step 2: checks the code, then sets the new password (the user ends up signed in).
-    func resetPassword(email: String, code: String, newPassword: String) async throws
+    /// A5, step 2a: checks the recovery code. On success the user is signed in, but still
+    /// has to set a new password (`setNewPassword`). The code can't be used twice.
+    func verifyRecoveryCode(email: String, code: String) async throws
+    /// A5, step 2b: sets the signed-in user's password. A separate call from the code
+    /// check, so a rejected password (too weak, same as before) can be retried without
+    /// a new code.
+    func setNewPassword(_ newPassword: String) async throws
+    /// After a reset: ends the account's sessions on every other device, keeping this one.
+    func signOutOtherDevices() async throws
 
     /// A valid access token for `Authorization: Bearer` on backend requests, refreshed
     /// first when it has expired. Throws when nobody is signed in.

@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var mySwimsViewModel = MySwimsViewModel()
     /// The swimmer's weekly goal, shared by Home, Profile and the goal sheet.
     @State private var goalStore = GoalStore()
+    /// A short confirmation shown at the top, e.g. after a password reset.
+    @State private var toastMessage: PMFToastMessage?
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     var body: some View {
@@ -91,8 +93,13 @@ struct RootView: View {
             // A guest has no goal; the next sign-in loads it again.
             if mode != .signedIn { goalStore.reset() }
         }
+        .pmfToast($toastMessage)
         .fullScreenCover(item: authPrompt) { prompt in
-            AuthFlowView(start: prompt.flowStart, auth: auth) {
+            AuthFlowView(
+                start: prompt.flowStart,
+                auth: auth,
+                onNotice: { toastMessage = .success($0) }
+            ) {
                 session.authPrompt = nil
             }
         }

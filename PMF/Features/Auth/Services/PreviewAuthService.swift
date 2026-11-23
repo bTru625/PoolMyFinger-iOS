@@ -24,9 +24,9 @@ nonisolated struct PreviewAuthService: AuthService {
     func signIn(email: String, password: String) async throws { try await pause() }
     func signOut() async throws { try await pause() }
     func sendPasswordResetCode(email: String) async throws { try await pause() }
-    func resetPassword(email: String, code: String, newPassword: String) async throws {
-        try await pause()
-    }
+    func verifyRecoveryCode(email: String, code: String) async throws { try await pause() }
+    func setNewPassword(_ newPassword: String) async throws { try await pause() }
+    func signOutOtherDevices() async throws { try await pause() }
     func accessToken() async throws -> String { "preview-token" }
 
     private func pause() async throws {

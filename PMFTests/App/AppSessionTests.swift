@@ -26,7 +26,9 @@ private struct ScriptedAuthService: AuthService {
     func signIn(email: String, password: String) async throws {}
     func signOut() async throws {}
     func sendPasswordResetCode(email: String) async throws {}
-    func resetPassword(email: String, code: String, newPassword: String) async throws {}
+    func verifyRecoveryCode(email: String, code: String) async throws {}
+    func setNewPassword(_ newPassword: String) async throws {}
+    func signOutOtherDevices() async throws {}
     func accessToken() async throws -> String { "test-token" }
 }
 
