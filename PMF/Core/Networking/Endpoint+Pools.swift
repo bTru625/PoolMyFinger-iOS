@@ -3,7 +3,7 @@
 //  PMF
 //
 //  GET /pools and GET /pools/{id}: the public pool catalog, exactly as the backend's draft
-//  contract describes it (backend docs/api-catalog-contract.md, sections 2 and 3). Public, so
+//  contract describes it (backend docs/contract/api-contract.md, section 3: Catalog). Public, so
 //  guests can browse. The DTOs mirror the JSON field for field; `CatalogMapping` turns them
 //  into the app's `Pool`. Fields that are a fixed set of values in the contract ("access",
 //  "audience" ...) stay strings here, so a new value from the backend doesn't fail the whole

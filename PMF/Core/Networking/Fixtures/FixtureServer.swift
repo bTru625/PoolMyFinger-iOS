@@ -8,8 +8,8 @@
 //  the backend is ready (see `APIClient.appData`).
 //
 //  TEST DATA: every pool, swim and user in the fixtures is fictional ("Piscine Test ...",
-//  "test_" usernames). `docs/api-fixtures.md` lists each route, which ones follow the
-//  backend's contract and which ones the frontend is proposing.
+//  "test_" usernames). The routes and their
+//  shapes are the backend's contract (backend docs/contract/api-contract.md).
 //
 //  Writes (log a swim, set a goal, buddy requests) change an in-memory copy, so they last
 //  until the app is relaunched.

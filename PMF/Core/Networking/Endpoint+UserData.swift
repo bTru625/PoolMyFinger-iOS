@@ -4,7 +4,7 @@
 //
 //  The signed-in swimmer's data that more than one feature reads: profile, logged swims,
 //  planned swims and the weekly goal. The backend has no routes for these yet, so these
-//  shapes are the FRONTEND'S PROPOSAL (docs/api-fixtures.md, "Proposed routes"). They follow
+//  shapes follow the draft contract (backend docs/contract/api-contract.md). They follow
 //  the catalog contract's conventions: snake_case keys, ISO 8601 timestamps with an offset,
 //  plain "2026-11-22" dates. Field names and ids follow the backend's tables (migrations of
 //  2026-11-23): integer ids, except profiles and logged swims (UUIDs). `WireID` maps the

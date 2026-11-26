@@ -3,7 +3,7 @@
 //  PMF
 //
 //  Swim Buddy connections (CLAUDE.md sections 7.7 and 8, item 2). The backend has no routes
-//  for these yet: these shapes are the FRONTEND'S PROPOSAL (docs/api-fixtures.md). Errors are
+//  for these yet: these shapes follow the draft contract (backend docs/contract/api-contract.md). Errors are
 //  FastAPI's `{"detail": "<code>"}` with the codes listed in `APISwimBuddyRepository`.
 //
 

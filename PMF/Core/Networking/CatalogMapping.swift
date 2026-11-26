@@ -5,7 +5,7 @@
 //  Turns the catalog contract's `PoolDTO` into the app's `Pool` (CLAUDE.md section 8,
 //  "Frontend mapping notes"). Shared by Swim Times, pool detail and the Log a swim pool
 //  picker. Where the contract carries something the app has no model for yet, the choice
-//  made here is listed in docs/api-fixtures.md ("Catalog: how the app reads the contract").
+//  made here follows the contract's catalog notes (backend docs/contract/api-contract.md, section 4).
 //
 
 import Foundation

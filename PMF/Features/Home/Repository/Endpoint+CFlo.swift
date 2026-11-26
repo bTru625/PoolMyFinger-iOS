@@ -3,8 +3,8 @@
 //  PMF
 //
 //  GET /me/cflo: the swimmer's weekly C.Flo scores (table `cflo`), oldest first. The app never calculates
-//  C.Flo (CLAUDE.md section 3); where it is calculated is not decided. FRONTEND'S PROPOSAL
-//  (docs/api-fixtures.md). An empty list means no history yet.
+//  C.Flo (CLAUDE.md section 3); where it is calculated is not decided. Shape from the draft
+//  contract (backend docs/contract/api-contract.md). An empty list means no history yet.
 //
 
 import Foundation

@@ -4,7 +4,7 @@
 //
 //  The swimmer's weekly goal (one at a time; it carries over week to week until edited).
 //  The backend doesn't have a goal entity yet (CLAUDE.md section 8, item 5), so the routes
-//  used here are the frontend's proposal (docs/api-fixtures.md).
+//  used here follow the draft contract (backend docs/contract/api-contract.md).
 //
 
 import Foundation
