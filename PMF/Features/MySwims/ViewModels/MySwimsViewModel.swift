@@ -38,6 +38,29 @@ final class MySwimsViewModel {
         sessions.sorted { $0.startedAt > $1.startedAt }
     }
 
+    /// Start of every calendar week from the first logged swim's through the one containing
+    /// `now`, oldest first, empty weeks included. Same weeks as the graphs (`.weekOfYear`).
+    func swimWeekStarts(through now: Date, calendar: Calendar = .current) -> [Date] {
+        guard
+            let first = sessions.map(\.startedAt).min(),
+            var week = calendar.dateInterval(of: .weekOfYear, for: first)?.start,
+            let last = calendar.dateInterval(of: .weekOfYear, for: now)?.start
+        else { return [] }
+        var weeks: [Date] = []
+        while week <= last {
+            weeks.append(week)
+            guard let next = calendar.date(byAdding: .weekOfYear, value: 1, to: week) else { break }
+            week = next
+        }
+        return weeks
+    }
+
+    /// The swims in the calendar week starting at `weekStart`, most recent first.
+    func pastSwims(inWeekStarting weekStart: Date, calendar: Calendar = .current) -> [SwimSession] {
+        guard let interval = calendar.dateInterval(of: .weekOfYear, for: weekStart) else { return [] }
+        return pastSwims.filter { interval.contains($0.startedAt) }
+    }
+
     /// The graphs are hidden until the swimmer has logged something.
     var hasSwims: Bool { !sessions.isEmpty }
 

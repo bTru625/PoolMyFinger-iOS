@@ -30,6 +30,11 @@ struct ScheduleListView: View {
             .navigationBarTitleDisplayMode(.large)
             .pmfScreenBackground()
             .toolbar {
+                // An empty principal item replaces the small title that would otherwise appear
+                // in the nav bar once the large "Swim Times" title scrolls away.
+                ToolbarItem(placement: .principal) {
+                    Text("").accessibilityHidden(true)
+                }
                 // Search used to move into the nav bar here once the title collapsed. Now it stays
                 // in the bottom accessory, which the system slides beside the minimized tab bar.
                 // if viewModel.isNavBarCollapsed {
@@ -45,17 +50,17 @@ struct ScheduleListView: View {
                     }
                 } else {
                     // Signed in only: guests never see a plan action (CLAUDE.md section 6).
+                    // A square clear-glass button, like the weather button in Apple Maps. The
+                    // accent colour is only on the icon: tinting the glass made it look solid.
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            planSwim = .new()
-                        } label: {
-                            Label("Plan a swim", systemImage: "calendar.badge.plus")
-                                .labelStyle(.titleAndIcon)
-                                .foregroundStyle(PMFColor.onHighlight)
-                        }
-                        .buttonStyle(.glassProminent)
-                        .tint(PMFColor.accent)
+                        PMFGlassIconButton(
+                            systemName: "calendar.badge.plus",
+                            label: "Plan a swim",
+                            iconColor: PMFColor.accent,
+                            isSquare: true
+                        ) { planSwim = .new() }
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
             .sheet(isPresented: $viewModel.isFilterSheetPresented) {
@@ -99,6 +104,8 @@ struct ScheduleListView: View {
             .padding(.bottom, PMFSpacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
+        // No translucent blur sliding in behind the nav bar (and the Plan a swim button) on scroll.
+        .scrollEdgeEffectHidden(true, for: .top)
         // The large title is gone once the content has scrolled up by about its height.
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentOffset.y + geometry.contentInsets.top > Self.titleCollapseOffset

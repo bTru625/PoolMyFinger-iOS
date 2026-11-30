@@ -85,3 +85,14 @@ extension Pool {
         return days > 5
     }
 }
+
+extension Pool {
+    /// "Indoor", "Outdoor" or "Indoor & outdoor": the text of the pool type badge.
+    var typeLabel: String {
+        switch (types.contains(.indoor), types.contains(.outdoor)) {
+        case (true, true):  "Indoor & outdoor"
+        case (false, true): "Outdoor"
+        default:            "Indoor"
+        }
+    }
+}

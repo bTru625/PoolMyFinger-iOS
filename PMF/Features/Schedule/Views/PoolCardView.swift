@@ -18,20 +18,22 @@ struct PoolCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            PMFChip(text: pool.region.name)
-
-            HStack(alignment: .top, spacing: PMFSpacing.m) {
-                PMFPoolIcon(isOutdoor: pool.types == [.outdoor])
-                VStack(alignment: .leading, spacing: PMFSpacing.xs) {
-                    Text(pool.name)
-                        .font(.headline)
-                        .foregroundStyle(PMFColor.text)
-                    Text(pool.address)
-                        .font(PMFFont.secondary)
-                        .foregroundStyle(PMFColor.textSecondary)
-                }
+            // Neighbourhood on the left, pool type on the right.
+            HStack(spacing: PMFSpacing.s) {
+                PMFChip(text: pool.region.name)
                 Spacer(minLength: 0)
+                PMFChip(text: pool.typeLabel, style: .primary)
             }
+
+            VStack(alignment: .leading, spacing: PMFSpacing.xs) {
+                Text(pool.name)
+                    .font(.headline)
+                    .foregroundStyle(PMFColor.text)
+                Text(pool.address)
+                    .font(PMFFont.secondary)
+                    .foregroundStyle(PMFColor.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             statusView
 
@@ -77,19 +79,23 @@ struct PoolCardView: View {
             statusPill("Next: \(PMFTime.string(fromMinutes: start))",
                        icon: "clock", highlighted: false)
         case .doneForToday:
-            statusPill("No more free swim today", icon: "moon", highlighted: false)
+            statusPill("No more free swim today", icon: "moon", highlighted: false, isClosed: true)
         case .noFreeSwimToday:
-            statusPill("No free swim today", icon: "xmark.circle", highlighted: false)
+            statusPill("No free swim today", icon: "xmark.circle", highlighted: false, isClosed: true)
         }
     }
 
-    private func statusPill(_ text: String, icon: String, highlighted: Bool) -> some View {
+    /// `isClosed` pills use `accent2`, our warning colour.
+    private func statusPill(_ text: String, icon: String, highlighted: Bool, isClosed: Bool = false) -> some View {
         Label(text, systemImage: icon)
             .font(PMFFont.chip)
             .foregroundStyle(highlighted ? PMFColor.onHighlight : PMFColor.text)
             .padding(.horizontal, PMFSpacing.m)
             .padding(.vertical, PMFSpacing.s)
-            .background(highlighted ? PMFColor.highlight : PMFColor.tint, in: Capsule())
+            .background(
+                isClosed ? PMFColor.accent2 : (highlighted ? PMFColor.highlight : PMFColor.tint),
+                in: Capsule()
+            )
     }
 
     private var calendar: Calendar { .current }

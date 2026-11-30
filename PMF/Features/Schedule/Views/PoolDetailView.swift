@@ -60,23 +60,20 @@ struct PoolDetailView: View {
                 .font(PMFFont.secondary)
                 .foregroundStyle(PMFColor.textSecondary)
 
-            HStack(alignment: .center, spacing: PMFSpacing.m) {
-                PMFPoolIcon(isOutdoor: pool.types == [.outdoor])
-                PMFFlowLayout {
-                    PMFChip(text: pool.region.name)
-                    PMFChip(text: viewModel.typeLabel)
-                }
+            // Neighbourhood on the left, pool type on the right.
+            HStack(spacing: PMFSpacing.s) {
+                PMFChip(text: pool.region.name)
+                Spacer(minLength: 0)
+                PMFChip(text: viewModel.typeLabel, style: .primary)
             }
 
-            mapPreview
-
+            // Pressing the map opens Apple Maps directions.
             if let url = viewModel.directionsURL {
-                Button {
-                    openURL(url)
-                } label: {
-                    Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond")
-                }
-                .buttonStyle(.pmfSecondary)
+                Button { openURL(url) } label: { mapPreview }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Gets directions")
+            } else {
+                mapPreview
             }
 
             highlightCard(now: now)

@@ -169,13 +169,7 @@ final class PoolDetailViewModel {
     }
 
     /// "Indoor", "Outdoor" or "Indoor & outdoor".
-    var typeLabel: String {
-        switch (pool.types.contains(.indoor), pool.types.contains(.outdoor)) {
-        case (true, true):  "Indoor & outdoor"
-        case (false, true): "Outdoor"
-        default:            "Indoor"
-        }
-    }
+    var typeLabel: String { pool.typeLabel }
 
     func isStale(at now: Date) -> Bool { pool.isStale(at: now) }
 }

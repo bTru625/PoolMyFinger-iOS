@@ -22,20 +22,40 @@ extension View {
     }
 }
 
-/// Round glass icon button, e.g. the "+" in the Swim header.
+/// Glass icon button, round by default (e.g. the "+" in the Swim header). `isSquare` gives the
+/// rounded-square look of the weather button in Apple Maps; `tint` colours the glass (use it for
+/// a primary action only, with `iconColor` readable on it).
 struct PMFGlassIconButton: View {
     let systemName: String
+    var label: String? = nil
+    var tint: Color? = nil
+    var iconColor: Color = PMFColor.primary
+    var isSquare = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(PMFColor.primary)
+                .foregroundStyle(iconColor)
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
-        .pmfGlass(in: Circle())
+        .modifier(GlassShape(isSquare: isSquare, tint: tint))
+        .accessibilityLabel(label ?? "")
+    }
+
+    private struct GlassShape: ViewModifier {
+        let isSquare: Bool
+        let tint: Color?
+
+        func body(content: Content) -> some View {
+            if isSquare {
+                content.pmfGlass(in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous), tint: tint)
+            } else {
+                content.pmfGlass(in: Circle(), tint: tint)
+            }
+        }
     }
 }
 

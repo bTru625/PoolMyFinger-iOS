@@ -41,8 +41,7 @@ struct ProfileView: View {
                 }
                 .padding(PMFSpacing.l)
             }
-            .navigationTitle("Profile")
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
             .refreshable { await loadIfSignedIn() }
             .task(id: session.mode) { await loadIfSignedIn() }

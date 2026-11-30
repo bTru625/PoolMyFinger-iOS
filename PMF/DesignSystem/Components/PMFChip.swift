@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct PMFChip: View {
-    enum Style { case coral, aqua }
+    /// `primary` is the pool type badge (Indoor / Outdoor) everywhere it appears.
+    enum Style { case coral, aqua, primary }
 
     let text: String
     var style: Style = .aqua
@@ -16,13 +17,26 @@ struct PMFChip: View {
     var body: some View {
         Text(text)
             .font(PMFFont.chip)
-            .foregroundStyle(style == .coral ? PMFColor.onHighlight : PMFColor.text)
+            .foregroundStyle(foreground)
             .padding(.horizontal, PMFSpacing.m)
             .padding(.vertical, PMFSpacing.s)
-            .background(
-                style == .coral ? PMFColor.highlight : PMFColor.tint,
-                in: Capsule()
-            )
+            .background(background, in: Capsule())
+    }
+
+    private var foreground: Color {
+        switch style {
+        case .coral: PMFColor.onHighlight
+        case .aqua: PMFColor.text
+        case .primary: PMFColor.onPrimary
+        }
+    }
+
+    private var background: Color {
+        switch style {
+        case .coral: PMFColor.highlight
+        case .aqua: PMFColor.tint
+        case .primary: PMFColor.primary
+        }
     }
 }
 
