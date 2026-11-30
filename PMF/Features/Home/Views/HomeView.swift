@@ -15,6 +15,8 @@ struct HomeView: View {
     @Environment(GoalStore.self) private var goals: GoalStore?
     @Environment(\.goalSheetDestination) private var goalSheet
     @State private var isShowingGoalSheet = false
+    /// The Plan a swim sheet, editing a planned swim (long press on it).
+    @State private var planSwim: PlanSwimPresentation?
 
     init(viewModel: HomeViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -68,11 +70,11 @@ struct HomeView: View {
                 .buttonStyle(.pmfSecondary)
             }
 
-            NextSwimCard(swim: viewModel.nextSwim(at: now), now: now)
+            NextSwimCard(swim: viewModel.nextSwim(at: now), now: now, onEdit: { planSwim = .edit($0) })
 
             if !upcoming.isEmpty {
                 Divider().overlay(PMFColor.separator)
-                UpcomingSwimsCard(swims: upcoming, now: now)
+                UpcomingSwimsCard(swims: upcoming, now: now, onEdit: { planSwim = .edit($0) })
             }
         }
         .pmfCard(padding: PMFSpacing.m)
@@ -125,6 +127,9 @@ struct HomeView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
+        }
+        .planSwimSheet(item: $planSwim) {
+            Task { await viewModel.load() }
         }
         .task {
             await viewModel.load()

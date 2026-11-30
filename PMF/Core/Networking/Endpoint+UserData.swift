@@ -111,6 +111,9 @@ nonisolated struct ScheduledSwimDTO: Decodable, Sendable, Equatable {
     let seriesId: Int?
     /// Everyone else in the swim's group (computed by the backend from the group root).
     let swimmingWith: [SwimmingWithDTO]
+    /// Shared by the parts of a swim across back-to-back sessions (contract draft,
+    /// 2026-11-29); missing or null otherwise.
+    let joinId: UUID?
 }
 
 /// Someone in a planned swim's group: the signed-in user's connection to them, if any.

@@ -11,6 +11,8 @@ struct PoolCardView: View {
     /// Weekdays picked in the filter (1 = Sunday ... 7 = Saturday). Empty means no day is picked,
     /// so the expandable section shows today's times.
     var selectedDays: Set<Int> = []
+    /// Opens Plan a swim for a slot. nil for guests, who see plain cards (nothing looks locked).
+    var onPlanSlot: ((PoolDetailSlot) -> Void)? = nil
 
     @State private var isExpanded = false
 
@@ -84,10 +86,10 @@ struct PoolCardView: View {
     private func statusPill(_ text: String, icon: String, highlighted: Bool) -> some View {
         Label(text, systemImage: icon)
             .font(PMFFont.chip)
-            .foregroundStyle(PMFColor.text)
+            .foregroundStyle(highlighted ? PMFColor.onHighlight : PMFColor.text)
             .padding(.horizontal, PMFSpacing.m)
             .padding(.vertical, PMFSpacing.s)
-            .background(highlighted ? PMFColor.accent2 : PMFColor.tint, in: Capsule())
+            .background(highlighted ? PMFColor.highlight : PMFColor.tint, in: Capsule())
     }
 
     private var calendar: Calendar { .current }
@@ -106,15 +108,31 @@ struct PoolCardView: View {
         return "Free swim times: " + names.joined(separator: ", ")
     }
 
-    private func slotRow(_ slot: FreeSwimSlot) -> some View {
-        HStack {
-            Text(PMFTime.range(start: slot.startMinutes, end: slot.endMinutes))
-                .font(PMFFont.body.weight(.semibold))
-                .foregroundStyle(PMFColor.text)
-            if let audience = slot.audience {
-                Text(audience.title)
-                    .font(PMFFont.secondary)
-                    .foregroundStyle(PMFColor.textSecondary)
+    /// A slot as its own card. Signed in: pressing it opens Plan a swim, unless it has ended or
+    /// been cancelled.
+    @ViewBuilder
+    private func slotCard(_ item: PoolDetailSlot) -> some View {
+        if let onPlanSlot, item.isPlannable {
+            Button { onPlanSlot(item) } label: {
+                SlotCardView(item: item, showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Plan a swim")
+        } else {
+            SlotCardView(item: item)
+        }
+    }
+
+    /// One day's slot cards, or a note when the pool is closed or has no free swim that day.
+    @ViewBuilder
+    private func slotCards(_ day: PoolDetailDay, closedNote: String, emptyText: String) -> some View {
+        if day.closure != nil {
+            emptyNote(closedNote)
+        } else if day.slots.isEmpty {
+            emptyNote(emptyText)
+        } else {
+            VStack(spacing: PMFSpacing.m) {
+                ForEach(day.slots) { slotCard($0) }
             }
         }
     }
@@ -126,25 +144,20 @@ struct PoolCardView: View {
     }
 
     private var expandedContent: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.s) {
+        let detail = PoolDetailViewModel(pool: pool)
+        return VStack(alignment: .leading, spacing: PMFSpacing.m) {
             if showsToday {
-                let todaySlots = pool.todaySlots(at: now)
-                if todaySlots.isEmpty {
-                    emptyNote("No free swim today")
+                if let todayDay = detail.today(from: now) {
+                    slotCards(todayDay, closedNote: "Closed today", emptyText: "No free swim today")
                 } else {
-                    ForEach(todaySlots, id: \.self) { slotRow($0) }
+                    emptyNote("No free swim today")
                 }
             } else {
                 // The days the filter is looking at, not today.
-                ForEach(daysToShow, id: \.self) { day in
-                    let slots = pool.slots.filter { $0.dayOfWeek == day }.sorted { $0.startMinutes < $1.startMinutes }
-                    Text(calendar.weekdaySymbols[day - 1])
+                ForEach(detail.days(onWeekdays: selectedDays, from: now)) { day in
+                    Text(calendar.weekdaySymbols[calendar.component(.weekday, from: day.date) - 1])
                         .pmfEyebrow()
-                    if slots.isEmpty {
-                        emptyNote("No free swim")
-                    } else {
-                        ForEach(slots, id: \.self) { slotRow($0) }
-                    }
+                    slotCards(day, closedNote: "Closed all day", emptyText: "No free swim")
                 }
             }
             Text("Last verified \(pool.lastVerified.formatted(date: .abbreviated, time: .omitted))")

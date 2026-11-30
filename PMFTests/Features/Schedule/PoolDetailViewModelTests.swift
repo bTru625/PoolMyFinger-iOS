@@ -232,4 +232,50 @@ struct PoolDetailHighlightTests {
         filter.swimmerTypes = [.seniors]
         #expect(PoolDetailViewModel(pool: pool, filter: filter).highlightedDays(from: now, calendar: calendar).isEmpty)
     }
+
+    // MARK: Slot cards on the pool card
+
+    @Test func todayHasEachSlotWithItsState() throws {
+        let today = try #require(PoolDetailViewModel(pool: pool()).today(from: now, calendar: calendar))
+
+        #expect(today.date == day(0))
+        #expect(today.slots.map(\.state) == [.ended, .now, .upcoming])
+        // Only the slots that haven't ended can open Plan a swim.
+        #expect(today.slots.map(\.isPlannable) == [false, true, true])
+    }
+
+    @Test func pickedWeekdaysComeMondayFirstOnTheirNextDate() {
+        // Sunday, Monday and Friday, asked for in no particular order.
+        let days = PoolDetailViewModel(pool: pool()).days(onWeekdays: [1, 6, 2], from: now, calendar: calendar)
+
+        // Friday 20 Nov is today, so it is today's date and not next Friday's.
+        #expect(days.map { calendar.component(.weekday, from: $0.date) } == [2, 6, 1])
+        #expect(days.map(\.date) == [day(3), day(0), day(2)])
+    }
+
+    @Test func pickedDaysCarryThePlanDateAndStates() throws {
+        let monday = try #require(
+            PoolDetailViewModel(pool: pool()).days(onWeekdays: [2], from: now, calendar: calendar).first
+        )
+
+        #expect(monday.date == day(3))
+        // Not today, so nothing has ended and every slot can be planned.
+        #expect(monday.slots.map(\.state) == [.upcoming, .upcoming, .upcoming])
+        #expect(monday.slots.allSatisfy(\.isPlannable))
+    }
+
+    @Test func aClosedPickedDayHasNoSlotsToPlan() throws {
+        let closure = ScheduleException(date: day(3), kind: .closed, reason: "Maintenance")
+        let monday = try #require(
+            PoolDetailViewModel(pool: pool(exceptions: [closure]))
+                .days(onWeekdays: [2], from: now, calendar: calendar).first
+        )
+
+        #expect(monday.closure == closure)
+        #expect(monday.slots.isEmpty)
+    }
+
+    @Test func noPickedWeekdaysGivesNoDays() {
+        #expect(PoolDetailViewModel(pool: pool()).days(onWeekdays: [], from: now, calendar: calendar).isEmpty)
+    }
 }

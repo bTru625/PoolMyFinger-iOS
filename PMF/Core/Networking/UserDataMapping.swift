@@ -57,7 +57,9 @@ enum UserDataMapping {
                     status: .accepted,
                     since: dto.startsAt
                 )
-            }
+            },
+            slotID: dto.slotId,
+            joinID: dto.joinId
         )
     }
 

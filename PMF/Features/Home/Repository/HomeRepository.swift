@@ -27,7 +27,8 @@ struct APIHomeRepository: HomeRepository {
         let goal = try await goalDTO.goal.flatMap { UserDataMapping.goal(from: $0) }
         let sessions = try await swimDTOs.map { UserDataMapping.session(from: $0) }
             .sorted { $0.startedAt < $1.startedAt }
-        let planned = try await plannedDTOs.map { UserDataMapping.scheduledSwim(from: $0) }
+        // A swim across back-to-back sessions shows as one swim.
+        let planned = ScheduledSwim.mergingJoins(try await plannedDTOs.map { UserDataMapping.scheduledSwim(from: $0) })
         let cflo = try await cfloDTOs.compactMap { Self.entry(from: $0) }
             .sorted { $0.weekStart < $1.weekStart }
 

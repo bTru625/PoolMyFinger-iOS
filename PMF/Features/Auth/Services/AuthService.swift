@@ -71,9 +71,8 @@ nonisolated protocol AuthService: Sendable {
     /// then every change (sign in, sign out, session expired). Never finishes on its own.
     func states() -> AsyncStream<AuthState>
 
-    /// A2. The username travels with the sign-up as account metadata, so the backend can
-    /// create the user's Profile from it; the backend enforces that it's unique.
-    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome
+    /// A2. Email and password only: the username is chosen afterwards, in onboarding.
+    func signUp(email: String, password: String) async throws -> SignUpOutcome
     /// A3. Checks the code from the sign-up email; signs in on success.
     func verifySignUpCode(email: String, code: String) async throws
     /// A3 "Resend".

@@ -9,12 +9,15 @@ import MapKit
 import SwiftUI
 
 /// Pool detail (S4). Pushed from a pool card in Swim Times, inside that tab's NavigationStack.
-/// Signed in: tapping a slot opens Plan a swim. Guests see plain times (nothing looks locked).
+/// Signed in: tapping a slot opens the Plan a swim sheet. Guests see plain times (nothing looks
+/// locked).
 struct PoolDetailView: View {
     @State private var viewModel: PoolDetailViewModel
     @Environment(AppSession.self) private var session
     @Environment(\.openURL) private var openURL
     @State private var showAboutData = false
+    /// The Plan a swim sheet for a pressed slot.
+    @State private var planSwim: PlanSwimPresentation?
 
     init(pool: Pool, filter: ScheduleFilter? = nil) {
         _viewModel = State(initialValue: PoolDetailViewModel(pool: pool, filter: filter))
@@ -31,6 +34,7 @@ struct PoolDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
         .sheet(isPresented: $showAboutData) { AboutDataSheet() }
+        .planSwimSheet(item: $planSwim)
     }
 
     private func content(now: Date) -> some View {
@@ -148,7 +152,9 @@ struct PoolDetailView: View {
                         }
                         .foregroundStyle(PMFColor.text)
                         .accessibilityElement(children: .combine)
-                        ForEach(day.slots) { highlightRow($0) }
+                        VStack(spacing: PMFSpacing.m) {
+                            ForEach(day.slots) { highlightRow($0) }
+                        }
                     }
                 }
             }
@@ -166,40 +172,16 @@ struct PoolDetailView: View {
     private func highlightRow(_ item: PoolDetailSlot) -> some View {
         // Guests never see a button here (CLAUDE.md section 6).
         if session.isSignedIn {
-            NavigationLink(value: PlanSwimRequest(pool: pool, slot: item.slot, date: item.date)) {
-                highlightRowContent(item, showsChevron: true)
+            Button {
+                planSwim = .new(PlanSwimRequest(pool: pool, slot: item.slot, date: item.date))
+            } label: {
+                SlotCardView(item: item, showsChevron: true)
             }
             .buttonStyle(.plain)
             .accessibilityHint("Plan a swim")
         } else {
-            highlightRowContent(item, showsChevron: false)
+            SlotCardView(item: item)
         }
-    }
-
-    private func highlightRowContent(_ item: PoolDetailSlot, showsChevron: Bool) -> some View {
-        HStack(spacing: PMFSpacing.m) {
-            Text(PMFTime.range(start: item.slot.startMinutes, end: item.slot.endMinutes))
-                .font(PMFFont.body.weight(.semibold))
-            if let audience = item.slot.audience {
-                PMFChip(text: audience.title)
-            }
-            Spacer(minLength: PMFSpacing.s)
-            if item.state == .now {
-                PMFChip(text: "Now", style: .coral)
-            }
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .accessibilityHidden(true)
-            }
-        }
-        .foregroundStyle(PMFColor.text)
-        .padding(PMFSpacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PMFColor.tint,
-                    in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Week
@@ -252,8 +234,10 @@ struct PoolDetailView: View {
                         .font(PMFFont.secondary)
                         .foregroundStyle(PMFColor.textSecondary)
                 } else {
-                    ForEach(day.slots) { slot in
-                        slotRow(slot)
+                    VStack(spacing: PMFSpacing.m) {
+                        ForEach(day.slots) { slot in
+                            slotRow(slot)
+                        }
                     }
                 }
             }
@@ -272,60 +256,15 @@ struct PoolDetailView: View {
     private func slotRow(_ item: PoolDetailSlot) -> some View {
         // Guests never see a button here (CLAUDE.md section 6).
         if session.isSignedIn && item.isPlannable {
-            NavigationLink(value: PlanSwimRequest(pool: pool, slot: item.slot, date: item.date)) {
-                slotContent(item, showsChevron: true)
+            Button {
+                planSwim = .new(PlanSwimRequest(pool: pool, slot: item.slot, date: item.date))
+            } label: {
+                SlotCardView(item: item, showsChevron: true)
             }
             .buttonStyle(.plain)
             .accessibilityHint("Plan a swim")
         } else {
-            slotContent(item, showsChevron: false)
-        }
-    }
-
-    private func slotContent(_ item: PoolDetailSlot, showsChevron: Bool) -> some View {
-        let isInactive = item.state == .ended || item.state == .cancelled
-        return HStack(spacing: PMFSpacing.m) {
-            Text(PMFTime.range(start: item.slot.startMinutes, end: item.slot.endMinutes))
-                .font(PMFFont.body.weight(.semibold))
-                .strikethrough(item.state == .cancelled)
-                .foregroundStyle(isInactive ? PMFColor.textSecondary : PMFColor.text)
-            // Swimmer type is a badge beside the time, not a line under it.
-            if let audience = item.slot.audience {
-                PMFChip(text: audience.title)
-            }
-            Spacer(minLength: PMFSpacing.s)
-            stateLabel(item.state)
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(PMFColor.primary)
-                    .accessibilityHidden(true)
-            }
-        }
-        .padding(PMFSpacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PMFColor.tint.opacity(isInactive ? 0.4 : 1),
-                    in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    // Text plus colour, never colour alone.
-    @ViewBuilder
-    private func stateLabel(_ state: PoolDetailSlot.State) -> some View {
-        switch state {
-        case .now:
-            PMFChip(text: "Now", style: .coral)
-        case .ended:
-            Text("Ended")
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
-        case .cancelled:
-            Text("Cancelled")
-                .font(PMFFont.chip)
-                .foregroundStyle(PMFColor.text)
-        case .upcoming:
-            EmptyView()
+            SlotCardView(item: item)
         }
     }
 

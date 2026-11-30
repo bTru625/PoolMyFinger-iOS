@@ -72,10 +72,10 @@ struct ScheduleFilterView: View {
                         Label(chip.title, systemImage: "xmark")
                             .labelStyle(TrailingIconLabelStyle())
                             .font(PMFFont.chip)
-                            .foregroundStyle(PMFColor.text)
+                            .foregroundStyle(PMFColor.onHighlight)
                             .padding(.horizontal, PMFSpacing.m)
                             .padding(.vertical, PMFSpacing.s)
-                            .background(PMFColor.accent2, in: Capsule())
+                            .background(PMFColor.highlight, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Remove filter: \(chip.title)")

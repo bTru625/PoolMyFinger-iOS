@@ -11,6 +11,8 @@ import SwiftUI
 struct UpcomingSwimsCard: View {
     let swims: [ScheduledSwim]
     let now: Date
+    /// Opens the Plan a swim sheet to edit a swim (long press on its row). nil hides it.
+    var onEdit: ((ScheduledSwim) -> Void)? = nil
 
     /// Rows visible before the list scrolls.
     static let visibleRows = 3
@@ -113,7 +115,13 @@ struct UpcomingSwimsCard: View {
             Spacer(minLength: 0)
         }
         .padding(.vertical, PMFSpacing.s)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .contextMenu {
+            if let onEdit {
+                Button("Edit swim", systemImage: "pencil") { onEdit(swim) }
+            }
+        }
     }
 }
 

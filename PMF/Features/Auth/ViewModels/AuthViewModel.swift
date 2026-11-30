@@ -30,7 +30,6 @@ final class AuthViewModel {
     var path: [Screen] = []
 
     var email = ""
-    var username = ""
     var password = ""
     var code = "" {
         didSet {
@@ -58,6 +57,9 @@ final class AuthViewModel {
     private let now: () -> Date
     /// Called when the flow is done: signed in, or the user chose guest mode.
     private let onFinish: () -> Void
+    /// Called when a new account's email has been confirmed, just before the flow finishes:
+    /// the app then starts onboarding (name and username, goal, Apple Health).
+    private let onAccountConfirmed: () -> Void
     /// Shows a short confirmation once the flow has closed (A5's "Password changed").
     private let onNotice: (String) -> Void
 
@@ -65,18 +67,19 @@ final class AuthViewModel {
         auth: any AuthService,
         now: @escaping () -> Date = Date.init,
         onNotice: @escaping (String) -> Void = { _ in },
+        onAccountConfirmed: @escaping () -> Void = {},
         onFinish: @escaping () -> Void
     ) {
         self.auth = auth
         self.now = now
         self.onNotice = onNotice
+        self.onAccountConfirmed = onAccountConfirmed
         self.onFinish = onFinish
     }
 
     // MARK: Field checks (drive the inline hints and enable the buttons)
 
     var emailIsValid: Bool { AuthValidation.isValidEmail(email) }
-    var usernameProblem: String? { AuthValidation.usernameProblem(username) }
     var passwordProblem: String? { AuthValidation.passwordProblem(password) }
     var newPasswordProblem: String? { AuthValidation.passwordProblem(newPassword) }
     /// Shown under "Confirm new password" while the two don't match.
@@ -85,7 +88,7 @@ final class AuthViewModel {
     }
 
     var canSignUp: Bool {
-        !isWorking && emailIsValid && usernameProblem == nil && passwordProblem == nil
+        !isWorking && emailIsValid && passwordProblem == nil
     }
     var canLogIn: Bool { !isWorking && emailIsValid && !password.isEmpty }
     var canConfirmEmail: Bool { !isWorking && AuthValidation.isCompleteCode(code) }
@@ -156,8 +159,7 @@ final class AuthViewModel {
         await perform {
             let outcome = try await auth.signUp(
                 email: AuthValidation.normalizedEmail(email),
-                password: password,
-                username: AuthValidation.normalizedUsername(username)
+                password: password
             )
             switch outcome {
             case .needsEmailCode:
@@ -165,6 +167,7 @@ final class AuthViewModel {
                 startResendCooldown()
                 path.append(.confirmEmail)
             case .signedIn:
+                onAccountConfirmed()
                 finishSignedIn()
             }
         }
@@ -175,6 +178,7 @@ final class AuthViewModel {
         guard canConfirmEmail else { return }
         await perform {
             try await auth.verifySignUpCode(email: AuthValidation.normalizedEmail(email), code: code)
+            onAccountConfirmed()
             finishSignedIn()
         }
     }

@@ -101,17 +101,17 @@ struct ProfileRow: View {
     }
 }
 
-/// Coral label, e.g. "2 New Requests" for incoming Swim Buddy requests.
+/// Coral (pink in dark mode) label, e.g. "2 New Requests" for incoming Swim Buddy requests.
 struct ProfileBadge: View {
     let text: String
 
     var body: some View {
         Text(text)
             .font(PMFFont.eyebrow)
-            .foregroundStyle(PMFColor.text)
+            .foregroundStyle(PMFColor.onHighlight)
             .padding(.horizontal, PMFSpacing.s)
             .padding(.vertical, 2)
-            .background(PMFColor.accent2, in: Capsule())
+            .background(PMFColor.highlight, in: Capsule())
     }
 }
 

@@ -18,7 +18,7 @@ private struct ScriptedAuthService: AuthService {
         }
     }
 
-    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome {
+    func signUp(email: String, password: String) async throws -> SignUpOutcome {
         .needsEmailCode
     }
     func verifySignUpCode(email: String, code: String) async throws {}
@@ -84,4 +84,98 @@ struct AppSessionTests {
         #expect(session.mode == .signedIn)
         #expect(session.user == swimmer)
     }
+
+    // MARK: Onboarding
+
+    /// A session with its own saved settings, so tests don't see each other or the app's.
+    private func makeSession(defaults: UserDefaults? = nil) -> AppSession {
+        let suite = "AppSessionTests-\(UUID().uuidString)"
+        return AppSession(
+            mode: .restoring,
+            defaults: defaults ?? UserDefaults(suiteName: suite) ?? .standard
+        )
+    }
+
+    private func isolatedDefaults() -> UserDefaults {
+        UserDefaults(suiteName: "AppSessionTests-\(UUID().uuidString)") ?? .standard
+    }
+
+    @Test func existingAccountsSkipOnboarding() {
+        let session = makeSession()
+
+        session.apply(.signedIn(swimmer))
+
+        #expect(!session.needsOnboarding)
+    }
+
+    @Test func confirmedAccountStartsOnboardingBeforeTheSignInArrives() {
+        let session = makeSession()
+        session.apply(.signedOut)
+
+        session.beginOnboarding()
+        #expect(session.needsOnboarding)
+
+        session.apply(.signedIn(swimmer))
+        #expect(session.needsOnboarding)
+    }
+
+    @Test func confirmedAccountStartsOnboardingAfterTheSignInArrived() {
+        let session = makeSession()
+        session.apply(.signedIn(swimmer))
+
+        session.beginOnboarding()
+
+        #expect(session.needsOnboarding)
+    }
+
+    @Test func finishingOnboardingEndsIt() {
+        let session = makeSession()
+        session.apply(.signedIn(swimmer))
+        session.beginOnboarding()
+
+        session.finishOnboarding()
+        #expect(!session.needsOnboarding)
+
+        // A token refresh reports the same account again; onboarding stays finished.
+        session.apply(.signedIn(swimmer))
+        #expect(!session.needsOnboarding)
+    }
+
+    @Test func unfinishedOnboardingResumesAtTheNextLaunch() {
+        let defaults = isolatedDefaults()
+        let first = makeSession(defaults: defaults)
+        first.apply(.signedIn(swimmer))
+        first.beginOnboarding()
+
+        let relaunched = makeSession(defaults: defaults)
+        relaunched.apply(.signedIn(swimmer))
+
+        #expect(relaunched.needsOnboarding)
+    }
+
+    @Test func onboardingBelongsToTheAccountThatStartedIt() {
+        let defaults = isolatedDefaults()
+        let first = makeSession(defaults: defaults)
+        first.apply(.signedIn(swimmer))
+        first.beginOnboarding()
+
+        let other = AuthUser(id: UUID(), email: "other@example.com")
+        let relaunched = makeSession(defaults: defaults)
+        relaunched.apply(.signedIn(other))
+
+        #expect(!relaunched.needsOnboarding)
+    }
+
+    @Test func signingOutHidesOnboardingButKeepsItForTheNextLogIn() {
+        let session = makeSession()
+        session.apply(.signedIn(swimmer))
+        session.beginOnboarding()
+
+        session.apply(.signedOut)
+        #expect(!session.needsOnboarding)
+
+        session.apply(.signedIn(swimmer))
+        #expect(session.needsOnboarding)
+    }
 }
+

@@ -19,6 +19,7 @@ struct ProfileView: View {
     /// The shared goal; nil in previews that don't set one (the goal row then reads "Add Goal").
     @Environment(GoalStore.self) private var goals: GoalStore?
     @Environment(\.goalSheetDestination) private var goalSheet
+    @Environment(\.calendarSettingsDestination) private var calendarSettings
     @State private var isShowingGoalSheet = false
 
     /// Pass view models to inject test data; nil uses the defaults. (They're created in the body
@@ -102,8 +103,12 @@ struct ProfileView: View {
             } label: {
                 ProfileRow(title: "Preferences", systemImage: "slider.horizontal.3")
             }
-            // TODO: Add the Calendar row (P6, connect or disconnect Google Calendar) once the
-            // GoogleSignIn package and client ID are set up.
+            // P6: Google Calendar is built by the Calendar feature.
+            NavigationLink {
+                calendarSettings()
+            } label: {
+                ProfileRow(title: "Google Calendar", systemImage: "calendar")
+            }
             notificationsRow
             aboutRow
         }

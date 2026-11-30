@@ -11,6 +11,8 @@ import SwiftUI
 struct NextSwimCard: View {
     let swim: ScheduledSwim?
     let now: Date
+    /// Opens the Plan a swim sheet to edit the swim (long press). nil hides it.
+    var onEdit: ((ScheduledSwim) -> Void)? = nil
 
     @Environment(\.poolDetailDestination) private var poolDetailDestination
 
@@ -52,6 +54,11 @@ struct NextSwimCard: View {
         .padding(PMFSpacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(fill)
+        .contextMenu {
+            if let swim, let onEdit {
+                Button("Edit swim", systemImage: "pencil") { onEdit(swim) }
+            }
+        }
     }
 
     // MARK: Pieces

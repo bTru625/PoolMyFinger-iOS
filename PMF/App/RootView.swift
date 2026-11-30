@@ -69,9 +69,13 @@ struct RootView: View {
                 ScheduleSearchAccessory(viewModel: scheduleViewModel)
             }
         }
-        // Features open Plan a swim through this, without importing the Planner feature.
-        .environment(\.planSwimDestination, PlanSwimDestination { request in
-            AnyView(PlanSwimView(request: request))
+        // Features open the Plan a swim sheet through this, without importing the Planner feature.
+        .environment(\.planSwimDestination, PlanSwimDestination { presentation, onSaved in
+            AnyView(PlanSwimView(presentation: presentation, onSaved: onSaved))
+        })
+        // Profile and the Plan a swim sheet open the Google Calendar page through this.
+        .environment(\.calendarSettingsDestination, CalendarSettingsDestination {
+            AnyView(GoogleCalendarSettingsView())
         })
         // Home and Profile open the set / edit goal sheet through this, without importing
         // My Swims.
@@ -94,13 +98,23 @@ struct RootView: View {
             if mode != .signedIn { goalStore.reset() }
         }
         .pmfToast($toastMessage)
-        .fullScreenCover(item: authPrompt) { prompt in
-            AuthFlowView(
-                start: prompt.flowStart,
-                auth: auth,
-                onNotice: { toastMessage = .success($0) }
-            ) {
-                session.authPrompt = nil
+        // One cover for both flows, so when the sign-in flow ends on a new account the screen
+        // goes straight from it to onboarding.
+        .fullScreenCover(item: fullScreenFlow) { flow in
+            switch flow {
+            case .auth(let prompt):
+                AuthFlowView(
+                    start: prompt.flowStart,
+                    auth: auth,
+                    onNotice: { toastMessage = .success($0) },
+                    onAccountConfirmed: { session.beginOnboarding() }
+                ) {
+                    session.authPrompt = nil
+                }
+            case .onboarding:
+                OnboardingFlowView {
+                    session.finishOnboarding()
+                }
             }
         }
     }
@@ -124,8 +138,20 @@ struct RootView: View {
         session.isSignedIn && selection == .mySwims && mySwimsViewModel.navigationPath.isEmpty
     }
 
-    private var authPrompt: Binding<AppSession.AuthPrompt?> {
-        Binding(get: { session.authPrompt }, set: { session.authPrompt = $0 })
+    /// What the full-screen cover shows: the sign-in flow when a screen asked for it, otherwise
+    /// onboarding while a new account hasn't finished it, otherwise nothing.
+    private var fullScreenFlow: Binding<FullScreenFlow?> {
+        Binding(
+            get: {
+                if let prompt = session.authPrompt { return .auth(prompt) }
+                if session.needsOnboarding { return .onboarding }
+                return nil
+            },
+            set: { flow in
+                // Onboarding can't be swiped away; only the sign-in flow clears on dismiss.
+                if flow == nil { session.authPrompt = nil }
+            }
+        )
     }
 
     private func showWelcomeOnFirstLaunch() {
@@ -173,6 +199,19 @@ private extension View {
 #Preview("Guest") {
     RootView()
         .environment(AppSession(mode: .guest))
+}
+
+/// What RootView's full-screen cover can show.
+private enum FullScreenFlow: Identifiable {
+    case auth(AppSession.AuthPrompt)
+    case onboarding
+
+    var id: String {
+        switch self {
+        case .auth(let prompt): "auth-\(prompt.rawValue)"
+        case .onboarding: "onboarding"
+        }
+    }
 }
 
 private extension AppSession.AuthPrompt {

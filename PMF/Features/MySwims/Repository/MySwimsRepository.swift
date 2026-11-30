@@ -40,7 +40,8 @@ struct APIMySwimsRepository: MySwimsRepository {
     }
 
     func fetchPlannedSwims() async throws -> [ScheduledSwim] {
-        try await client.send(.myPlannedSwims).map { UserDataMapping.scheduledSwim(from: $0) }
+        // A swim across back-to-back sessions is one swim to log (linked to its first part).
+        ScheduledSwim.mergingJoins(try await client.send(.myPlannedSwims).map { UserDataMapping.scheduledSwim(from: $0) })
     }
 
     func fetchPools() async throws -> [Pool] {

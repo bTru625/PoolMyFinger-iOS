@@ -12,10 +12,11 @@ struct ScheduleListView: View {
     @Bindable var viewModel: ScheduleViewModel
     @Environment(AppSession.self) private var session
     @State private var showAboutData = false
+    /// The Plan a swim sheet, from the toolbar (nothing chosen) or a pressed slot (preset).
+    @State private var planSwim: PlanSwimPresentation?
     @FocusState private var isSearchFocused: Bool
     // Opens at the half-height stop; "More filters" expands it.
     @State private var filterDetent: PresentationDetent = ScheduleFilterSheet.miniDetent
-    @Environment(\.planSwimDestination) private var planSwimDestination
 
     var body: some View {
         NavigationStack(path: $viewModel.navigationPath) {
@@ -42,6 +43,19 @@ struct ScheduleListView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Log in") { session.showAuth(.logIn) }
                     }
+                } else {
+                    // Signed in only: guests never see a plan action (CLAUDE.md section 6).
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            planSwim = .new()
+                        } label: {
+                            Label("Plan a swim", systemImage: "calendar.badge.plus")
+                                .labelStyle(.titleAndIcon)
+                                .foregroundStyle(PMFColor.onHighlight)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(PMFColor.accent)
+                    }
                 }
             }
             .sheet(isPresented: $viewModel.isFilterSheetPresented) {
@@ -58,12 +72,10 @@ struct ScheduleListView: View {
                     .presentationBackgroundInteraction(.enabled(upThrough: ScheduleFilterSheet.miniDetent))
             }
             .sheet(isPresented: $showAboutData) { AboutDataSheet() }
+            .planSwimSheet(item: $planSwim)
             .navigationDestination(for: Pool.self) { pool in
                 // Pool detail highlights the times that match the filter it was opened with.
                 PoolDetailView(pool: pool, filter: viewModel.filter)
-            }
-            .navigationDestination(for: PlanSwimRequest.self) { request in
-                planSwimDestination(request)
             }
             .navigationDestination(for: ScheduleRoute.self) { route in
                 switch route {
@@ -120,7 +132,15 @@ struct ScheduleListView: View {
                     ForEach(pools) { pool in
                         // The whole card opens pool detail (S4); the expand button inside still works.
                         NavigationLink(value: pool) {
-                            PoolCardView(pool: pool, now: now, selectedDays: viewModel.filter.days)
+                            PoolCardView(
+                                pool: pool,
+                                now: now,
+                                selectedDays: viewModel.filter.days,
+                                // Guests see plain slot cards (CLAUDE.md section 6).
+                                onPlanSlot: session.isSignedIn ? { item in
+                                    planSwim = .new(PlanSwimRequest(pool: pool, slot: item.slot, date: item.date))
+                                } : nil
+                            )
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Opens pool details")

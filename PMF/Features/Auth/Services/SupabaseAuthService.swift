@@ -34,13 +34,9 @@ nonisolated struct SupabaseAuthService: AuthService {
         }
     }
 
-    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome {
+    func signUp(email: String, password: String) async throws -> SignUpOutcome {
         try await mapErrors {
-            let response = try await auth.signUp(
-                email: email,
-                password: password,
-                data: ["username": .string(username)]
-            )
+            let response = try await auth.signUp(email: email, password: password)
             return response.session == nil ? .needsEmailCode : .signedIn
         }
     }

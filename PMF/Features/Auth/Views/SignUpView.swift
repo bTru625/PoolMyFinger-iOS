@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// A2 Sign up: email, username, password.
+/// A2 Sign up: email and password. The username is chosen next, in onboarding.
 struct SignUpView: View {
     @Bindable var model: AuthViewModel
 
@@ -15,9 +15,6 @@ struct SignUpView: View {
             VStack(spacing: PMFSpacing.l) {
                 AuthField(label: "Email", text: $model.email, kind: .email,
                           hint: model.emailIsValid ? nil : "Check the email address.")
-                AuthField(label: "Username", text: $model.username, kind: .username,
-                          hint: model.usernameProblem
-                            ?? "Your Swim Buddies add you with this name.")
                 AuthField(label: "Password", text: $model.password, kind: .newPassword,
                           hint: model.passwordProblem)
             }

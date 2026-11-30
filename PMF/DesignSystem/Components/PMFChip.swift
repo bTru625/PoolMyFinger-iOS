@@ -16,11 +16,11 @@ struct PMFChip: View {
     var body: some View {
         Text(text)
             .font(PMFFont.chip)
-            .foregroundStyle(PMFColor.text)
+            .foregroundStyle(style == .coral ? PMFColor.onHighlight : PMFColor.text)
             .padding(.horizontal, PMFSpacing.m)
             .padding(.vertical, PMFSpacing.s)
             .background(
-                style == .coral ? PMFColor.accent2 : PMFColor.tint,
+                style == .coral ? PMFColor.highlight : PMFColor.tint,
                 in: Capsule()
             )
     }

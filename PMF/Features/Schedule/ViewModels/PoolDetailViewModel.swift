@@ -76,6 +76,26 @@ final class PoolDetailViewModel {
         }
     }
 
+    /// Today, for the pool card's "Today's free swim times".
+    func today(from now: Date, calendar: Calendar = .current) -> PoolDetailDay? {
+        week(from: now, calendar: calendar).first
+    }
+
+    /// The days in the coming week that fall on the given weekdays (1 = Sunday ... 7 = Saturday),
+    /// Monday first. The week starts today, so each weekday appears once, and a swim planned
+    /// from it is for that day's next occurrence.
+    func days(
+        onWeekdays weekdays: Set<Int>,
+        from now: Date,
+        calendar: Calendar = .current
+    ) -> [PoolDetailDay] {
+        let week = week(from: now, calendar: calendar)
+        return ScheduleFilter.weekOrder.compactMap { weekday in
+            guard weekdays.contains(weekday) else { return nil }
+            return week.first { calendar.component(.weekday, from: $0.date) == weekday }
+        }
+    }
+
     /// The next seven days starting today, with each day's slots, closures and notices.
     func week(from now: Date, calendar: Calendar = .current) -> [PoolDetailDay] {
         let today = calendar.startOfDay(for: now)

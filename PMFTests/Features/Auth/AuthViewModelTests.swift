@@ -10,7 +10,7 @@ import Testing
 /// Records every call and fails the ones the test asks it to.
 private final class FakeAuthService: AuthService, @unchecked Sendable {
     enum Call: Equatable {
-        case signUp(email: String, password: String, username: String)
+        case signUp(email: String, password: String)
         case verifySignUpCode(email: String, code: String)
         case resendSignUpCode(email: String)
         case signIn(email: String, password: String)
@@ -32,8 +32,8 @@ private final class FakeAuthService: AuthService, @unchecked Sendable {
 
     func states() -> AsyncStream<AuthState> { AsyncStream { $0.finish() } }
 
-    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome {
-        calls.append(.signUp(email: email, password: password, username: username))
+    func signUp(email: String, password: String) async throws -> SignUpOutcome {
+        calls.append(.signUp(email: email, password: password))
         return signUpOutcome
     }
 
@@ -88,15 +88,21 @@ struct AuthViewModelTests {
 
     private func makeModel(
         onNotice: @escaping (String) -> Void = { _ in },
+        onAccountConfirmed: @escaping () -> Void = {},
         finishCount: @escaping () -> Void = {}
     ) -> AuthViewModel {
         let start = clock
-        return AuthViewModel(auth: auth, now: { start }, onNotice: onNotice, onFinish: finishCount)
+        return AuthViewModel(
+            auth: auth,
+            now: { start },
+            onNotice: onNotice,
+            onAccountConfirmed: onAccountConfirmed,
+            onFinish: finishCount
+        )
     }
 
     private func fillSignUp(_ model: AuthViewModel) {
         model.email = " Swimmer@Example.com "
-        model.username = "Lane_Swimmer"
         model.password = "longenough"
     }
 
@@ -109,7 +115,7 @@ struct AuthViewModelTests {
         fillSignUp(model)
         #expect(model.canSignUp)
 
-        model.username = "x"
+        model.password = "short"
         #expect(!model.canSignUp)
     }
 
@@ -120,7 +126,7 @@ struct AuthViewModelTests {
         await model.signUp()
 
         #expect(auth.calls == [
-            .signUp(email: "swimmer@example.com", password: "longenough", username: "lane_swimmer"),
+            .signUp(email: "swimmer@example.com", password: "longenough"),
         ])
         #expect(model.path == [.confirmEmail])
         #expect(model.resendSecondsLeft(at: clock) == 60)
@@ -129,12 +135,14 @@ struct AuthViewModelTests {
     @Test func signUpWithoutConfirmationFinishes() async {
         auth.signUpOutcome = .signedIn
         var finished = false
-        let model = makeModel { finished = true }
+        var confirmed = false
+        let model = makeModel(onAccountConfirmed: { confirmed = true }, finishCount: { finished = true })
         fillSignUp(model)
 
         await model.signUp()
 
         #expect(finished)
+        #expect(confirmed)
         #expect(model.path.isEmpty)
     }
 
@@ -169,6 +177,43 @@ struct AuthViewModelTests {
 
         #expect(auth.calls == [.verifySignUpCode(email: "swimmer@example.com", code: "12345678")])
         #expect(finished)
+    }
+
+    @Test func confirmedEmailStartsOnboardingBeforeTheFlowCloses() async {
+        var events: [String] = []
+        let model = makeModel(
+            onAccountConfirmed: { events.append("confirmed") },
+            finishCount: { events.append("finished") }
+        )
+        model.email = "swimmer@example.com"
+        model.code = "12345678"
+
+        await model.confirmEmail()
+
+        #expect(events == ["confirmed", "finished"])
+    }
+
+    @Test func wrongCodeDoesNotStartOnboarding() async {
+        auth.verifyError = .invalidOrExpiredCode
+        var confirmed = false
+        let model = makeModel(onAccountConfirmed: { confirmed = true })
+        model.email = "swimmer@example.com"
+        model.code = "00000000"
+
+        await model.confirmEmail()
+
+        #expect(!confirmed)
+    }
+
+    @Test func loggingInDoesNotStartOnboarding() async {
+        var confirmed = false
+        let model = makeModel(onAccountConfirmed: { confirmed = true })
+        model.email = "swimmer@example.com"
+        model.password = "secret"
+
+        await model.logIn()
+
+        #expect(!confirmed)
     }
 
     @Test func wrongCodeShowsAMessageAndStays() async {

@@ -14,7 +14,7 @@ nonisolated struct PreviewAuthService: AuthService {
         AsyncStream { $0.yield(.signedOut) }
     }
 
-    func signUp(email: String, password: String, username: String) async throws -> SignUpOutcome {
+    func signUp(email: String, password: String) async throws -> SignUpOutcome {
         try await pause()
         return .needsEmailCode
     }

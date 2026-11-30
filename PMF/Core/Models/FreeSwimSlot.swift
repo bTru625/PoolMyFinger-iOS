@@ -14,4 +14,7 @@ struct FreeSwimSlot: Hashable, Sendable {
     var endMinutes: Int
     /// Swimmer type when the data has it. nil is treated as all ages when filtering.
     var audience: SwimmerType?
+    /// The backend's slot id (stable across imports). Plan a swim needs it to ask for the
+    /// slot's plannable dates and to save a swim. nil for slots made by hand (tests, previews).
+    var backendID: Int? = nil
 }

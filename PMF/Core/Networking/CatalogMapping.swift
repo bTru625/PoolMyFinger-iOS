@@ -84,7 +84,10 @@ enum CatalogMapping {
               let end = WireFormat.minutes(fromTime: dto.endTime),
               end > start
         else { return nil }
-        return FreeSwimSlot(dayOfWeek: day, startMinutes: start, endMinutes: end, audience: swimmerType(dto.audience))
+        return FreeSwimSlot(
+            dayOfWeek: day, startMinutes: start, endMinutes: end,
+            audience: swimmerType(dto.audience), backendID: dto.id
+        )
     }
 
     /// The app's swimmer type for a contract audience. "children", "lane_swimming" and "other"

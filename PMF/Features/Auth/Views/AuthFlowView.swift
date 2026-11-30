@@ -18,10 +18,16 @@ struct AuthFlowView: View {
         start: Start,
         auth: any AuthService,
         onNotice: @escaping (String) -> Void = { _ in },
+        onAccountConfirmed: @escaping () -> Void = {},
         onFinish: @escaping () -> Void
     ) {
         self.start = start
-        _model = State(initialValue: AuthViewModel(auth: auth, onNotice: onNotice, onFinish: onFinish))
+        _model = State(initialValue: AuthViewModel(
+            auth: auth,
+            onNotice: onNotice,
+            onAccountConfirmed: onAccountConfirmed,
+            onFinish: onFinish
+        ))
     }
 
     var body: some View {

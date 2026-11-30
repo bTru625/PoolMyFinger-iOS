@@ -33,15 +33,27 @@ final class AppSession {
     var mode: Mode
     /// The signed-in account, `nil` for guests.
     private(set) var user: AuthUser?
+    /// A new account that hasn't finished onboarding. True from the moment its email is
+    /// confirmed until `finishOnboarding()`, also after the app is closed and reopened (the
+    /// account's id is kept in `defaults`). RootView shows onboarding while it is true.
+    private(set) var needsOnboarding = false
     /// Set to show the sign-in flow over the tabs; RootView clears it when the flow ends.
     var authPrompt: AuthPrompt?
     /// The service `follow(_:)` listens to, kept so features can sign out through the
     /// session instead of reaching into the Auth feature.
     @ObservationIgnored private var auth: (any AuthService)?
+    private let defaults: UserDefaults
+    /// Onboarding was asked for before Supabase reported who signed in; `apply(_:)` then keeps
+    /// the account's id once it arrives.
+    @ObservationIgnored private var onboardingRequested = false
+
+    /// Where the id of the account that still has to finish onboarding is kept.
+    static let pendingOnboardingKey = "pendingOnboardingUserID"
 
     /// The app starts in `.restoring`; previews pick the mode they show.
-    init(mode: Mode = .signedIn) {
+    init(mode: Mode = .signedIn, defaults: UserDefaults = .standard) {
         self.mode = mode
+        self.defaults = defaults
     }
 
     var isSignedIn: Bool { mode == .signedIn }
@@ -56,14 +68,39 @@ final class AppSession {
         try await auth?.signOut()
     }
 
+    /// A new account's email was just confirmed: onboarding starts now, and again at the next
+    /// launch if it isn't finished. Accounts that already exist never see it.
+    func beginOnboarding() {
+        needsOnboarding = true
+        if let user {
+            defaults.set(user.id.uuidString, forKey: Self.pendingOnboardingKey)
+        } else {
+            onboardingRequested = true
+        }
+    }
+
+    /// The last onboarding page is done (connected or skipped).
+    func finishOnboarding() {
+        needsOnboarding = false
+        onboardingRequested = false
+        defaults.removeObject(forKey: Self.pendingOnboardingKey)
+    }
+
     func apply(_ state: AuthState) {
         switch state {
         case .signedOut:
             user = nil
             mode = .guest
+            needsOnboarding = false
+            onboardingRequested = false
         case .signedIn(let account):
             user = account
             mode = .signedIn
+            if onboardingRequested {
+                onboardingRequested = false
+                defaults.set(account.id.uuidString, forKey: Self.pendingOnboardingKey)
+            }
+            needsOnboarding = defaults.string(forKey: Self.pendingOnboardingKey) == account.id.uuidString
         }
     }
 
