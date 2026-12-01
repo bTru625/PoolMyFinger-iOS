@@ -2,9 +2,9 @@
 //  Endpoint+SwimBuddies.swift
 //  PMF
 //
-//  Swim Buddy connections (CLAUDE.md sections 7.7 and 8, item 2). The backend has no routes
-//  for these yet: these shapes follow the draft contract (backend docs/contract/api-contract.md). Errors are
-//  FastAPI's `{"detail": "<code>"}` with the codes listed in `APISwimBuddyRepository`.
+//  Swim Buddy connections (CLAUDE.md sections 7.7 and 8, item 2; backend
+//  docs/contract/api-contract.md, "Swim Buddies"). Errors come in the backend's envelope, with
+//  the codes listed in `APISwimBuddyRepository`.
 //
 
 import Foundation
@@ -13,7 +13,8 @@ import Foundation
 /// turns requester / addressee into incoming / outgoing, and leaves out requests the user
 /// declined.
 nonisolated struct SwimBuddyDTO: Decodable, Sendable, Equatable {
-    let id: Int
+    /// The connection (made by the backend).
+    let id: UUID
     /// The other user's username.
     let username: String
     let displayName: String?
@@ -33,25 +34,31 @@ nonisolated extension Endpoint where Response == [SwimBuddyDTO] {
 }
 
 nonisolated extension Endpoint where Response == SwimBuddyDTO {
-    /// POST /me/buddies {"username": "..."} → 201 with the new pending_outgoing request.
+    /// POST /me/buddies {"username": "..."} → the new pending_outgoing request, or the
+    /// accepted connection when they had already asked the user.
     static func sendBuddyRequest(username: String) throws -> Endpoint {
         try .json(.post, "me/buddies", body: BuddyRequestBody(username: username))
     }
 
     /// POST /me/buddies/{id}/accept → the accepted connection.
-    static func acceptBuddy(id: Int) -> Endpoint {
-        Endpoint(.post, "me/buddies/\(id)/accept")
+    static func acceptBuddy(id: UUID) -> Endpoint {
+        Endpoint(.post, "me/buddies/\(id.uuidString.lowercased())/accept")
     }
 }
 
 nonisolated extension Endpoint where Response == EmptyResponse {
     /// POST /me/buddies/{id}/decline or /block → 204. Only for an incoming request.
-    static func buddyAction(id: Int, _ action: String) -> Endpoint {
-        Endpoint(.post, "me/buddies/\(id)/\(action)")
+    static func buddyAction(id: UUID, _ action: String) -> Endpoint {
+        Endpoint(.post, "me/buddies/\(id.uuidString.lowercased())/\(action)")
     }
 
     /// DELETE /me/buddies/{id} → 204. Removes a buddy or cancels a sent request.
-    static func removeBuddy(id: Int) -> Endpoint {
-        Endpoint(.delete, "me/buddies/\(id)")
+    static func removeBuddy(id: UUID) -> Endpoint {
+        Endpoint(.delete, "me/buddies/\(id.uuidString.lowercased())")
+    }
+
+    /// DELETE /me/buddies/{id}/block → 204. Unblocks: the row is gone and either person can ask again.
+    static func unblockBuddy(id: UUID) -> Endpoint {
+        Endpoint(.delete, "me/buddies/\(id.uuidString.lowercased())/block")
     }
 }

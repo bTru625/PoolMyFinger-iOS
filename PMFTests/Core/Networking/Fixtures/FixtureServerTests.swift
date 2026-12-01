@@ -19,37 +19,42 @@ struct FixtureServerTests {
     @Test(arguments: [FixtureScenario.regular, .distanceGoal, .durationGoal, .newUser, .noGoal, .empty])
     func everyFixtureDecodes(scenario: FixtureScenario) async throws {
         let api = client(scenario)
-        _ = try await api.send(.pools)
+        _ = try await api.send(.pools())
+        _ = try await api.send(.pool(id: 1))
         _ = try await api.send(.myProfile)
-        _ = try await api.send(.mySwims)
-        _ = try await api.send(.myPlannedSwims)
+        _ = try await api.send(.mySwims())
+        _ = try await api.send(.myPlannedSwims())
         _ = try await api.send(.myGoal)
-        _ = try await api.send(.myCFlo)
+        _ = try await api.send(.myCFlo())
         _ = try await api.send(.myBuddies)
     }
 
     @Test func regularFixturesHaveData() async throws {
         let api = client()
-        #expect(try await api.send(.pools).count == 14)
-        #expect(try await api.send(.mySwims).count > 100)
-        #expect(try await api.send(.myPlannedSwims).count == 16)
+        #expect(try await api.send(.pools()).count == 14)
+        #expect(try await api.send(.pools()).allSatisfy { $0.days.count == 7 })
+        #expect(try await api.send(.mySwims()).items.count > 100)
+        #expect(try await api.send(.myPlannedSwims()).items.count == 15)
         #expect(try await api.send(.myGoal).goal?.type == "frequency")
         #expect(try await api.send(.myGoal).goal?.goalValue == 5)
-        #expect(try await api.send(.myCFlo).count == 30)
+        #expect(try await api.send(.myCFlo()).count == 30)
         #expect(try await api.send(.myBuddies).count == 4)
     }
 
     @Test func scenariosSwapFiles() async throws {
         #expect(try await client(.noGoal).send(.myGoal).goal == nil)
-        #expect(try await client(.noGoal).send(.mySwims).isEmpty)
+        #expect(try await client(.noGoal).send(.mySwims()).items.isEmpty)
         #expect(try await client(.distanceGoal).send(.myGoal).goal?.type == "distance_meters")
         #expect(try await client(.empty).send(.myBuddies).isEmpty)
     }
 
     @Test func poolByID() async throws {
         let api = client()
-        #expect(try await api.send(.pool(id: 1)).name == "Piscine Test Ville-Marie")
-        await #expect(throws: APIError.http(status: 404, detail: "Pool not found")) {
+        let detail = try await api.send(.pool(id: 1))
+        #expect(detail.pool.name == "Piscine Test Ville-Marie")
+        #expect(!detail.periods.isEmpty)
+        #expect(detail.upcoming.count == 1)
+        await #expect(throws: APIError.http(status: 404, code: "not_found", detail: "not_found")) {
             try await api.send(.pool(id: 999))
         }
     }
@@ -75,7 +80,7 @@ struct FixtureServerTests {
         #expect(try await repository.fetchSessions().isEmpty)
     }
 
-    @Test func newWorkoutStepsGetIDsAndKeepThem() async throws {
+    @Test func workoutStepsKeepTheAppsIDs() async throws {
         let repository = APIMySwimsRepository(client: client(.empty))
         let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 7)))
         let swim = SwimSession(
@@ -87,22 +92,24 @@ struct FixtureServerTests {
         )
 
         try await repository.saveSession(swim)
-        let stored = try #require(try await repository.fetchSessions().first)
-        guard case .set(let set) = stored.items.first else {
-            Issue.record("Expected a set")
-            return
-        }
-        #expect(WireID.int(set.id, .set) != nil)
-        #expect(set.items.allSatisfy { item in
-            switch item {
-            case .exercise(let exercise): WireID.int(exercise.id, .exercise) != nil
-            case .rest(let rest): WireID.int(rest.id, .rest) != nil
-            }
-        })
+        #expect(try await repository.fetchSessions().first == swim)
+    }
 
-        // Saved again, the steps keep the ids the server gave them.
-        try await repository.saveSession(stored)
-        #expect(try await repository.fetchSessions().first == stored)
+    @Test func theServerWorksOutTotals() async throws {
+        let api = client(.empty)
+        let id = UUID()
+        let body = SwimSaveDTO(
+            startedAt: Date(timeIntervalSinceNow: -3600), poolLengthMeters: 25,
+            workout: WorkoutDTO(items: [
+                WorkoutItemDTO(type: "exercise", id: UUID(), stroke: "front_crawl", distanceMeters: 100,
+                               durationSeconds: 120, repeatCount: 2, restAfterSeconds: 30),
+            ])
+        )
+        let stored = try await api.send(try .saveSwim(id: id, body))
+        // 2 × 100 m; 2 × 120 s plus the rest between them (the last rest ends the swim).
+        #expect(stored.totalMeters == 200)
+        #expect(stored.totalSeconds == 270)
+        #expect(stored.id == id)
     }
 
     @Test func otherPoolWithoutANameIsSavedAsNoPool() async throws {
@@ -138,7 +145,7 @@ struct FixtureServerTests {
     }
 
     @Test func unknownRouteIs404() async {
-        await #expect(throws: APIError.http(status: 404, detail: "Not Found")) {
+        await #expect(throws: APIError.http(status: 404, code: "Not Found", detail: "Not Found")) {
             try await client().send(Endpoint<EmptyResponse>(.get, "me/nothing-here"))
         }
     }

@@ -383,24 +383,22 @@ final class PlanSwimViewModel {
         let parts = parts
         do {
             if let swim = editing {
-                if swim.joinID == nil, parts.count == 1, parts[0].slotID == swim.slotID {
-                    // Same single session: only the times change.
+                if parts.map(\.slotID) == swim.slotIDs {
+                    // Same sessions: only the overall times change.
                     _ = try await repository.updateSwim(
                         id: swim.id,
                         startsAt: PlanSwimRules.time(startMinutes, on: date, calendar: calendar),
                         endsAt: PlanSwimRules.time(endMinutes, on: date, calendar: calendar)
                     )
                 } else {
-                    // Another session, or a joined swim: the new plan replaces the old one in
-                    // one step, so the sessions they share are free and nothing is lost if the
-                    // new plan is refused.
+                    // Other sessions: the new plan replaces the old swim (see
+                    // `APIPlannerRepository.replacingSwim`).
                     try await plan(parts, slotID: slotID, on: date, replacing: swim.id)
                 }
                 return "Swim updated"
             }
             if repeatsWeekly && canRepeat {
                 let swims = try await repository.planSeries(id: UUID(), firstDate: date, parts: parts)
-                // A joined repeat makes one planned swim per session; count swims, not parts.
                 let count = Set(swims.map { calendar.startOfDay(for: $0.startsAt) }).count
                 return count == 1 ? "Swim planned" : "\(count) swims planned"
             }

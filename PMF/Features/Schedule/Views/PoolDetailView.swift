@@ -289,6 +289,8 @@ struct PoolDetailView: View {
             text = "Changed hours: \(PMFTime.range(start: start, end: end))"
         case (.modified, _, _):
             text = "Hours changed"
+        case (.notice, _, _):
+            return exception.reason ?? "Check the City's page for this day"
         }
         if let reason = exception.reason, !reason.isEmpty {
             text += " (\(reason))"

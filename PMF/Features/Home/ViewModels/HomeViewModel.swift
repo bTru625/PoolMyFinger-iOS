@@ -64,14 +64,92 @@ final class HomeViewModel {
     var trackerTab: ConsistencyTab = .month
 
     private let repository: HomeRepository
+    private let noticesRepository: NoticesRepository
 
-    init(repository: HomeRepository = APIHomeRepository()) {
+    /// Swim invites waiting for an answer.
+    private(set) var invites: [SwimInvite] = []
+    /// Notices from the backend to show (unread, or a question not answered yet).
+    private(set) var notices: [AppNotice] = []
+    /// Why the last action on a notice, invite or swim failed; nil when it worked.
+    var actionError: String?
+
+    init(repository: HomeRepository = APIHomeRepository(), notices: NoticesRepository = APINoticesRepository()) {
         self.repository = repository
+        self.noticesRepository = notices
     }
 
     func load() async {
         dashboard = (try? await repository.fetchDashboard()) ?? .empty
+        if let fetched = try? await noticesRepository.fetchNotices() {
+            invites = fetched.invites
+            notices = fetched.notices
+        }
         hasLoaded = true
+    }
+
+    // MARK: Notices, invites and planned swims
+
+    func accept(_ invite: SwimInvite) async {
+        await perform { try await self.noticesRepository.acceptInvite(invite.id) }
+    }
+
+    func decline(_ invite: SwimInvite) async {
+        await perform { try await self.noticesRepository.declineInvite(invite.id) }
+    }
+
+    /// Marks an information notice as read.
+    func dismiss(_ notice: AppNotice) async {
+        await perform { try await self.noticesRepository.markRead([notice.id]) }
+    }
+
+    /// Answers a calendar notice. Each answer also marks it read.
+    func answer(_ notice: AppNotice, with answer: CalendarNoticeAnswer) async {
+        guard let swimID = notice.swimID else { return }
+        await perform {
+            switch answer {
+            case .putBack: try await self.noticesRepository.restoreEvent(swimID: swimID)
+            case .keepOff: try await self.noticesRepository.dismissEvent(swimID: swimID)
+            case .cancelSwim: try await self.noticesRepository.cancelSwim(swimID, scope: .this)
+            }
+            try await self.noticesRepository.markRead([notice.id])
+        }
+    }
+
+    func cancel(_ swim: ScheduledSwim, scope: PlannedSwimDeleteScope) async {
+        await perform { try await self.noticesRepository.cancelSwim(swim.id, scope: scope) }
+    }
+
+    func buddiesToInvite() async -> [SwimBuddy] {
+        (try? await noticesRepository.fetchBuddies()) ?? []
+    }
+
+    func invite(_ buddyIDs: [UUID], to swim: ScheduledSwim) async -> Bool {
+        do {
+            try await noticesRepository.invite(buddyIDs, to: swim.id)
+            return true
+        } catch {
+            actionError = Self.message(for: error)
+            return false
+        }
+    }
+
+    private func perform(_ work: @escaping () async throws -> Void) async {
+        do {
+            try await work()
+            actionError = nil
+        } catch {
+            actionError = Self.message(for: error)
+        }
+        await load()
+    }
+
+    static func message(for error: Error) -> String {
+        switch (error as? APIError)?.code {
+        case "invite_no_longer_available": "This invite is no longer available."
+        case "not_buddies": "You can only invite your Swim Buddies."
+        case "calendar_not_connected", "calendar_needs_reconnect": "Reconnect Google Calendar in Profile, then try again."
+        default: (error as? APIError)?.message ?? "Something went wrong. Try again in a moment."
+        }
     }
 
     var hasGoal: Bool { dashboard.hasGoal }

@@ -11,6 +11,9 @@ struct ScheduleException: Identifiable, Hashable, Sendable {
     enum Kind: String, Hashable, Sendable {
         case closed
         case modified
+        /// A City notice about the day or a session (a partial closure, say) that doesn't
+        /// stop it: shown as text, never closes anything.
+        case notice
     }
 
     let id: UUID

@@ -12,8 +12,10 @@ nonisolated enum APIError: Error, Equatable, Sendable {
     /// The backend refused the access token, even after refreshing it once.
     case unauthorized
     case offline
-    /// Any other non-2xx answer. `detail` is FastAPI's error text when it sent one.
-    case http(status: Int, detail: String?)
+    /// Any other non-2xx answer, from the backend's error envelope
+    /// (`{"code", "detail", "data", "fields"}`, contract section 1). `code` is what the app
+    /// branches on; `detail` is the backend's English fallback.
+    case http(status: Int, code: String?, detail: String?)
     /// The answer wasn't the JSON the endpoint expects (app and backend disagree).
     case decoding(String)
     case transport(String)
@@ -24,13 +26,25 @@ nonisolated enum APIError: Error, Equatable, Sendable {
             "Log in again to continue."
         case .offline:
             "You're offline. Connect to the internet and try again."
-        case .http(let status, _) where status >= 500:
+        case .http(let status, _, _) where status >= 500:
             "Pool My Finger is having trouble right now. Try again in a moment."
-        case .http(_, let detail):
+        case .http(_, _, let detail):
             detail ?? "Something went wrong. Try again in a moment."
         case .decoding, .transport:
             "Something went wrong. Try again in a moment."
         }
+    }
+
+    /// The contract's error code (`already_buddies`, `profile_missing` ...), when the backend sent one.
+    var code: String? {
+        if case .http(_, let code, _) = self { return code }
+        return nil
+    }
+
+    /// The HTTP status of a backend refusal; nil for errors that never reached the backend.
+    var status: Int? {
+        if case .http(let status, _, _) = self { return status }
+        return nil
     }
 }
 

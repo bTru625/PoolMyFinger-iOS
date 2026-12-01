@@ -82,7 +82,6 @@ struct SwimBuddiesViewModelTests {
         ("test_swimmer", .cannotAddYourself),
         ("test_ana", .alreadyBuddies),
         ("test_dev", .requestAlreadySent),
-        ("test_chloe", .requestPendingFromThem),
     ])
     func sendRequestReportsProblems(username: String, expected: SwimBuddyError) async {
         let viewModel = await loadedViewModel()
@@ -90,6 +89,14 @@ struct SwimBuddiesViewModelTests {
         await #expect(throws: expected) {
             try await viewModel.sendRequest(to: username)
         }
+    }
+
+    @Test func askingSomeoneWhoAlreadyAskedAccepts() async throws {
+        let viewModel = await loadedViewModel()
+
+        let buddy = try await viewModel.sendRequest(to: "test_chloe")
+
+        #expect(buddy.status == .accepted)
     }
 
     @Test func sendRequestStopsAtDailyLimit() async throws {

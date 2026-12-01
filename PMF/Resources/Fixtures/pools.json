@@ -54,7 +54,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9039,
@@ -69,7 +70,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9035,
@@ -84,7 +86,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9040,
@@ -99,7 +102,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9036,
@@ -114,7 +118,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9041,
@@ -129,7 +134,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9037,
@@ -144,7 +150,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9042,
@@ -159,7 +166,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9038,
@@ -174,7 +182,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9043,
@@ -189,14 +198,15 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9044,
             "weekday": "saturday",
             "start_time": "08:00:00",
             "end_time": "09:00:00",
-            "audience": "lane_swimming",
+            "audience": "everyone",
             "audience_label": "Longueurs (couloirs)",
             "min_age": null,
             "max_age": null,
@@ -204,12 +214,247 @@
             "cancelled_on": null,
             "lane_count": 4,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "yes"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9034,
+            "start_time": "06:30:00",
+            "end_time": "08:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9039,
+            "start_time": "20:00:00",
+            "end_time": "21:30:00",
+            "audience": "seniors",
+            "lanes": "unknown",
+            "audience_label": "Aînés",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9035,
+            "start_time": "06:30:00",
+            "end_time": "08:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9040,
+            "start_time": "20:00:00",
+            "end_time": "21:30:00",
+            "audience": "seniors",
+            "lanes": "unknown",
+            "audience_label": "Aînés",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9036,
+            "start_time": "06:30:00",
+            "end_time": "08:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9041,
+            "start_time": "20:00:00",
+            "end_time": "21:30:00",
+            "audience": "seniors",
+            "lanes": "unknown",
+            "audience_label": "Aînés",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9037,
+            "start_time": "06:30:00",
+            "end_time": "08:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9042,
+            "start_time": "20:00:00",
+            "end_time": "21:30:00",
+            "audience": "seniors",
+            "lanes": "unknown",
+            "audience_label": "Aînés",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9038,
+            "start_time": "06:30:00",
+            "end_time": "08:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9043,
+            "start_time": "20:00:00",
+            "end_time": "21:30:00",
+            "audience": "seniors",
+            "lanes": "unknown",
+            "audience_label": "Aînés",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9044,
+            "start_time": "08:00:00",
+            "end_time": "09:00:00",
+            "audience": "everyone",
+            "lanes": "yes",
+            "audience_label": "Longueurs (couloirs)",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": 4,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 8,
@@ -249,7 +494,59 @@
       }
     ],
     "periods": [],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": true,
+        "notice": "Fermée pour rénovations jusqu'au printemps 2027 (test).",
+        "sessions": []
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": true,
+        "notice": "Fermée pour rénovations jusqu'au printemps 2027 (test).",
+        "sessions": []
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": true,
+        "notice": "Fermée pour rénovations jusqu'au printemps 2027 (test).",
+        "sessions": []
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": true,
+        "notice": "Fermée pour rénovations jusqu'au printemps 2027 (test).",
+        "sessions": []
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": true,
+        "notice": "Fermée pour rénovations jusqu'au printemps 2027 (test).",
+        "sessions": []
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": true,
+        "notice": "Fermée pour rénovations jusqu'au printemps 2027 (test).",
+        "sessions": []
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": true,
+        "notice": "Fermée pour rénovations jusqu'au printemps 2027 (test).",
+        "sessions": []
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 9,
@@ -306,7 +603,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9092,
@@ -321,7 +619,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9086,
@@ -336,7 +635,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9093,
@@ -351,7 +651,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9087,
@@ -366,7 +667,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9094,
@@ -381,7 +683,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9088,
@@ -396,7 +699,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9095,
@@ -411,7 +715,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9089,
@@ -426,7 +731,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9096,
@@ -441,7 +747,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9090,
@@ -456,7 +763,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9097,
@@ -471,7 +779,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9091,
@@ -486,7 +795,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9098,
@@ -501,7 +811,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
@@ -515,7 +826,290 @@
         "possibly_stale": false,
         "needs_review": false
       }
-    ]
+    ],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9085,
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9092,
+            "start_time": "15:30:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9086,
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9093,
+            "start_time": "15:30:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9087,
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9094,
+            "start_time": "15:30:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9088,
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9095,
+            "start_time": "15:30:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9089,
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9096,
+            "start_time": "15:30:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9090,
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9097,
+            "start_time": "15:30:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9091,
+            "start_time": "09:00:00",
+            "end_time": "10:00:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9098,
+            "start_time": "15:30:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 11,
@@ -572,7 +1166,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9045,
@@ -587,12 +1182,99 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9046,
+            "start_time": "10:00:00",
+            "end_time": "11:00:00",
+            "audience": "children",
+            "lanes": "unknown",
+            "audience_label": "Enfants 6-12 ans",
+            "min_age": 6,
+            "max_age": 12,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9045,
+            "start_time": "13:00:00",
+            "end_time": "15:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 10,
@@ -649,7 +1331,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9099,
@@ -664,7 +1347,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9100,
@@ -679,7 +1363,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9101,
@@ -694,7 +1379,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9102,
@@ -709,7 +1395,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9103,
@@ -724,7 +1411,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9104,
@@ -739,12 +1427,184 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9105,
+            "start_time": "08:00:00",
+            "end_time": "09:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9099,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9100,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9101,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9102,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9103,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9104,
+            "start_time": "08:00:00",
+            "end_time": "09:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 13,
@@ -801,7 +1661,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9107,
@@ -816,7 +1677,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9108,
@@ -831,7 +1693,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9109,
@@ -846,7 +1709,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9110,
@@ -861,7 +1725,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9111,
@@ -876,7 +1741,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9112,
@@ -891,12 +1757,184 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9106,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9107,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9108,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9109,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9110,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9111,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9112,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 14,
@@ -953,7 +1991,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9114,
@@ -968,7 +2007,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9115,
@@ -983,7 +2023,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9116,
@@ -998,7 +2039,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9117,
@@ -1013,7 +2055,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9118,
@@ -1028,7 +2071,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9119,
@@ -1043,12 +2087,184 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9113,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9114,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9115,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9116,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9117,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9118,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9119,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 2,
@@ -1105,7 +2321,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9062,
@@ -1120,12 +2337,99 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9063,
+            "start_time": "10:00:00",
+            "end_time": "11:30:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9062,
+            "start_time": "10:00:00",
+            "end_time": "11:30:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 3,
@@ -1182,7 +2486,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9065,
@@ -1197,7 +2502,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9066,
@@ -1212,7 +2518,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9067,
@@ -1227,7 +2534,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9068,
@@ -1242,7 +2550,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9069,
@@ -1257,7 +2566,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9070,
@@ -1272,12 +2582,184 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9064,
+            "start_time": "13:00:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9065,
+            "start_time": "13:00:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9066,
+            "start_time": "13:00:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9067,
+            "start_time": "13:00:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9068,
+            "start_time": "13:00:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9069,
+            "start_time": "13:00:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9070,
+            "start_time": "13:00:00",
+            "end_time": "17:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 12,
@@ -1334,7 +2816,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9048,
@@ -1349,7 +2832,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9049,
@@ -1364,7 +2848,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9050,
@@ -1379,7 +2864,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9051,
@@ -1394,7 +2880,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9054,
@@ -1409,7 +2896,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9052,
@@ -1424,7 +2912,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9053,
@@ -1439,12 +2928,200 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9047,
+            "start_time": "21:00:00",
+            "end_time": "22:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9048,
+            "start_time": "21:00:00",
+            "end_time": "22:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9049,
+            "start_time": "21:00:00",
+            "end_time": "22:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9050,
+            "start_time": "21:00:00",
+            "end_time": "22:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9051,
+            "start_time": "21:00:00",
+            "end_time": "22:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9054,
+            "start_time": "06:00:00",
+            "end_time": "07:00:00",
+            "audience": "other",
+            "lanes": "unknown",
+            "audience_label": "Aquaforme (test)",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9052,
+            "start_time": "21:00:00",
+            "end_time": "22:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9053,
+            "start_time": "21:00:00",
+            "end_time": "22:00:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 7,
@@ -1501,7 +3178,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9083,
@@ -1516,7 +3194,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9081,
@@ -1531,7 +3210,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9084,
@@ -1546,7 +3226,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9082,
@@ -1561,12 +3242,150 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9080,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9083,
+            "start_time": "19:00:00",
+            "end_time": "20:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9081,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9084,
+            "start_time": "19:00:00",
+            "end_time": "20:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9082,
+            "start_time": "12:00:00",
+            "end_time": "13:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": []
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 6,
@@ -1623,7 +3442,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9071,
@@ -1638,7 +3458,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9072,
@@ -1653,7 +3474,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9073,
@@ -1668,7 +3490,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9074,
@@ -1683,7 +3506,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9075,
@@ -1698,7 +3522,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9076,
@@ -1713,7 +3538,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9078,
@@ -1728,7 +3554,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9077,
@@ -1743,12 +3570,216 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
     ],
-    "notes": []
+    "notes": [],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9079,
+            "start_time": "14:00:00",
+            "end_time": "15:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9071,
+            "start_time": "15:00:00",
+            "end_time": "16:15:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9072,
+            "start_time": "15:00:00",
+            "end_time": "16:15:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9073,
+            "start_time": "15:00:00",
+            "end_time": "16:15:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9074,
+            "start_time": "15:00:00",
+            "end_time": "16:15:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9075,
+            "start_time": "15:00:00",
+            "end_time": "16:15:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9076,
+            "start_time": "15:00:00",
+            "end_time": "16:15:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9078,
+            "start_time": "14:00:00",
+            "end_time": "15:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9077,
+            "start_time": "15:00:00",
+            "end_time": "16:15:00",
+            "audience": "families",
+            "lanes": "unknown",
+            "audience_label": "Familles",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   },
   {
     "id": 1,
@@ -1821,7 +3852,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9008,
@@ -1836,7 +3868,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9002,
@@ -1851,7 +3884,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9009,
@@ -1866,7 +3900,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9003,
@@ -1881,7 +3916,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9010,
@@ -1896,7 +3932,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9004,
@@ -1911,7 +3948,8 @@
             "cancelled_on": "2026-11-25",
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9011,
@@ -1926,7 +3964,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9005,
@@ -1941,7 +3980,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9012,
@@ -1956,7 +3996,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9006,
@@ -1971,7 +4012,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9013,
@@ -1986,7 +4028,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9007,
@@ -2001,7 +4044,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9014,
@@ -2016,7 +4060,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       },
@@ -2040,7 +4085,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9056,
@@ -2055,7 +4101,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9057,
@@ -2070,7 +4117,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9058,
@@ -2085,7 +4133,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9059,
@@ -2100,7 +4149,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9060,
@@ -2115,7 +4165,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9061,
@@ -2130,7 +4181,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           }
         ]
       }
@@ -2151,6 +4203,262 @@
         "language": "fr",
         "possibly_stale": false,
         "needs_review": false
+      }
+    ],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9001,
+            "start_time": "12:00:00",
+            "end_time": "13:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9008,
+            "start_time": "17:00:00",
+            "end_time": "18:25:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": true,
+        "notice": null,
+        "sessions": []
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9003,
+            "start_time": "12:00:00",
+            "end_time": "13:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9010,
+            "start_time": "17:00:00",
+            "end_time": "18:25:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9004,
+            "start_time": "12:00:00",
+            "end_time": "13:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "cancelled",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9011,
+            "start_time": "17:00:00",
+            "end_time": "18:25:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9005,
+            "start_time": "12:00:00",
+            "end_time": "13:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9012,
+            "start_time": "17:00:00",
+            "end_time": "18:25:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9006,
+            "start_time": "12:00:00",
+            "end_time": "13:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9013,
+            "start_time": "17:00:00",
+            "end_time": "18:25:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9007,
+            "start_time": "12:00:00",
+            "end_time": "13:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9014,
+            "start_time": "17:00:00",
+            "end_time": "18:25:00",
+            "audience": "adults",
+            "lanes": "unknown",
+            "audience_label": "Adultes",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": [
+      {
+        "date": "2026-12-02",
+        "state": "pool_closed",
+        "notice": "Fermé pour entretien (test)"
       }
     ]
   },
@@ -2209,7 +4517,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9027,
@@ -2224,7 +4533,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": "Deux couloirs fermés pour entretien (test)."
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "lanes": "unknown"
           },
           {
             "id": 9015,
@@ -2239,7 +4549,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9021,
@@ -2254,7 +4565,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9028,
@@ -2269,7 +4581,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": "Deux couloirs fermés pour entretien (test)."
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "lanes": "unknown"
           },
           {
             "id": 9016,
@@ -2284,7 +4597,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9022,
@@ -2299,7 +4613,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9029,
@@ -2314,7 +4629,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": "Deux couloirs fermés pour entretien (test)."
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "lanes": "unknown"
           },
           {
             "id": 9017,
@@ -2329,7 +4645,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9023,
@@ -2344,7 +4661,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9030,
@@ -2359,7 +4677,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": "Deux couloirs fermés pour entretien (test)."
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "lanes": "unknown"
           },
           {
             "id": 9018,
@@ -2374,7 +4693,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9024,
@@ -2389,7 +4709,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9031,
@@ -2404,7 +4725,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": "Deux couloirs fermés pour entretien (test)."
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "lanes": "unknown"
           },
           {
             "id": 9019,
@@ -2419,7 +4741,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9025,
@@ -2434,7 +4757,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9032,
@@ -2449,7 +4773,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": "Deux couloirs fermés pour entretien (test)."
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "lanes": "unknown"
           },
           {
             "id": 9026,
@@ -2464,7 +4789,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": null
+            "notice": null,
+            "lanes": "unknown"
           },
           {
             "id": 9033,
@@ -2479,7 +4805,8 @@
             "cancelled_on": null,
             "lane_count": null,
             "source": "page",
-            "notice": "Deux couloirs fermés pour entretien (test)."
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "lanes": "unknown"
           }
         ]
       }
@@ -2493,6 +4820,369 @@
         "possibly_stale": false,
         "needs_review": false
       }
-    ]
+    ],
+    "days": [
+      {
+        "date": "2026-11-22",
+        "weekday": "sunday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9020,
+            "start_time": "11:00:00",
+            "end_time": "14:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9027,
+            "start_time": "18:00:00",
+            "end_time": "21:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "weekday": "monday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9015,
+            "start_time": "07:00:00",
+            "end_time": "08:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9021,
+            "start_time": "11:00:00",
+            "end_time": "14:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9028,
+            "start_time": "18:00:00",
+            "end_time": "21:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "weekday": "tuesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9016,
+            "start_time": "07:00:00",
+            "end_time": "08:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9022,
+            "start_time": "11:00:00",
+            "end_time": "14:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9029,
+            "start_time": "18:00:00",
+            "end_time": "21:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "weekday": "wednesday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9017,
+            "start_time": "07:00:00",
+            "end_time": "08:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9023,
+            "start_time": "11:00:00",
+            "end_time": "14:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9030,
+            "start_time": "18:00:00",
+            "end_time": "21:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "weekday": "thursday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9018,
+            "start_time": "07:00:00",
+            "end_time": "08:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9024,
+            "start_time": "11:00:00",
+            "end_time": "14:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9031,
+            "start_time": "18:00:00",
+            "end_time": "21:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "weekday": "friday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9019,
+            "start_time": "07:00:00",
+            "end_time": "08:30:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9025,
+            "start_time": "11:00:00",
+            "end_time": "14:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9032,
+            "start_time": "18:00:00",
+            "end_time": "21:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "weekday": "saturday",
+        "closed": false,
+        "notice": null,
+        "sessions": [
+          {
+            "slot_id": 9026,
+            "start_time": "11:00:00",
+            "end_time": "14:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": null,
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          },
+          {
+            "slot_id": 9033,
+            "start_time": "18:00:00",
+            "end_time": "21:00:00",
+            "audience": "everyone",
+            "lanes": "unknown",
+            "audience_label": "Pour tous",
+            "min_age": null,
+            "max_age": null,
+            "lane_count": null,
+            "state": "on",
+            "notice": "Deux couloirs fermés pour entretien (test).",
+            "original_start_time": null,
+            "original_end_time": null,
+            "source": "page"
+          }
+        ]
+      }
+    ],
+    "upcoming": []
   }
 ]

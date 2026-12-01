@@ -108,10 +108,10 @@ enum PlanSwimRules {
             .map { slot in
                 let taken = planned.contains { swim in
                     swim.id != editing?.id
-                        // Every part of a joined swim being edited is its own session too.
+                        // Every session of a swim over back-to-back sessions is taken.
                         && (editing?.joinID == nil || swim.joinID != editing?.joinID)
                         && swim.status == .planned
-                        && swim.slotID == slot.backendID
+                        && (swim.slotIDs.isEmpty ? swim.slotID == slot.backendID : swim.slotIDs.contains { $0 == slot.backendID })
                         && calendar.isDate(swim.startsAt, inSameDayAs: day)
                 }
                 return PlanSlotChoice(

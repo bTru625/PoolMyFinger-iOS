@@ -13,6 +13,10 @@ struct UpcomingSwimsCard: View {
     let now: Date
     /// Opens the Plan a swim sheet to edit a swim (long press on its row). nil hides it.
     var onEdit: ((ScheduledSwim) -> Void)? = nil
+    /// Opens the invite sheet (H4). nil hides it.
+    var onInvite: ((ScheduledSwim) -> Void)? = nil
+    /// Cancels the swim, after asking (H3, H5). nil hides it.
+    var onCancel: ((ScheduledSwim, PlannedSwimDeleteScope) -> Void)? = nil
 
     /// Rows visible before the list scrolls.
     static let visibleRows = 3
@@ -118,9 +122,7 @@ struct UpcomingSwimsCard: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .contextMenu {
-            if let onEdit {
-                Button("Edit swim", systemImage: "pencil") { onEdit(swim) }
-            }
+            PlannedSwimMenuItems(swim: swim, actions: PlannedSwimActions(edit: onEdit, invite: onInvite, cancel: onCancel))
         }
     }
 }

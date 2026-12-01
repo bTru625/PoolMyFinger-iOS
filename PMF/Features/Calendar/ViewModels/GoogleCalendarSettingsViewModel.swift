@@ -73,8 +73,8 @@ final class GoogleCalendarSettingsViewModel {
     }
 
     static func message(for error: Error) -> String {
-        if case .http(_, let detail) = error as? APIError {
-            switch detail {
+        if case .http(_, let code, _) = error as? APIError {
+            switch code {
             case "missing_scopes": return "Allow Pool My Finger to manage its own calendar and see when you're busy, then try again."
             case "invalid_auth_code": return "Google didn't accept the sign-in. Try again."
             default: break

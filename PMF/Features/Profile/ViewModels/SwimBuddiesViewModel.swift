@@ -55,6 +55,8 @@ final class SwimBuddiesViewModel {
         let username = Self.normalizedUsername(rawUsername)
         guard !username.isEmpty else { throw SwimBuddyError.userNotFound }
         let request = try await repository.sendRequest(toUsername: username)
+        // Asking someone who had already asked accepts their request: that row changes.
+        buddies.removeAll { $0.id == request.id || $0.username == request.username }
         buddies.append(request)
         return request
     }

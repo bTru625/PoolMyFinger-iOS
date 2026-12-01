@@ -1,2709 +1,72 @@
 [
   {
-    "id": "9931b199-6702-5ec3-8612-a5edf7319208",
-    "started_at": "2025-10-01T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 1,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "936882e3-afb1-52f4-998b-eb4f1c92b850",
-    "started_at": "2025-11-01T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 2,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "67310c4a-425a-5cd3-b189-bd27d612ab9c",
-    "started_at": "2025-11-05T18:00:00-05:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 3,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "d1c9000c-e024-5305-876b-7b85483539ec",
-    "started_at": "2025-11-10T18:00:00-05:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 4,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "ca524792-f398-57a8-bc30-ca180c1082e6",
-    "started_at": "2025-11-12T18:00:00-05:00",
+    "id": "f14e3d4a-0be1-5d57-afb1-08a3ec03feeb",
+    "started_at": "2026-11-21T07:00:00-05:00",
     "pool_id": 5,
     "pool_name": "Piscine Test Villeray (nage en cours)",
     "other_pool_name": null,
     "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 5,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "597ae5ec-545d-535a-b607-23eb528e3caa",
-    "started_at": "2025-11-15T18:00:00-05:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 6,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "5a77b73a-d1e0-55da-b606-87c16cef9b50",
-    "started_at": "2025-11-19T18:00:00-05:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 7,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "47baa17d-9419-5602-8a32-7c13e18ba19f",
-    "started_at": "2025-11-21T18:00:00-05:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 8,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "0725f35f-8650-5e46-85e8-f2e6a34ae69d",
-    "started_at": "2025-11-22T18:00:00-05:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 9,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "6b015422-9724-544a-a82b-dbef9aaffd39",
-    "started_at": "2025-11-26T18:00:00-05:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 10,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "ff3b4d93-a80b-5fca-ba22-ee7c0257b6c9",
-    "started_at": "2025-11-27T18:00:00-05:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 11,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "6a75a31d-9d72-58b9-b9d5-5213e389aea1",
-    "started_at": "2025-11-29T18:00:00-05:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 12,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "77448d62-907e-5b36-bd6c-48f20a88a66a",
-    "started_at": "2025-12-03T18:00:00-05:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 13,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "2331462a-6802-5d6c-9f28-51bcba688029",
-    "started_at": "2025-12-14T18:00:00-05:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 14,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "8bb7cacf-fe2c-53ee-9685-8c2870b3ef2e",
-    "started_at": "2025-12-15T18:00:00-05:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 15,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "1e019b88-ca8a-5ec1-9ef8-5722c78fc342",
-    "started_at": "2025-12-16T18:00:00-05:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 16,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "345ba099-a1c9-5a8d-877f-b2cd96a00d14",
-    "started_at": "2025-12-17T18:00:00-05:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 17,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "69fbbf92-af4a-5220-af4d-5a237b119ef3",
-    "started_at": "2025-12-19T18:00:00-05:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 18,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "c28bb280-e056-5f32-bd9f-509f2614f5f6",
-    "started_at": "2025-12-25T18:00:00-05:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 19,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "a283d444-834e-50cd-9258-aff8c6bce35a",
-    "started_at": "2025-12-26T18:00:00-05:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 20,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "32883efa-37c3-5651-8f35-fd4aac9aee26",
-    "started_at": "2025-12-29T18:00:00-05:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 21,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "8c889aec-9106-5404-8a6d-86491271b4c3",
-    "started_at": "2025-12-31T18:00:00-05:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 22,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "f93e6a74-5e37-5c05-80a7-224ba87c475c",
-    "started_at": "2026-01-03T18:00:00-05:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 23,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "116d80b0-491b-5abc-8ef1-6fa196984bb7",
-    "started_at": "2026-01-05T18:00:00-05:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 24,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "1e0aa0c8-4904-5c5f-8cee-8d3d2e33a8f8",
-    "started_at": "2026-01-09T18:00:00-05:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 25,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "eb3a5f11-9578-5162-8a8b-7b35db351130",
-    "started_at": "2026-01-10T18:00:00-05:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 26,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "e8d26a58-dbfe-5862-8bac-b0ce595fc9fb",
-    "started_at": "2026-01-12T18:00:00-05:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 27,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "a6521aef-4b1b-5d0e-b13f-4ce2f1d9ecf1",
-    "started_at": "2026-01-17T18:00:00-05:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 28,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "b2b884ef-3259-5705-9fe4-dd7f892cce39",
-    "started_at": "2026-01-21T18:00:00-05:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 29,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "1c8b2be8-94ff-56b9-9ef9-092418beabd1",
-    "started_at": "2026-01-26T18:00:00-05:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 30,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "d58d3478-41f3-553f-b228-97686f5f2a30",
-    "started_at": "2026-01-30T18:00:00-05:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 31,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "0d00f380-fcb3-53f7-b9bf-79124d808a7c",
-    "started_at": "2026-02-04T18:00:00-05:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 32,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "1d77db8f-36ae-521d-b358-7a23c75cbb00",
-    "started_at": "2026-02-08T18:00:00-05:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 33,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "b124939e-ec47-5c20-a802-ad83021b709b",
-    "started_at": "2026-02-11T18:00:00-05:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 34,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "1377749b-53d2-5017-bc69-6c640ea35e53",
-    "started_at": "2026-02-18T18:00:00-05:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 35,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "417c1d94-9a81-53d6-abeb-b17df9447cdc",
-    "started_at": "2026-02-20T18:00:00-05:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 36,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "ce85f48a-4dbb-55b8-b467-beac1e8c64da",
-    "started_at": "2026-02-21T18:00:00-05:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 37,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "37be6a80-abea-5d1c-8309-793487fe2da4",
-    "started_at": "2026-02-23T18:00:00-05:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 38,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "708539f6-6d9e-580e-8e08-517618dfe08b",
-    "started_at": "2026-02-26T18:00:00-05:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 39,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "86bbce5f-fd67-5687-9cec-a47cef37c30f",
-    "started_at": "2026-02-28T18:00:00-05:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 40,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "2f1dcf43-519c-5226-9b6d-7b934744b976",
-    "started_at": "2026-03-02T18:00:00-05:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 41,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "710114b5-4580-56e5-a8b1-380fe06bac1e",
-    "started_at": "2026-03-06T18:00:00-05:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 42,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "ab7978ec-0fa3-539c-8e49-2b938710ce4e",
-    "started_at": "2026-03-07T18:00:00-05:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 43,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "a02dea97-37a8-5581-a2b2-752786b50b00",
-    "started_at": "2026-03-08T18:00:00-04:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 44,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "877066c8-7282-5fc7-9f5a-33965e776dde",
-    "started_at": "2026-03-14T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 45,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "df687078-0c78-55a3-b1fd-de0078ef0dd0",
-    "started_at": "2026-03-18T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 46,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "ceb16ef7-c9f1-572a-bf20-985cfff46b14",
-    "started_at": "2026-03-21T18:00:00-04:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 47,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "bfa8d6cd-6c5f-5442-a6ec-327a0f4d9043",
-    "started_at": "2026-03-25T18:00:00-04:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 48,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "9b529446-11b4-5720-98e9-eff20f724351",
-    "started_at": "2026-03-27T18:00:00-04:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 49,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "65adbb33-cb9f-5fe3-a5bc-0c83e470954c",
-    "started_at": "2026-03-28T18:00:00-04:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 50,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "c7a72930-7caf-5099-ac78-b347d8204e75",
-    "started_at": "2026-03-29T18:00:00-04:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 51,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "d01537b0-cfd8-57f7-8da0-a20641fb82bb",
-    "started_at": "2026-04-03T18:00:00-04:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 52,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "5b9abde7-146e-5636-93ea-35d956eeaeb7",
-    "started_at": "2026-04-04T18:00:00-04:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 53,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "166d189c-c1da-5911-b88a-35a8ce07f882",
-    "started_at": "2026-04-08T18:00:00-04:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 54,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "371e6309-9661-5936-88d6-4be6d19c4731",
-    "started_at": "2026-04-09T18:00:00-04:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 55,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "37653794-6989-5bf3-88d5-9498acc68dcd",
-    "started_at": "2026-04-10T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 56,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "cb26be5e-82fc-5ad2-acdc-8f9bbcbe2383",
-    "started_at": "2026-04-18T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 57,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "c6f88f26-82eb-5ff0-8222-cc9cb00f8134",
-    "started_at": "2026-04-22T18:00:00-04:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 58,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "3823dc82-bdb3-50b6-b263-8cb48baa2d2d",
-    "started_at": "2026-04-23T18:00:00-04:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 59,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "2e23595a-5b55-57e0-95ff-82ff9194e9ac",
-    "started_at": "2026-04-27T18:00:00-04:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 60,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "9c1699ac-2802-5e80-819a-e8ec6dec1991",
-    "started_at": "2026-05-04T18:00:00-04:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 61,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "08eba2fa-4140-5564-bcc9-69b5d445e434",
-    "started_at": "2026-05-09T18:00:00-04:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 62,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "cd05a4da-e4f7-59be-8580-a05af519ba52",
-    "started_at": "2026-05-18T18:00:00-04:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 63,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "7099b425-8b38-5212-9daf-41e81283b12a",
-    "started_at": "2026-05-24T18:00:00-04:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 64,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "b4d9e30e-09cd-57ea-9248-ad94fcb4f14c",
-    "started_at": "2026-06-02T18:00:00-04:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 65,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "3ec8c45e-74c9-5283-80e9-0c97d9593c93",
-    "started_at": "2026-06-03T18:00:00-04:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 66,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "cddb2a80-b607-58cb-800f-971c3e24f401",
-    "started_at": "2026-06-05T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 67,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "87dd034d-aebf-5f57-89ec-f98d9f3f846a",
-    "started_at": "2026-06-08T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 68,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "32dbcac5-ff82-5525-83d0-ff64b1bb6006",
-    "started_at": "2026-06-10T18:00:00-04:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 69,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "997d037c-80ca-56dd-b0fc-7bddbcff6b39",
-    "started_at": "2026-06-11T18:00:00-04:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 70,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "ce916c33-179e-58ba-81a0-085b922bd24b",
-    "started_at": "2026-06-12T18:00:00-04:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 71,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "884c21a7-d3a8-5daa-9670-27c53579c522",
-    "started_at": "2026-06-13T18:00:00-04:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 72,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "f43db142-4b86-55da-b7f3-27acfeff7aa6",
-    "started_at": "2026-06-14T18:00:00-04:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 73,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "7864bb2b-d767-564c-8bf6-ad1e05313525",
-    "started_at": "2026-06-15T18:00:00-04:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 74,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "44344cd5-a9e6-570c-8ddf-91a36608faa5",
-    "started_at": "2026-06-20T18:00:00-04:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 75,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "caa2ad86-5278-5385-ba06-482e5ad0b4b4",
-    "started_at": "2026-06-22T18:00:00-04:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 76,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "9e6c5a78-f029-58bd-a018-8277fc4aa84d",
-    "started_at": "2026-06-24T18:00:00-04:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 77,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "dce7f176-9cae-5556-8cb1-d8460fa7a6c1",
-    "started_at": "2026-06-28T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 78,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "e4f284c2-d7f2-5a68-8a77-03ecc487c78f",
-    "started_at": "2026-07-03T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 79,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "0dbe3836-e11f-56cf-a9b4-de9b9a9a023e",
-    "started_at": "2026-07-08T18:00:00-04:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 80,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "37fafc0b-519b-555e-823a-552b9d8df5df",
-    "started_at": "2026-07-10T18:00:00-04:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 81,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "c7fea797-3ba7-5a76-9219-02c9a90312ff",
-    "started_at": "2026-07-11T18:00:00-04:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 82,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "48a01a0d-5560-5a3d-8988-d141117065d5",
-    "started_at": "2026-07-13T18:00:00-04:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 83,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "878aeb6f-8c47-5bf7-83e2-aa969455dce2",
-    "started_at": "2026-07-14T18:00:00-04:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 84,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "8cb58d2b-28ea-5755-9aa9-4a40911fb874",
-    "started_at": "2026-07-15T18:00:00-04:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 85,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "b2de2acc-a868-5803-b526-dd909f877f10",
-    "started_at": "2026-07-16T18:00:00-04:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 86,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "8de975e1-b2a2-5c47-885f-68c3e5049fdf",
-    "started_at": "2026-07-17T18:00:00-04:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 87,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "0a81f792-6e87-544b-a213-f7a503d271e1",
-    "started_at": "2026-07-18T18:00:00-04:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 88,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "1869f5f6-605b-5096-8a74-5a2fa4ba0d77",
-    "started_at": "2026-07-20T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 89,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "4af93b2e-0bc9-59bd-9e19-446a58f4a0f7",
-    "started_at": "2026-07-22T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 90,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "d91bab28-014c-53ff-a0d6-dc9d8dac8cea",
-    "started_at": "2026-07-24T18:00:00-04:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 91,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "973ccd33-53b2-5de8-81a2-78ea81525303",
-    "started_at": "2026-07-25T18:00:00-04:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 92,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "9590a30b-82bb-5d52-aa8f-ff42ec92027b",
-    "started_at": "2026-08-04T18:00:00-04:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 93,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "0ab70c0c-1060-50c9-b682-39b872a3eb31",
-    "started_at": "2026-08-05T18:00:00-04:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 94,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "995c81a4-3d11-5022-ab7d-cccbc8fb13fe",
-    "started_at": "2026-08-09T18:00:00-04:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 95,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "995a82d5-3d61-510c-841e-e337e58bd1c1",
-    "started_at": "2026-08-10T18:00:00-04:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 96,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "73ee7c16-50d9-55b0-9598-ed3f2a7dc609",
-    "started_at": "2026-08-12T18:00:00-04:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 97,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "18c786e5-ac54-5d6c-8384-0b3d71be8391",
-    "started_at": "2026-08-15T18:00:00-04:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 98,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "edbc2772-925e-5c18-aa38-382871773ae6",
-    "started_at": "2026-08-17T18:00:00-04:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 99,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "213dc017-11e5-506a-b35c-16d95bc9d8aa",
-    "started_at": "2026-08-19T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 100,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "c5729584-27f4-578c-8f66-7e7f44251de4",
-    "started_at": "2026-08-21T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 101,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "9bfb65f3-39f9-5fed-a50b-da02adc4638f",
-    "started_at": "2026-08-24T18:00:00-04:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 102,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "9c870f57-6837-5297-88d3-d98cf08cbb88",
-    "started_at": "2026-08-29T18:00:00-04:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 103,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "79a7c0ed-c491-5644-8955-144f8b8979b3",
-    "started_at": "2026-08-30T18:00:00-04:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 104,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "178ec26f-ba40-50e1-beb8-2324f865d2ae",
-    "started_at": "2026-08-31T18:00:00-04:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 105,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "d6a6002c-3182-593d-a9d6-c381256b707d",
-    "started_at": "2026-09-07T18:00:00-04:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 106,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "609b31d7-2c65-5936-a7ff-254667532281",
-    "started_at": "2026-09-13T18:00:00-04:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 107,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "44dd4138-d76d-58ff-9fd4-18b8afa05927",
-    "started_at": "2026-09-19T18:00:00-04:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 108,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "bde587fc-aca1-5b61-af6b-0aa8d4623e32",
-    "started_at": "2026-09-21T18:00:00-04:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 109,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "ba33c4c4-6b96-5376-96ca-244ab3fc3977",
-    "started_at": "2026-09-23T18:00:00-04:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 110,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "2d5d601a-1876-52ee-affb-4624d51e60e6",
-    "started_at": "2026-09-28T18:00:00-04:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 111,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "a8415a50-28f2-5388-950f-1f8c93db5622",
-    "started_at": "2026-09-30T18:00:00-04:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 112,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "9833e939-3aed-56e6-9c82-08222ea358b1",
-    "started_at": "2026-10-11T18:00:00-04:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 113,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "3f3ee39b-f902-584f-9f1f-77b9d8b26a76",
-    "started_at": "2026-11-02T18:00:00-05:00",
-    "pool_id": 4,
-    "pool_name": "Aquacentre Test Côte-des-Neiges",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 114,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "2b23a377-3b88-5d90-b36f-81b753afe455",
-    "started_at": "2026-11-04T18:00:00-05:00",
-    "pool_id": 5,
-    "pool_name": "Piscine Test Villeray (nage en cours)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 115,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "323bf399-6e8b-5d74-9ac5-d700bd3e516a",
-    "started_at": "2026-11-06T18:00:00-05:00",
-    "pool_id": null,
-    "pool_name": null,
-    "other_pool_name": "Hotel pool (test)",
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 116,
-        "stroke": "mixed",
-        "distance_meters": 1350,
-        "duration_seconds": 2280,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "6a461260-e44d-534d-9a4e-ef4ba3b8bdc7",
-    "started_at": "2026-11-08T10:00:00-05:00",
-    "pool_id": 2,
-    "pool_name": "Piscine Test Plateau",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": 506,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 122,
-        "stroke": "mixed",
-        "distance_meters": 2000,
-        "duration_seconds": 3600,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "573f3dc6-a783-5fca-9373-a534215d7fd2",
-    "started_at": "2026-11-08T18:00:00-05:00",
-    "pool_id": 7,
-    "pool_name": "Piscine Test Sud-Ouest",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 117,
-        "stroke": "mixed",
-        "distance_meters": 1650,
-        "duration_seconds": 2760,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "b38ad643-cae7-519b-b64a-f42098bd351f",
-    "started_at": "2026-11-09T18:00:00-05:00",
-    "pool_id": 9,
-    "pool_name": "Piscine Test Anjou",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 118,
-        "stroke": "mixed",
-        "distance_meters": 1950,
-        "duration_seconds": 3240,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "870f0701-6409-572d-bce3-38334eb2751c",
-    "started_at": "2026-11-11T18:00:00-05:00",
-    "pool_id": 10,
-    "pool_name": "Piscine Test LaSalle",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 119,
-        "stroke": "mixed",
-        "distance_meters": 2250,
-        "duration_seconds": 3720,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "013db892-c421-5682-8742-10f1154750df",
-    "started_at": "2026-11-14T18:00:00-05:00",
-    "pool_id": 11,
-    "pool_name": "Piscine Test Hochelaga",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 120,
-        "stroke": "mixed",
-        "distance_meters": 2500,
-        "duration_seconds": 4200,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "15421b07-b6be-5155-ade7-438391e098f6",
-    "started_at": "2026-11-16T18:00:00-05:00",
-    "pool_id": 12,
-    "pool_name": "Piscine Test Saint-Laurent",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 121,
-        "stroke": "mixed",
-        "distance_meters": 1100,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
-    "id": "efad90ec-f995-5b71-a4cc-185b126e6a6c",
-    "started_at": "2026-11-19T13:00:00-05:00",
-    "pool_id": 3,
-    "pool_name": "Piscine Test Rosemont (extérieure)",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": 503,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 123,
-        "stroke": "mixed",
-        "distance_meters": 2000,
-        "duration_seconds": 3600,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
+    "notes": "Felt strong (test).",
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "1c96c8b0-bc6e-5bef-86d1-48abd462912d",
+          "stroke": "front_crawl",
+          "distance_meters": 400,
+          "duration_seconds": 480,
+          "rest_after_seconds": 60,
+          "repeat_count": 2
+        },
+        {
+          "type": "set",
+          "id": "79de41a7-d866-5543-97e3-a186e0657f11",
+          "rounds": 3,
+          "items": [
+            {
+              "type": "exercise",
+              "id": "2b9b0c5e-63d9-56fd-8007-5cce4cbad97c",
+              "stroke": "kick",
+              "distance_meters": 50,
+              "duration_seconds": 70,
+              "repeat_count": 1
+            },
+            {
+              "type": "rest",
+              "id": "18402afe-988b-5823-94da-74922d6deb6e",
+              "seconds": 20
+            },
+            {
+              "type": "exercise",
+              "id": "6940112d-55d9-545f-aae4-9c0fddb21213",
+              "stroke": "breaststroke",
+              "distance_meters": 100,
+              "duration_seconds": 130,
+              "repeat_count": 1
+            },
+            {
+              "type": "rest",
+              "id": "87127e27-154b-508e-ac7a-2a3663007269",
+              "seconds": 30
+            }
+          ]
+        },
+        {
+          "type": "exercise",
+          "id": "6f71b78f-a821-58f1-9805-32058531e022",
+          "stroke": "backstroke",
+          "distance_meters": 200,
+          "duration_seconds": 260,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1450,
+    "total_seconds": 2090,
+    "updated_at": "2026-11-21T07:00:00-05:00"
   },
   {
     "id": "92ba4179-101c-5675-a624-272eb9b4fe95",
@@ -2715,91 +78,3350 @@
     "notes": null,
     "is_health_kit": true,
     "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 131,
-        "stroke": "front_crawl",
-        "distance_meters": 800,
-        "duration_seconds": 1080,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      },
-      {
-        "type": "exercise",
-        "id": 132,
-        "stroke": "mixed",
-        "distance_meters": 400,
-        "duration_seconds": 600,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "6e960e7b-edce-5361-9f26-9eb73c6436f8",
+          "stroke": "front_crawl",
+          "distance_meters": 800,
+          "duration_seconds": 1080,
+          "repeat_count": 1
+        },
+        {
+          "type": "exercise",
+          "id": "26facb57-2896-5b9a-8d75-58a2b5e2ec9d",
+          "stroke": "mixed",
+          "distance_meters": 400,
+          "duration_seconds": 600,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1200,
+    "total_seconds": 1680,
+    "updated_at": "2026-11-20T07:00:00-05:00"
   },
   {
-    "id": "f14e3d4a-0be1-5d57-afb1-08a3ec03feeb",
-    "started_at": "2026-11-21T07:00:00-05:00",
+    "id": "efad90ec-f995-5b71-a4cc-185b126e6a6c",
+    "started_at": "2026-11-19T13:00:00-05:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": "c08d5950-4b6d-56c7-82bd-5339fc141391",
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "56f41d15-c5e6-590c-8850-1aee1ef7e9b3",
+          "stroke": "mixed",
+          "distance_meters": 2000,
+          "duration_seconds": 3600,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2000,
+    "total_seconds": 3600,
+    "updated_at": "2026-11-19T13:00:00-05:00"
+  },
+  {
+    "id": "15421b07-b6be-5155-ade7-438391e098f6",
+    "started_at": "2026-11-16T18:00:00-05:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "80718bea-c735-51df-b91c-818d0ed7dafc",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-11-16T18:00:00-05:00"
+  },
+  {
+    "id": "013db892-c421-5682-8742-10f1154750df",
+    "started_at": "2026-11-14T18:00:00-05:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "9c4def9e-0efb-5253-a1e4-af8541f80067",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-11-14T18:00:00-05:00"
+  },
+  {
+    "id": "870f0701-6409-572d-bce3-38334eb2751c",
+    "started_at": "2026-11-11T18:00:00-05:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "cf2f92a1-1344-54b7-b774-b7f5a52a50f8",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-11-11T18:00:00-05:00"
+  },
+  {
+    "id": "b38ad643-cae7-519b-b64a-f42098bd351f",
+    "started_at": "2026-11-09T18:00:00-05:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5e563329-da21-5aa9-9216-0353b1c6dd1c",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-11-09T18:00:00-05:00"
+  },
+  {
+    "id": "573f3dc6-a783-5fca-9373-a534215d7fd2",
+    "started_at": "2026-11-08T18:00:00-05:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "9d66a020-3dce-5bfe-b8e2-043a45b243ae",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-11-08T18:00:00-05:00"
+  },
+  {
+    "id": "6a461260-e44d-534d-9a4e-ef4ba3b8bdc7",
+    "started_at": "2026-11-08T10:00:00-05:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": "d6daeb93-888e-5fec-9daf-2089a2be077f",
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "d8260aa0-3f87-5cdd-8822-e8224b5ffd37",
+          "stroke": "mixed",
+          "distance_meters": 2000,
+          "duration_seconds": 3600,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2000,
+    "total_seconds": 3600,
+    "updated_at": "2026-11-08T10:00:00-05:00"
+  },
+  {
+    "id": "323bf399-6e8b-5d74-9ac5-d700bd3e516a",
+    "started_at": "2026-11-06T18:00:00-05:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "93f2fb87-4b51-5840-8172-12a95e9b3762",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-11-06T18:00:00-05:00"
+  },
+  {
+    "id": "2b23a377-3b88-5d90-b36f-81b753afe455",
+    "started_at": "2026-11-04T18:00:00-05:00",
     "pool_id": 5,
     "pool_name": "Piscine Test Villeray (nage en cours)",
     "other_pool_name": null,
     "pool_length_meters": 25,
-    "notes": "Felt strong (test).",
+    "notes": null,
     "is_health_kit": false,
     "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 124,
-        "stroke": "front_crawl",
-        "distance_meters": 400,
-        "duration_seconds": 480,
-        "rest_after_seconds": 60,
-        "repeat_count": 2
-      },
-      {
-        "type": "set",
-        "id": 125,
-        "rounds": 3,
-        "items": [
-          {
-            "type": "exercise",
-            "id": 126,
-            "stroke": "kick",
-            "distance_meters": 50,
-            "duration_seconds": 70,
-            "rest_after_seconds": null,
-            "repeat_count": 1
-          },
-          {
-            "type": "rest",
-            "id": 127,
-            "seconds": 20
-          },
-          {
-            "type": "exercise",
-            "id": 128,
-            "stroke": "breaststroke",
-            "distance_meters": 100,
-            "duration_seconds": 130,
-            "rest_after_seconds": null,
-            "repeat_count": 1
-          },
-          {
-            "type": "rest",
-            "id": 129,
-            "seconds": 30
-          }
-        ]
-      },
-      {
-        "type": "exercise",
-        "id": 130,
-        "stroke": "backstroke",
-        "distance_meters": 200,
-        "duration_seconds": 260,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "6e9f2ff4-79ff-5d8d-913c-c79003bfbe7c",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-11-04T18:00:00-05:00"
+  },
+  {
+    "id": "3f3ee39b-f902-584f-9f1f-77b9d8b26a76",
+    "started_at": "2026-11-02T18:00:00-05:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "944845c9-fe79-5685-9ce8-1bb80be76d10",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-11-02T18:00:00-05:00"
+  },
+  {
+    "id": "9833e939-3aed-56e6-9c82-08222ea358b1",
+    "started_at": "2026-10-11T18:00:00-04:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "18bb4eb9-06b5-53a0-8e6d-a554fbb62f69",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-10-11T18:00:00-04:00"
+  },
+  {
+    "id": "a8415a50-28f2-5388-950f-1f8c93db5622",
+    "started_at": "2026-09-30T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "be4cf9d7-3962-52ed-ba66-f786234582b3",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-09-30T18:00:00-04:00"
+  },
+  {
+    "id": "2d5d601a-1876-52ee-affb-4624d51e60e6",
+    "started_at": "2026-09-28T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "b106004c-e77d-533b-9767-4313040477e4",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-09-28T18:00:00-04:00"
+  },
+  {
+    "id": "ba33c4c4-6b96-5376-96ca-244ab3fc3977",
+    "started_at": "2026-09-23T18:00:00-04:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "c858e7a3-8b3e-5a80-b9b9-523f6358fe4c",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-09-23T18:00:00-04:00"
+  },
+  {
+    "id": "bde587fc-aca1-5b61-af6b-0aa8d4623e32",
+    "started_at": "2026-09-21T18:00:00-04:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "b059e8a5-a741-5215-9e52-917864bee325",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-09-21T18:00:00-04:00"
+  },
+  {
+    "id": "44dd4138-d76d-58ff-9fd4-18b8afa05927",
+    "started_at": "2026-09-19T18:00:00-04:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "52bc7300-1411-596c-bf49-9883f08210b4",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-09-19T18:00:00-04:00"
+  },
+  {
+    "id": "609b31d7-2c65-5936-a7ff-254667532281",
+    "started_at": "2026-09-13T18:00:00-04:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "c0de0172-0c3c-58ad-b20e-6233370e99d3",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-09-13T18:00:00-04:00"
+  },
+  {
+    "id": "d6a6002c-3182-593d-a9d6-c381256b707d",
+    "started_at": "2026-09-07T18:00:00-04:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "87eb5b49-b8c1-5c10-8665-749531a4bb0b",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-09-07T18:00:00-04:00"
+  },
+  {
+    "id": "178ec26f-ba40-50e1-beb8-2324f865d2ae",
+    "started_at": "2026-08-31T18:00:00-04:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "ab000008-eff8-565c-9bc1-99ce7122e416",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-08-31T18:00:00-04:00"
+  },
+  {
+    "id": "79a7c0ed-c491-5644-8955-144f8b8979b3",
+    "started_at": "2026-08-30T18:00:00-04:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "3cccdff7-d052-5cf0-8d76-fe2c0491c008",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-08-30T18:00:00-04:00"
+  },
+  {
+    "id": "9c870f57-6837-5297-88d3-d98cf08cbb88",
+    "started_at": "2026-08-29T18:00:00-04:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "4834cd16-da73-5788-b10c-15ddad09e084",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-08-29T18:00:00-04:00"
+  },
+  {
+    "id": "9bfb65f3-39f9-5fed-a50b-da02adc4638f",
+    "started_at": "2026-08-24T18:00:00-04:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "fbe3d254-9c84-5ca1-b9ba-d5fb333304cf",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-08-24T18:00:00-04:00"
+  },
+  {
+    "id": "c5729584-27f4-578c-8f66-7e7f44251de4",
+    "started_at": "2026-08-21T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "17d573b2-cbd7-5097-bc41-fe15c9118991",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-08-21T18:00:00-04:00"
+  },
+  {
+    "id": "213dc017-11e5-506a-b35c-16d95bc9d8aa",
+    "started_at": "2026-08-19T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "aa54a512-311f-5db9-bd20-65f4199cc88e",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-08-19T18:00:00-04:00"
+  },
+  {
+    "id": "edbc2772-925e-5c18-aa38-382871773ae6",
+    "started_at": "2026-08-17T18:00:00-04:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "aadec39f-9c16-5892-8da0-3331b35293f1",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-08-17T18:00:00-04:00"
+  },
+  {
+    "id": "18c786e5-ac54-5d6c-8384-0b3d71be8391",
+    "started_at": "2026-08-15T18:00:00-04:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "404f428b-f705-5434-9a58-a5899c130890",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-08-15T18:00:00-04:00"
+  },
+  {
+    "id": "73ee7c16-50d9-55b0-9598-ed3f2a7dc609",
+    "started_at": "2026-08-12T18:00:00-04:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5e84be55-81b5-5043-81cd-e71404ab8df1",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-08-12T18:00:00-04:00"
+  },
+  {
+    "id": "995a82d5-3d61-510c-841e-e337e58bd1c1",
+    "started_at": "2026-08-10T18:00:00-04:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "3cd850d8-c7a4-5295-88ad-c0c2ea972920",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-08-10T18:00:00-04:00"
+  },
+  {
+    "id": "995c81a4-3d11-5022-ab7d-cccbc8fb13fe",
+    "started_at": "2026-08-09T18:00:00-04:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "0fa9d3ef-7786-548c-ba7f-7dedb5c79b8f",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-08-09T18:00:00-04:00"
+  },
+  {
+    "id": "0ab70c0c-1060-50c9-b682-39b872a3eb31",
+    "started_at": "2026-08-05T18:00:00-04:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "46efa38b-a280-5c31-8e8b-1305096bef46",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-08-05T18:00:00-04:00"
+  },
+  {
+    "id": "9590a30b-82bb-5d52-aa8f-ff42ec92027b",
+    "started_at": "2026-08-04T18:00:00-04:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5d4029d2-4038-5da1-b1b7-da742e0acecf",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-08-04T18:00:00-04:00"
+  },
+  {
+    "id": "973ccd33-53b2-5de8-81a2-78ea81525303",
+    "started_at": "2026-07-25T18:00:00-04:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "cb2d97ff-93d5-5863-ba08-a83e3f50e412",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-07-25T18:00:00-04:00"
+  },
+  {
+    "id": "d91bab28-014c-53ff-a0d6-dc9d8dac8cea",
+    "started_at": "2026-07-24T18:00:00-04:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "2b564772-fad9-5482-af90-8310e891bdbe",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-07-24T18:00:00-04:00"
+  },
+  {
+    "id": "4af93b2e-0bc9-59bd-9e19-446a58f4a0f7",
+    "started_at": "2026-07-22T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "6f9f62d7-b8a8-50df-90b7-31611c34943d",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-07-22T18:00:00-04:00"
+  },
+  {
+    "id": "1869f5f6-605b-5096-8a74-5a2fa4ba0d77",
+    "started_at": "2026-07-20T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "d3e40dcb-383d-5793-9b84-3a8291b1ce22",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-07-20T18:00:00-04:00"
+  },
+  {
+    "id": "0a81f792-6e87-544b-a213-f7a503d271e1",
+    "started_at": "2026-07-18T18:00:00-04:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "9e332b31-f5eb-5e39-bca2-856283bba357",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-07-18T18:00:00-04:00"
+  },
+  {
+    "id": "8de975e1-b2a2-5c47-885f-68c3e5049fdf",
+    "started_at": "2026-07-17T18:00:00-04:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "3f4123a7-77b6-5070-9c64-dd7784e05863",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-07-17T18:00:00-04:00"
+  },
+  {
+    "id": "b2de2acc-a868-5803-b526-dd909f877f10",
+    "started_at": "2026-07-16T18:00:00-04:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "8e4c44da-efe3-5b6f-936b-f5c3cef78b8c",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-07-16T18:00:00-04:00"
+  },
+  {
+    "id": "8cb58d2b-28ea-5755-9aa9-4a40911fb874",
+    "started_at": "2026-07-15T18:00:00-04:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "72edf0c3-97d8-551b-aca3-cac23ed0637f",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-07-15T18:00:00-04:00"
+  },
+  {
+    "id": "878aeb6f-8c47-5bf7-83e2-aa969455dce2",
+    "started_at": "2026-07-14T18:00:00-04:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "cc4aa4d7-9e12-5803-a1ec-4005322dc79c",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-07-14T18:00:00-04:00"
+  },
+  {
+    "id": "48a01a0d-5560-5a3d-8988-d141117065d5",
+    "started_at": "2026-07-13T18:00:00-04:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "f711317c-ebe0-5111-a955-eaa4e52e3817",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-07-13T18:00:00-04:00"
+  },
+  {
+    "id": "c7fea797-3ba7-5a76-9219-02c9a90312ff",
+    "started_at": "2026-07-11T18:00:00-04:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5e7915cc-0bb9-5a11-b791-490a3710c552",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-07-11T18:00:00-04:00"
+  },
+  {
+    "id": "37fafc0b-519b-555e-823a-552b9d8df5df",
+    "started_at": "2026-07-10T18:00:00-04:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "fd3734dd-686b-5d1a-b6e5-d301972cfdb9",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-07-10T18:00:00-04:00"
+  },
+  {
+    "id": "0dbe3836-e11f-56cf-a9b4-de9b9a9a023e",
+    "started_at": "2026-07-08T18:00:00-04:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "183bfbc5-14d0-5398-b260-b1bf891367ac",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-07-08T18:00:00-04:00"
+  },
+  {
+    "id": "e4f284c2-d7f2-5a68-8a77-03ecc487c78f",
+    "started_at": "2026-07-03T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "499a5c08-3e05-59db-bf6c-8da368a599dd",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-07-03T18:00:00-04:00"
+  },
+  {
+    "id": "dce7f176-9cae-5556-8cb1-d8460fa7a6c1",
+    "started_at": "2026-06-28T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "71bcb4ff-7ea1-554d-b324-5ea29a2a3569",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-06-28T18:00:00-04:00"
+  },
+  {
+    "id": "9e6c5a78-f029-58bd-a018-8277fc4aa84d",
+    "started_at": "2026-06-24T18:00:00-04:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "a2aaf7ae-caa5-575b-85c7-4bd33de9c2ff",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-06-24T18:00:00-04:00"
+  },
+  {
+    "id": "caa2ad86-5278-5385-ba06-482e5ad0b4b4",
+    "started_at": "2026-06-22T18:00:00-04:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "ca25cfea-b864-5046-942b-973a79d41385",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-06-22T18:00:00-04:00"
+  },
+  {
+    "id": "44344cd5-a9e6-570c-8ddf-91a36608faa5",
+    "started_at": "2026-06-20T18:00:00-04:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "eb1d859c-27ec-56d0-bac3-d819bc0c6f54",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-06-20T18:00:00-04:00"
+  },
+  {
+    "id": "7864bb2b-d767-564c-8bf6-ad1e05313525",
+    "started_at": "2026-06-15T18:00:00-04:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "801a3bd1-74dd-5f24-84b3-2f5df218573e",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-06-15T18:00:00-04:00"
+  },
+  {
+    "id": "f43db142-4b86-55da-b7f3-27acfeff7aa6",
+    "started_at": "2026-06-14T18:00:00-04:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "b83f371b-56d4-58ee-ba9a-ba660352cd5a",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-06-14T18:00:00-04:00"
+  },
+  {
+    "id": "884c21a7-d3a8-5daa-9670-27c53579c522",
+    "started_at": "2026-06-13T18:00:00-04:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "e1e85a43-12c5-5940-be19-afc8d1dc089a",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-06-13T18:00:00-04:00"
+  },
+  {
+    "id": "ce916c33-179e-58ba-81a0-085b922bd24b",
+    "started_at": "2026-06-12T18:00:00-04:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "ff66a86b-3bd9-5a6b-99ef-16b4078892c8",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-06-12T18:00:00-04:00"
+  },
+  {
+    "id": "997d037c-80ca-56dd-b0fc-7bddbcff6b39",
+    "started_at": "2026-06-11T18:00:00-04:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5a390ea7-219d-5e6b-891a-5b266b2a0eb5",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-06-11T18:00:00-04:00"
+  },
+  {
+    "id": "32dbcac5-ff82-5525-83d0-ff64b1bb6006",
+    "started_at": "2026-06-10T18:00:00-04:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "f1375e03-2775-59bf-9a7b-28f2303e97e2",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-06-10T18:00:00-04:00"
+  },
+  {
+    "id": "87dd034d-aebf-5f57-89ec-f98d9f3f846a",
+    "started_at": "2026-06-08T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5b26c6cf-4d46-5f13-967f-df2dcdfb5044",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-06-08T18:00:00-04:00"
+  },
+  {
+    "id": "cddb2a80-b607-58cb-800f-971c3e24f401",
+    "started_at": "2026-06-05T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "48d5a6c6-22f5-54e7-988c-2807d7bf230e",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-06-05T18:00:00-04:00"
+  },
+  {
+    "id": "3ec8c45e-74c9-5283-80e9-0c97d9593c93",
+    "started_at": "2026-06-03T18:00:00-04:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "4043e1a8-9946-5f56-b705-1bc5a5a30343",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-06-03T18:00:00-04:00"
+  },
+  {
+    "id": "b4d9e30e-09cd-57ea-9248-ad94fcb4f14c",
+    "started_at": "2026-06-02T18:00:00-04:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "af361f6f-69b6-5e53-828a-f30326ddcb7a",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-06-02T18:00:00-04:00"
+  },
+  {
+    "id": "7099b425-8b38-5212-9daf-41e81283b12a",
+    "started_at": "2026-05-24T18:00:00-04:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "b9849eaf-2a0b-53de-9e8c-106dd1f1a5f4",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-05-24T18:00:00-04:00"
+  },
+  {
+    "id": "cd05a4da-e4f7-59be-8580-a05af519ba52",
+    "started_at": "2026-05-18T18:00:00-04:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "8458d42b-404c-5100-8bc5-9e83c9814f0c",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-05-18T18:00:00-04:00"
+  },
+  {
+    "id": "08eba2fa-4140-5564-bcc9-69b5d445e434",
+    "started_at": "2026-05-09T18:00:00-04:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "817abbbc-604d-5203-a776-ca5303f099ea",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-05-09T18:00:00-04:00"
+  },
+  {
+    "id": "9c1699ac-2802-5e80-819a-e8ec6dec1991",
+    "started_at": "2026-05-04T18:00:00-04:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "bbb5d380-0cad-57e7-bd6d-cda1ff0b5bf2",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-05-04T18:00:00-04:00"
+  },
+  {
+    "id": "2e23595a-5b55-57e0-95ff-82ff9194e9ac",
+    "started_at": "2026-04-27T18:00:00-04:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5335a124-71b2-51b5-bd12-4e50a4d02515",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-04-27T18:00:00-04:00"
+  },
+  {
+    "id": "3823dc82-bdb3-50b6-b263-8cb48baa2d2d",
+    "started_at": "2026-04-23T18:00:00-04:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "730516db-2d77-5c7b-bed3-74753fde78f8",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-04-23T18:00:00-04:00"
+  },
+  {
+    "id": "c6f88f26-82eb-5ff0-8222-cc9cb00f8134",
+    "started_at": "2026-04-22T18:00:00-04:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "df7ae81c-41a9-523a-bce9-41fd507f8dc4",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-04-22T18:00:00-04:00"
+  },
+  {
+    "id": "cb26be5e-82fc-5ad2-acdc-8f9bbcbe2383",
+    "started_at": "2026-04-18T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "6b01a832-0fc2-5e41-a29a-614c21b37250",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-04-18T18:00:00-04:00"
+  },
+  {
+    "id": "37653794-6989-5bf3-88d5-9498acc68dcd",
+    "started_at": "2026-04-10T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "65697aae-a4c5-5322-b009-216c267795c0",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-04-10T18:00:00-04:00"
+  },
+  {
+    "id": "371e6309-9661-5936-88d6-4be6d19c4731",
+    "started_at": "2026-04-09T18:00:00-04:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "8528a25c-b0b6-5731-aa45-d2144a675f4c",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-04-09T18:00:00-04:00"
+  },
+  {
+    "id": "166d189c-c1da-5911-b88a-35a8ce07f882",
+    "started_at": "2026-04-08T18:00:00-04:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "824fa41d-74aa-565e-9912-5444e6cfe50f",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-04-08T18:00:00-04:00"
+  },
+  {
+    "id": "5b9abde7-146e-5636-93ea-35d956eeaeb7",
+    "started_at": "2026-04-04T18:00:00-04:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "e6f23015-e70c-5c96-841b-229679db5e4d",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-04-04T18:00:00-04:00"
+  },
+  {
+    "id": "d01537b0-cfd8-57f7-8da0-a20641fb82bb",
+    "started_at": "2026-04-03T18:00:00-04:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "65cba990-e3c5-5d8a-b7b2-5739090b674f",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-04-03T18:00:00-04:00"
+  },
+  {
+    "id": "c7a72930-7caf-5099-ac78-b347d8204e75",
+    "started_at": "2026-03-29T18:00:00-04:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "924d4122-42ee-5d93-a112-daa11f9dea9e",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-03-29T18:00:00-04:00"
+  },
+  {
+    "id": "65adbb33-cb9f-5fe3-a5bc-0c83e470954c",
+    "started_at": "2026-03-28T18:00:00-04:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "b94ae884-2cfe-5f04-b1eb-059ef046428f",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-03-28T18:00:00-04:00"
+  },
+  {
+    "id": "9b529446-11b4-5720-98e9-eff20f724351",
+    "started_at": "2026-03-27T18:00:00-04:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "920eccb1-51d5-5b27-b2be-fdd48cddf1cf",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-03-27T18:00:00-04:00"
+  },
+  {
+    "id": "bfa8d6cd-6c5f-5442-a6ec-327a0f4d9043",
+    "started_at": "2026-03-25T18:00:00-04:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5988d808-de1f-5dc5-af10-263baf2bbcd0",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-03-25T18:00:00-04:00"
+  },
+  {
+    "id": "ceb16ef7-c9f1-572a-bf20-985cfff46b14",
+    "started_at": "2026-03-21T18:00:00-04:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "a8672118-84cd-5176-a86c-7ec7b72cef72",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-03-21T18:00:00-04:00"
+  },
+  {
+    "id": "df687078-0c78-55a3-b1fd-de0078ef0dd0",
+    "started_at": "2026-03-18T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "e889741a-ed67-5d96-b298-98be15159f6c",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-03-18T18:00:00-04:00"
+  },
+  {
+    "id": "877066c8-7282-5fc7-9f5a-33965e776dde",
+    "started_at": "2026-03-14T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "7c047ec4-4fd7-5abe-a17b-409ebd2d9d52",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-03-14T18:00:00-04:00"
+  },
+  {
+    "id": "a02dea97-37a8-5581-a2b2-752786b50b00",
+    "started_at": "2026-03-08T18:00:00-04:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "ee0c6598-0d10-5fbc-9616-e59c148ad95f",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-03-08T18:00:00-04:00"
+  },
+  {
+    "id": "ab7978ec-0fa3-539c-8e49-2b938710ce4e",
+    "started_at": "2026-03-07T18:00:00-05:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "0fdd0305-e7b9-5902-b4ab-1a8ceee6bfd6",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-03-07T18:00:00-05:00"
+  },
+  {
+    "id": "710114b5-4580-56e5-a8b1-380fe06bac1e",
+    "started_at": "2026-03-06T18:00:00-05:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "012b739e-34b4-51ec-8218-b44b0395b0b4",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-03-06T18:00:00-05:00"
+  },
+  {
+    "id": "2f1dcf43-519c-5226-9b6d-7b934744b976",
+    "started_at": "2026-03-02T18:00:00-05:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "cb1719b8-0314-5afc-a79f-c28e3bcc7fbf",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-03-02T18:00:00-05:00"
+  },
+  {
+    "id": "86bbce5f-fd67-5687-9cec-a47cef37c30f",
+    "started_at": "2026-02-28T18:00:00-05:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "6eaaa0d3-d877-58df-8b5d-51056e725e66",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-02-28T18:00:00-05:00"
+  },
+  {
+    "id": "708539f6-6d9e-580e-8e08-517618dfe08b",
+    "started_at": "2026-02-26T18:00:00-05:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "f7b1a5d4-8adf-57fc-bc5b-24d3b4ae8045",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-02-26T18:00:00-05:00"
+  },
+  {
+    "id": "37be6a80-abea-5d1c-8309-793487fe2da4",
+    "started_at": "2026-02-23T18:00:00-05:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "38982493-893d-5e82-9ff4-0f642bec819e",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-02-23T18:00:00-05:00"
+  },
+  {
+    "id": "ce85f48a-4dbb-55b8-b467-beac1e8c64da",
+    "started_at": "2026-02-21T18:00:00-05:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "af16c327-1373-589d-bb1b-9a942093215c",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-02-21T18:00:00-05:00"
+  },
+  {
+    "id": "417c1d94-9a81-53d6-abeb-b17df9447cdc",
+    "started_at": "2026-02-20T18:00:00-05:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "12808c53-8b67-5a48-9eff-db23ff28eca2",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-02-20T18:00:00-05:00"
+  },
+  {
+    "id": "1377749b-53d2-5017-bc69-6c640ea35e53",
+    "started_at": "2026-02-18T18:00:00-05:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "eeb5c870-fecc-5bf4-8887-5827ab78ea76",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-02-18T18:00:00-05:00"
+  },
+  {
+    "id": "b124939e-ec47-5c20-a802-ad83021b709b",
+    "started_at": "2026-02-11T18:00:00-05:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "c188c035-cb9c-5d5a-963e-b15ad5a53e78",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-02-11T18:00:00-05:00"
+  },
+  {
+    "id": "1d77db8f-36ae-521d-b358-7a23c75cbb00",
+    "started_at": "2026-02-08T18:00:00-05:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "3453ce4a-30e3-5eee-9b95-88dd1045afbb",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-02-08T18:00:00-05:00"
+  },
+  {
+    "id": "0d00f380-fcb3-53f7-b9bf-79124d808a7c",
+    "started_at": "2026-02-04T18:00:00-05:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "b305ea4a-92b2-59a6-8bc1-6c2255794493",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-02-04T18:00:00-05:00"
+  },
+  {
+    "id": "d58d3478-41f3-553f-b228-97686f5f2a30",
+    "started_at": "2026-01-30T18:00:00-05:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "61bd9154-fa7f-505d-8a3a-210416a5585f",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-01-30T18:00:00-05:00"
+  },
+  {
+    "id": "1c8b2be8-94ff-56b9-9ef9-092418beabd1",
+    "started_at": "2026-01-26T18:00:00-05:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "52878b28-5c76-5131-aa6f-ab183fcba0ac",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-01-26T18:00:00-05:00"
+  },
+  {
+    "id": "b2b884ef-3259-5705-9fe4-dd7f892cce39",
+    "started_at": "2026-01-21T18:00:00-05:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "70217c70-ad15-5b10-94dd-d22c2e4f81ca",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-01-21T18:00:00-05:00"
+  },
+  {
+    "id": "a6521aef-4b1b-5d0e-b13f-4ce2f1d9ecf1",
+    "started_at": "2026-01-17T18:00:00-05:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "0fc9f7d9-71e4-5c28-83d2-db5909e94a31",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2026-01-17T18:00:00-05:00"
+  },
+  {
+    "id": "e8d26a58-dbfe-5862-8bac-b0ce595fc9fb",
+    "started_at": "2026-01-12T18:00:00-05:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "f6c73ed2-0835-5b57-b367-7a96ca0fe6eb",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2026-01-12T18:00:00-05:00"
+  },
+  {
+    "id": "eb3a5f11-9578-5162-8a8b-7b35db351130",
+    "started_at": "2026-01-10T18:00:00-05:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "bcdf2e1b-9fbd-5a7f-a9cb-a1540a1df192",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2026-01-10T18:00:00-05:00"
+  },
+  {
+    "id": "1e0aa0c8-4904-5c5f-8cee-8d3d2e33a8f8",
+    "started_at": "2026-01-09T18:00:00-05:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "780ca23f-3d1b-5d96-bac1-89a379893ad5",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2026-01-09T18:00:00-05:00"
+  },
+  {
+    "id": "116d80b0-491b-5abc-8ef1-6fa196984bb7",
+    "started_at": "2026-01-05T18:00:00-05:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "585efbb0-c5f3-56ad-94db-7f35eec3ff3b",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2026-01-05T18:00:00-05:00"
+  },
+  {
+    "id": "f93e6a74-5e37-5c05-80a7-224ba87c475c",
+    "started_at": "2026-01-03T18:00:00-05:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "ac95338c-3334-56e0-b0a0-342e32a18081",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2026-01-03T18:00:00-05:00"
+  },
+  {
+    "id": "8c889aec-9106-5404-8a6d-86491271b4c3",
+    "started_at": "2025-12-31T18:00:00-05:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "7bed8d30-8218-5b30-b318-0e12f8974f8a",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2025-12-31T18:00:00-05:00"
+  },
+  {
+    "id": "32883efa-37c3-5651-8f35-fd4aac9aee26",
+    "started_at": "2025-12-29T18:00:00-05:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "59da4877-ce4f-5339-9d3d-e8a4d3cea2e5",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2025-12-29T18:00:00-05:00"
+  },
+  {
+    "id": "a283d444-834e-50cd-9258-aff8c6bce35a",
+    "started_at": "2025-12-26T18:00:00-05:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "abf1616f-f41f-5bfe-a605-7ccb78353f30",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2025-12-26T18:00:00-05:00"
+  },
+  {
+    "id": "c28bb280-e056-5f32-bd9f-509f2614f5f6",
+    "started_at": "2025-12-25T18:00:00-05:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "5df20ebe-82c3-54ef-a6bc-28e89343fe9a",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2025-12-25T18:00:00-05:00"
+  },
+  {
+    "id": "69fbbf92-af4a-5220-af4d-5a237b119ef3",
+    "started_at": "2025-12-19T18:00:00-05:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "7bff2726-b35e-5761-919f-05292fc0bfc3",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2025-12-19T18:00:00-05:00"
+  },
+  {
+    "id": "345ba099-a1c9-5a8d-877f-b2cd96a00d14",
+    "started_at": "2025-12-17T18:00:00-05:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "2da5ae73-8aaf-51ec-8273-84045e83b6fc",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2025-12-17T18:00:00-05:00"
+  },
+  {
+    "id": "1e019b88-ca8a-5ec1-9ef8-5722c78fc342",
+    "started_at": "2025-12-16T18:00:00-05:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "1f3dac3f-fd1f-5a06-80c9-c2dbf427bc5f",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2025-12-16T18:00:00-05:00"
+  },
+  {
+    "id": "8bb7cacf-fe2c-53ee-9685-8c2870b3ef2e",
+    "started_at": "2025-12-15T18:00:00-05:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "8ce04328-db14-539c-a499-dcda3c28eb4a",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2025-12-15T18:00:00-05:00"
+  },
+  {
+    "id": "2331462a-6802-5d6c-9f28-51bcba688029",
+    "started_at": "2025-12-14T18:00:00-05:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "3a1d6b74-4775-58bf-b433-c3f4e54cdb45",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2025-12-14T18:00:00-05:00"
+  },
+  {
+    "id": "77448d62-907e-5b36-bd6c-48f20a88a66a",
+    "started_at": "2025-12-03T18:00:00-05:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "165bfa46-5b09-5e18-8525-e9d9e4aa4134",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2025-12-03T18:00:00-05:00"
+  },
+  {
+    "id": "6a75a31d-9d72-58b9-b9d5-5213e389aea1",
+    "started_at": "2025-11-29T18:00:00-05:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "ac7bf045-adc5-5244-bca6-0e028c235912",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2025-11-29T18:00:00-05:00"
+  },
+  {
+    "id": "ff3b4d93-a80b-5fca-ba22-ee7c0257b6c9",
+    "started_at": "2025-11-27T18:00:00-05:00",
+    "pool_id": 12,
+    "pool_name": "Piscine Test Saint-Laurent",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "529a606d-b47d-5127-8b26-3d3a16e2a01f",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2025-11-27T18:00:00-05:00"
+  },
+  {
+    "id": "6b015422-9724-544a-a82b-dbef9aaffd39",
+    "started_at": "2025-11-26T18:00:00-05:00",
+    "pool_id": 11,
+    "pool_name": "Piscine Test Hochelaga",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "e1617659-65cc-5910-9fd0-d6a6500f095c",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2025-11-26T18:00:00-05:00"
+  },
+  {
+    "id": "0725f35f-8650-5e46-85e8-f2e6a34ae69d",
+    "started_at": "2025-11-22T18:00:00-05:00",
+    "pool_id": 10,
+    "pool_name": "Piscine Test LaSalle",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "a9500de2-77f5-5cf3-ad26-e756e8fe3c92",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2025-11-22T18:00:00-05:00"
+  },
+  {
+    "id": "47baa17d-9419-5602-8a32-7c13e18ba19f",
+    "started_at": "2025-11-21T18:00:00-05:00",
+    "pool_id": 9,
+    "pool_name": "Piscine Test Anjou",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "14b34428-b227-5a95-8838-b50849cb7f05",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2025-11-21T18:00:00-05:00"
+  },
+  {
+    "id": "5a77b73a-d1e0-55da-b606-87c16cef9b50",
+    "started_at": "2025-11-19T18:00:00-05:00",
+    "pool_id": 7,
+    "pool_name": "Piscine Test Sud-Ouest",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "6059e7e3-118b-5f16-bbae-b2a225615512",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2025-11-19T18:00:00-05:00"
+  },
+  {
+    "id": "597ae5ec-545d-535a-b607-23eb528e3caa",
+    "started_at": "2025-11-15T18:00:00-05:00",
+    "pool_id": null,
+    "pool_name": null,
+    "other_pool_name": "Hotel pool (test)",
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "6e2d9d2d-8c64-59e9-aeda-ee97156deaf3",
+          "stroke": "mixed",
+          "distance_meters": 2500,
+          "duration_seconds": 4200,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2500,
+    "total_seconds": 4200,
+    "updated_at": "2025-11-15T18:00:00-05:00"
+  },
+  {
+    "id": "ca524792-f398-57a8-bc30-ca180c1082e6",
+    "started_at": "2025-11-12T18:00:00-05:00",
+    "pool_id": 5,
+    "pool_name": "Piscine Test Villeray (nage en cours)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "c753cf95-9f16-5d83-983f-8c709d0f62e0",
+          "stroke": "mixed",
+          "distance_meters": 2250,
+          "duration_seconds": 3720,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 2250,
+    "total_seconds": 3720,
+    "updated_at": "2025-11-12T18:00:00-05:00"
+  },
+  {
+    "id": "d1c9000c-e024-5305-876b-7b85483539ec",
+    "started_at": "2025-11-10T18:00:00-05:00",
+    "pool_id": 4,
+    "pool_name": "Aquacentre Test Côte-des-Neiges",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "7a2d0933-cc29-5346-aa08-d58bf0932ac0",
+          "stroke": "mixed",
+          "distance_meters": 1950,
+          "duration_seconds": 3240,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1950,
+    "total_seconds": 3240,
+    "updated_at": "2025-11-10T18:00:00-05:00"
+  },
+  {
+    "id": "67310c4a-425a-5cd3-b189-bd27d612ab9c",
+    "started_at": "2025-11-05T18:00:00-05:00",
+    "pool_id": 3,
+    "pool_name": "Piscine Test Rosemont (extérieure)",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "580a6f69-8eaf-5ce2-bd13-fe456eb88be4",
+          "stroke": "mixed",
+          "distance_meters": 1650,
+          "duration_seconds": 2760,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1650,
+    "total_seconds": 2760,
+    "updated_at": "2025-11-05T18:00:00-05:00"
+  },
+  {
+    "id": "936882e3-afb1-52f4-998b-eb4f1c92b850",
+    "started_at": "2025-11-01T18:00:00-04:00",
+    "pool_id": 2,
+    "pool_name": "Piscine Test Plateau",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "9e7b0d61-a400-54d9-8bb1-be70deb70204",
+          "stroke": "mixed",
+          "distance_meters": 1350,
+          "duration_seconds": 2280,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1350,
+    "total_seconds": 2280,
+    "updated_at": "2025-11-01T18:00:00-04:00"
+  },
+  {
+    "id": "9931b199-6702-5ec3-8612-a5edf7319208",
+    "started_at": "2025-10-01T18:00:00-04:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "c4f952d4-52c2-5160-8646-375d3b644d1b",
+          "stroke": "mixed",
+          "distance_meters": 1100,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1100,
+    "total_seconds": 1800,
+    "updated_at": "2025-10-01T18:00:00-04:00"
   }
 ]

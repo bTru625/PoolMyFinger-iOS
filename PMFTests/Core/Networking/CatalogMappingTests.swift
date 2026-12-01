@@ -69,9 +69,10 @@ struct CatalogMappingTests {
 
     @Test func slotsUseAppNumbering() throws {
         let slots = try pool(1).slots
-        // Every day at 12:00–13:30 (everyone) and 17:00–18:25 (adults); the holiday period
-        // that starts in December isn't current yet.
-        #expect(slots.count == 14)
+        // The 7 days from the reference day: every day at 12:00–13:30 (everyone) and
+        // 17:00–18:25 (adults), except Monday the 23rd, when the pool is closed.
+        #expect(slots.count == 12)
+        #expect(slots.allSatisfy { $0.backendID != nil })
         #expect(slots.contains(FreeSwimSlot(dayOfWeek: 1, startMinutes: 720, endMinutes: 810, audience: .allAges)))
         #expect(slots.contains(FreeSwimSlot(dayOfWeek: 7, startMinutes: 1020, endMinutes: 1105, audience: .adultsOnly)))
         #expect(!slots.contains { $0.startMinutes == 600 })
@@ -87,7 +88,7 @@ struct CatalogMappingTests {
     }
 
     @Test func cancelledSlotBecomesAClosedTimeRangeOnItsDate() throws {
-        let cancelled = try pool(1).exceptions.filter { !$0.isAllDay }
+        let cancelled = try pool(1).exceptions.filter { !$0.isAllDay && $0.kind == .closed }
         #expect(cancelled.count == 1)
         #expect(cancelled.first?.date == day(25))
         #expect(cancelled.first?.startMinutes == 720)
@@ -96,17 +97,51 @@ struct CatalogMappingTests {
     }
 
     @Test func datedClosedHoursBecomeClosedDays() throws {
-        let closedDays = try pool(1).exceptions.filter(\.isAllDay).map(\.date)
-        #expect(closedDays.contains(day(23)))
-        #expect(closedDays.contains(calendar.date(from: DateComponents(year: 2026, month: 12, day: 2))!))
+        let closedDays = try pool(1).exceptions.filter { $0.isAllDay && $0.kind == .closed }.map(\.date)
+        #expect(closedDays == [day(23)])
     }
 
-    @Test func poolClosureClosesTheNextTwoWeeks() throws {
+    @Test func closedDaysCarryTheirNotice() throws {
         let ahuntsic = try pool(8)
         #expect(ahuntsic.slots.isEmpty)
-        #expect(ahuntsic.exceptions.count == CatalogMapping.closureDays)
+        #expect(ahuntsic.exceptions.count == 7)
         #expect(ahuntsic.exceptions.first?.date == day(22))
-        #expect(ahuntsic.exceptions.allSatisfy { $0.isAllDay && $0.reason?.contains("rénovations") == true })
+        #expect(ahuntsic.exceptions.allSatisfy { $0.isAllDay && $0.kind == .closed && $0.reason?.contains("rénovations") == true })
+    }
+
+    @Test func sessionStatesBecomeExceptions() throws {
+        let json = #"""
+        {"id": 77, "source_id": "test", "name": "Piscine Test", "source_url": "https://montreal.ca/",
+         "region": {"id": 1, "code": "VM", "name": "Ville-Marie"}, "pool_type": {"code": "PISI", "name": "Indoor"},
+         "street_address": "1 Rue du Test", "postal_code": null, "latitude": 45.5, "longitude": -73.6,
+         "phone": null, "access": "free", "fees_note": null, "external_schedule_url": null, "closure": null,
+         "last_verified_at": "2026-11-21T12:00:00Z",
+         "days": [{"date": "2026-11-22", "weekday": "sunday", "closed": false, "notice": null, "sessions": [
+           {"slot_id": 1, "start_time": "12:00:00", "end_time": "13:00:00", "audience": "adults", "lanes": "yes",
+            "audience_label": "Adults", "min_age": 18, "max_age": null, "lane_count": 4, "state": "cancelled",
+            "notice": null, "original_start_time": null, "original_end_time": null, "source": "page"},
+           {"slot_id": 2, "start_time": "14:30:00", "end_time": "16:00:00", "audience": "everyone", "lanes": "unknown",
+            "audience_label": "All", "min_age": null, "max_age": null, "lane_count": null, "state": "changed",
+            "notice": "New times", "original_start_time": "14:00:00", "original_end_time": "16:00:00", "source": "llm"},
+           {"slot_id": 3, "start_time": "18:00:00", "end_time": "19:00:00", "audience": "children", "lanes": "no",
+            "audience_label": "Kids", "min_age": null, "max_age": 12, "lane_count": null, "state": "partial_closure",
+            "notice": "Half the pool is closed", "original_start_time": null, "original_end_time": null, "source": "llm"}]}]}
+        """#
+        let dto = try JSONCoding.decoder.decode(PoolDTO.self, from: Data(json.utf8))
+        let pool = try #require(CatalogMapping.pool(from: dto, now: now, calendar: calendar))
+        #expect(pool.slots.map(\.backendID) == [1, 2, 3])
+        #expect(pool.slots[0].lanes == true && pool.slots[1].lanes == nil && pool.slots[2].lanes == false)
+        #expect(pool.slots[1].startMinutes == 14 * 60 + 30) // the changed times
+        let kinds = pool.exceptions.map(\.kind)
+        #expect(kinds == [.closed, .modified, .notice])
+        #expect(pool.exceptions[0].reason == CatalogMapping.cancelledReason)
+        #expect(pool.exceptions[2].reason == "Half the pool is closed")
+    }
+
+    @Test func poolDetailAddsTheAnnouncedChanges() async throws {
+        let detail = try await APIClient.fixtures(.regular).send(.pool(id: 1))
+        let pool = try #require(CatalogMapping.pool(from: detail, calendar: calendar))
+        #expect(pool.exceptions.contains { $0.kind == .closed && $0.isAllDay && $0.reason?.contains("entretien") == true })
     }
 
     @Test func idsAreStableBetweenLoads() {

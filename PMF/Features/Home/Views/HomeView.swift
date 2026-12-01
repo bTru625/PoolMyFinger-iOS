@@ -17,6 +17,23 @@ struct HomeView: View {
     @State private var isShowingGoalSheet = false
     /// The Plan a swim sheet, editing a planned swim (long press on it).
     @State private var planSwim: PlanSwimPresentation?
+    /// The swim whose invite sheet is open (H4).
+    @State private var inviteSwim: ScheduledSwim?
+    /// A cancel waiting for confirmation (H3, H5).
+    @State private var pendingCancel: PendingCancel?
+    @State private var toast: PMFToastMessage?
+
+    private struct PendingCancel: Identifiable {
+        let swim: ScheduledSwim
+        let scope: PlannedSwimDeleteScope
+        var id: String { "\(swim.id)-\(scope.rawValue)" }
+    }
+
+    /// The long-press actions on planned swims.
+    private var swimActions: (edit: (ScheduledSwim) -> Void, invite: (ScheduledSwim) -> Void,
+                              cancel: (ScheduledSwim, PlannedSwimDeleteScope) -> Void) {
+        ({ planSwim = .edit($0) }, { inviteSwim = $0 }, { pendingCancel = PendingCancel(swim: $0, scope: $1) })
+    }
 
     init(viewModel: HomeViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -70,11 +87,13 @@ struct HomeView: View {
                 .buttonStyle(.pmfSecondary)
             }
 
-            NextSwimCard(swim: viewModel.nextSwim(at: now), now: now, onEdit: { planSwim = .edit($0) })
+            NextSwimCard(swim: viewModel.nextSwim(at: now), now: now, onEdit: swimActions.edit,
+                         onInvite: swimActions.invite, onCancel: swimActions.cancel)
 
             if !upcoming.isEmpty {
                 Divider().overlay(PMFColor.separator)
-                UpcomingSwimsCard(swims: upcoming, now: now, onEdit: { planSwim = .edit($0) })
+                UpcomingSwimsCard(swims: upcoming, now: now, onEdit: swimActions.edit,
+                                  onInvite: swimActions.invite, onCancel: swimActions.cancel)
             }
         }
         .pmfCard(padding: PMFSpacing.m)
@@ -95,6 +114,15 @@ struct HomeView: View {
         .padding(.horizontal, PMFSpacing.xs)
     }
     #endif
+
+    /// A toast after an action: its error when it failed, otherwise `success` (if any).
+    private func showResult(_ success: String?) {
+        if let error = viewModel.actionError {
+            toast = .error(error)
+        } else if let success {
+            toast = .success(success)
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -117,6 +145,17 @@ struct HomeView: View {
                         goalSwitch
                         #endif
 
+                        if !viewModel.invites.isEmpty || !viewModel.notices.isEmpty {
+                            NoticesCard(
+                                invites: viewModel.invites,
+                                notices: viewModel.notices,
+                                onAccept: { invite in Task { await viewModel.accept(invite); showResult("Swim added to your plan") } },
+                                onDecline: { invite in Task { await viewModel.decline(invite); showResult(nil) } },
+                                onAnswer: { notice, answer in Task { await viewModel.answer(notice, with: answer); showResult(nil) } },
+                                onDismiss: { notice in Task { await viewModel.dismiss(notice); showResult(nil) } }
+                            )
+                        }
+
                         topCard(now: context.date)
 
                         ConsistencyTrackerCard(viewModel: viewModel, now: context.date)
@@ -131,6 +170,33 @@ struct HomeView: View {
         .planSwimSheet(item: $planSwim) {
             Task { await viewModel.load() }
         }
+        .sheet(item: $inviteSwim) { swim in
+            InviteBuddiesSheet(
+                swim: swim,
+                loadBuddies: { await viewModel.buddiesToInvite() },
+                send: { ids in
+                    let sent = await viewModel.invite(ids, to: swim)
+                    if sent { toast = .success(ids.count == 1 ? "Invite sent" : "\(ids.count) invites sent") }
+                    return sent
+                },
+                errorMessage: viewModel.actionError
+            )
+        }
+        .confirmationDialog(
+            pendingCancel?.scope == .future ? "Cancel this swim and every later one in the repeat?" : "Cancel this swim?",
+            isPresented: Binding(get: { pendingCancel != nil }, set: { if !$0 { pendingCancel = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingCancel
+        ) { pending in
+            Button(pending.scope == .future ? "Cancel swims" : "Cancel swim", role: .destructive) {
+                Task {
+                    await viewModel.cancel(pending.swim, scope: pending.scope)
+                    showResult(pending.scope == .future ? "Swims cancelled" : "Swim cancelled")
+                }
+            }
+            Button("Keep", role: .cancel) {}
+        }
+        .pmfToast($toast)
         .task {
             await viewModel.load()
             if let goals {

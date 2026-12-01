@@ -1,8 +1,12 @@
 {
   "goal": {
-    "week_start": "2026-11-22",
+    "id": "7a044a3a-8424-5c02-857e-385b05f881a4",
     "type": "frequency",
     "goal_value": 3,
-    "value_achieved": null
-  }
+    "effective_at": "2026-11-02",
+    "created_at": "2026-11-01T12:00:00-05:00"
+  },
+  "next_goal": null,
+  "week_start": "2026-11-16",
+  "value_achieved": 0
 }

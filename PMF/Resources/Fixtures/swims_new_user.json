@@ -1,27 +1,5 @@
 [
   {
-    "id": "1ce51b91-db94-529d-9d19-8b4fca179304",
-    "started_at": "2026-11-20T18:00:00-05:00",
-    "pool_id": 1,
-    "pool_name": "Piscine Test Ville-Marie",
-    "other_pool_name": null,
-    "pool_length_meters": 25,
-    "notes": null,
-    "is_health_kit": false,
-    "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 133,
-        "stroke": "mixed",
-        "distance_meters": 1500,
-        "duration_seconds": 2700,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
-  },
-  {
     "id": "e0ee3ee3-de2a-56f1-9c93-db52cc2b9960",
     "started_at": "2026-11-22T07:00:00-05:00",
     "pool_id": 9,
@@ -31,16 +9,48 @@
     "notes": null,
     "is_health_kit": false,
     "scheduled_swim_id": null,
-    "items": [
-      {
-        "type": "exercise",
-        "id": 134,
-        "stroke": "mixed",
-        "distance_meters": 1000,
-        "duration_seconds": 1800,
-        "rest_after_seconds": null,
-        "repeat_count": 1
-      }
-    ]
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "f68f1ea8-24b8-5d30-8cea-fc53b52a75ad",
+          "stroke": "mixed",
+          "distance_meters": 1000,
+          "duration_seconds": 1800,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1000,
+    "total_seconds": 1800,
+    "updated_at": "2026-11-22T07:00:00-05:00"
+  },
+  {
+    "id": "1ce51b91-db94-529d-9d19-8b4fca179304",
+    "started_at": "2026-11-20T18:00:00-05:00",
+    "pool_id": 1,
+    "pool_name": "Piscine Test Ville-Marie",
+    "other_pool_name": null,
+    "pool_length_meters": 25,
+    "notes": null,
+    "is_health_kit": false,
+    "scheduled_swim_id": null,
+    "workout": {
+      "version": 1,
+      "items": [
+        {
+          "type": "exercise",
+          "id": "73630ab2-e61e-57b8-888c-58b55fda9668",
+          "stroke": "mixed",
+          "distance_meters": 1500,
+          "duration_seconds": 2700,
+          "repeat_count": 1
+        }
+      ]
+    },
+    "total_meters": 1500,
+    "total_seconds": 2700,
+    "updated_at": "2026-11-20T18:00:00-05:00"
   }
 ]

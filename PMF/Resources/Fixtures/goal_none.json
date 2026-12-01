@@ -1,3 +1,6 @@
 {
-  "goal": null
+  "goal": null,
+  "next_goal": null,
+  "week_start": "2026-11-16",
+  "value_achieved": 0
 }

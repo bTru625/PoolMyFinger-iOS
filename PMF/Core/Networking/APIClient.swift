@@ -101,11 +101,11 @@ nonisolated struct APIClient: Sendable {
         case 401:
             throw APIError.unauthorized
         default:
-            let detail = Self.errorDetail(from: data)
+            let body = Self.errorBody(from: data)
             Self.log.error(
-                "\(endpoint.method.rawValue, privacy: .public) \(endpoint.path, privacy: .public) → \(response.statusCode, privacy: .public): \(detail ?? "-", privacy: .public)"
+                "\(endpoint.method.rawValue, privacy: .public) \(endpoint.path, privacy: .public) → \(response.statusCode, privacy: .public): \(body.code ?? "-", privacy: .public) \(body.detail ?? "-", privacy: .public)"
             )
-            throw APIError.http(status: response.statusCode, detail: detail)
+            throw APIError.http(status: response.statusCode, code: body.code, detail: body.detail)
         }
     }
 
@@ -124,20 +124,34 @@ nonisolated struct APIClient: Sendable {
 
     // MARK: Helpers
 
-    /// FastAPI errors look like {"detail": "Not signed in"} or, for validation errors,
-    /// {"detail": [{"msg": "...", ...}, ...]}.
-    static func errorDetail(from data: Data) -> String? {
+    /// The backend's error envelope (contract section 1):
+    /// `{"code": "already_buddies", "detail": "You're already Swim Buddies.", "data": null,
+    /// "fields": [{"path", "message"}] | null}`. Validation messages are added to `detail`.
+    /// Also reads FastAPI's plain `{"detail": "..."}` and `{"detail": [{"msg"}]}`.
+    static func errorBody(from data: Data) -> (code: String?, detail: String?) {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return nil
+            return (nil, nil)
         }
-        if let text = object["detail"] as? String {
-            return text
-        }
+        let code = object["code"] as? String
+        var detail = object["detail"] as? String
         if let items = object["detail"] as? [[String: Any]] {
             let messages = items.compactMap { $0["msg"] as? String }
-            return messages.isEmpty ? nil : messages.joined(separator: "\n")
+            detail = messages.isEmpty ? nil : messages.joined(separator: "\n")
         }
-        return nil
+        if let fields = object["fields"] as? [[String: Any]], !fields.isEmpty {
+            let messages = fields.compactMap { field -> String? in
+                guard let message = field["message"] as? String else { return nil }
+                let path = field["path"] as? String ?? ""
+                return path.isEmpty ? message : "\(path): \(message)"
+            }
+            if !messages.isEmpty { detail = messages.joined(separator: "\n") }
+        }
+        return (code, detail)
+    }
+
+    /// The error text alone (kept for callers that only show a message).
+    static func errorDetail(from data: Data) -> String? {
+        errorBody(from: data).detail
     }
 
     private static func isOffline(_ error: URLError) -> Bool {
@@ -148,7 +162,7 @@ nonisolated struct APIClient: Sendable {
 
 extension APIClient {
     /// For previews: nobody signed in, nothing listening at the address.
-    static let preview = APIClient(baseURL: URL(string: "http://localhost:8000")!, tokens: nil)
+    static let preview = APIClient(baseURL: URL(string: "http://localhost:8000/v1")!, tokens: nil)
 }
 
 extension EnvironmentValues {

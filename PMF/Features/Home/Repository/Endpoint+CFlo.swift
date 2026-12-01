@@ -12,9 +12,12 @@ import Foundation
 nonisolated struct CFloWeekDTO: Decodable, Sendable, Equatable {
     /// The first day of the week the score is for, "2026-11-15".
     let weekStart: String
-    let score: Int
+    /// nil while the week's score isn't worked out yet.
+    let score: Int?
 }
 
 nonisolated extension Endpoint where Response == [CFloWeekDTO] {
-    static var myCFlo: Endpoint { Endpoint(.get, "me/cflo") }
+    static func myCFlo(weeks: Int = 30) -> Endpoint {
+        Endpoint(.get, "me/cflo", query: [URLQueryItem(name: "weeks", value: String(weeks))])
+    }
 }

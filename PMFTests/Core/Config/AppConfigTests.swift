@@ -27,7 +27,7 @@ struct AppConfigTests {
 
         #expect(config.supabaseURL == URL(string: "https://abcdefghij.supabase.co"))
         #expect(config.supabasePublishableKey == "sb_publishable_test-key")
-        #expect(config.apiBaseURL == URL(string: "http://localhost:8000"))
+        #expect(config.apiBaseURL == URL(string: "http://localhost:8000/v1"))
     }
 
     @Test(arguments: [
@@ -42,7 +42,13 @@ struct AppConfigTests {
     func allowedAPIURLs(url: String) throws {
         let config = try AppConfig.load(from: info([AppConfig.Key.apiBaseURL: url]))
 
-        #expect(config.apiBaseURL == URL(string: url))
+        #expect(config.apiBaseURL == URL(string: url)?.appending(path: "v1"))
+    }
+
+    @Test func keepsAVersionedBaseURL() throws {
+        let config = try AppConfig.load(from: info([AppConfig.Key.apiBaseURL: "http://localhost:8000/v1"]))
+
+        #expect(config.apiBaseURL == URL(string: "http://localhost:8000/v1"))
     }
 
     @Test(arguments: [

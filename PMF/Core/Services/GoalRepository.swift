@@ -3,8 +3,8 @@
 //  PMF
 //
 //  The swimmer's weekly goal (one at a time; it carries over week to week until edited).
-//  The backend doesn't have a goal entity yet (CLAUDE.md section 8, item 5), so the routes
-//  used here follow the draft contract (backend docs/contract/api-contract.md).
+//  Goals are a history of changes on the backend: a change applies from next Monday, a
+//  first goal at once (contract section 3, "Goal and C.Flo").
 //
 
 import Foundation
@@ -17,17 +17,19 @@ protocol GoalRepository: Sendable {
     func saveGoal(_ goal: WeeklyGoal) async throws
 }
 
-/// GET /me/goal and PUT /me/goal (proposed; table `goal`, one row per week, so this reads
-/// and replaces this week's row). Served from the JSON fixtures until the backend
-/// routes exist (`APIClient.appData`).
+/// GET /me/goal and PUT /me/goal.
 struct APIGoalRepository: GoalRepository {
     var client: APIClient = .appData
 
+    /// The swimmer's latest choice: a change saved for next Monday when there is one,
+    /// otherwise the goal in effect this week.
     func fetchGoal() async throws -> WeeklyGoal? {
-        try await client.send(.myGoal).goal.flatMap { UserDataMapping.goal(from: $0) }
+        let current = try await client.send(.myGoal)
+        if let next = current.nextGoal { return UserDataMapping.goal(from: next) }
+        return current.goal.flatMap { UserDataMapping.goal(from: $0) }
     }
 
     func saveGoal(_ goal: WeeklyGoal) async throws {
-        _ = try await client.send(Endpoint<GoalEnvelopeDTO>.saveGoal(UserDataMapping.goalSaveDTO(from: goal)))
+        _ = try await client.send(try .saveGoal(UserDataMapping.goalSaveDTO(from: goal)))
     }
 }

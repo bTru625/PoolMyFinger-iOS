@@ -27,11 +27,11 @@ struct APIMySwimsRepository: MySwimsRepository {
     var client: APIClient = .appData
 
     func fetchSessions() async throws -> [SwimSession] {
-        try await client.send(.mySwims).map { UserDataMapping.session(from: $0) }
+        try await client.sendAll { .mySwims(cursor: $0) }.map { UserDataMapping.session(from: $0) }
     }
 
     func saveSession(_ session: SwimSession) async throws {
-        let endpoint = try Endpoint<SwimSessionDTO>.saveSwim(UserDataMapping.sessionDTO(from: session))
+        let endpoint = try Endpoint<SwimSessionDTO>.saveSwim(id: session.id, UserDataMapping.saveDTO(from: session))
         _ = try await client.send(endpoint)
     }
 
@@ -40,12 +40,12 @@ struct APIMySwimsRepository: MySwimsRepository {
     }
 
     func fetchPlannedSwims() async throws -> [ScheduledSwim] {
-        // A swim across back-to-back sessions is one swim to log (linked to its first part).
-        ScheduledSwim.mergingJoins(try await client.send(.myPlannedSwims).map { UserDataMapping.scheduledSwim(from: $0) })
+        // A swim across back-to-back sessions is already one swim with parts.
+        try await client.sendAll { .myPlannedSwims(cursor: $0) }.map { UserDataMapping.scheduledSwim(from: $0) }
     }
 
     func fetchPools() async throws -> [Pool] {
-        let dtos = try await client.send(.pools)
+        let dtos = try await client.send(.pools())
         return CatalogMapping.pools(from: dtos, now: .now, calendar: .current)
     }
 }

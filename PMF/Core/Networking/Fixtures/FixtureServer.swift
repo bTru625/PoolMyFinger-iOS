@@ -2,10 +2,10 @@
 //  FixtureServer.swift
 //  PMF
 //
-//  Stands in for the FastAPI backend until its routes exist. It answers the same requests
-//  `APIClient` would send (same paths, same JSON) from the files in `PMF/Resources/Fixtures`,
-//  so repositories are written once against the real API and only the client changes when
-//  the backend is ready (see `APIClient.appData`).
+//  Stands in for the FastAPI backend in SwiftUI previews and the unit tests (the app itself
+//  talks to the real backend, see `APIClient.appData`). It answers the same requests
+//  `APIClient` sends (same paths, same JSON, the same `{code, detail}` errors) from the files
+//  in `PMF/Resources/Fixtures`.
 //
 //  TEST DATA: every pool, swim and user in the fixtures is fictional ("Piscine Test ...",
 //  "test_" usernames). The routes and their
@@ -33,8 +33,8 @@ actor FixtureServer {
     /// Loaded (and date-shifted) files by resource name, changed by writes.
     private var store: [String: Any] = [:]
     private var requestsSentToday = 0
-    /// Ids for workout steps and buddy rows the server creates, above any in the fixtures.
-    private var nextID = 1_000_000
+    /// The Swim Buddy rows the server creates get UUIDs like the backend's.
+    private func newID() -> String { UUID().uuidString.lowercased() }
     /// The Google Calendar connection (GET /me/calendar/connection); nil when not connected.
     private var calendarConnection: [String: Any]?
 
@@ -63,14 +63,15 @@ actor FixtureServer {
         }
     }
 
-    /// Answers one request as the backend would: JSON body, status code, FastAPI-style
-    /// `{"detail": ...}` errors.
+    /// Answers one request as the backend would: JSON body, status code, and the error
+    /// envelope `{"code", "detail", "data", "fields"}`.
     func respond(to request: URLRequest) async throws -> (Data, URLResponse) {
         if latency > .zero {
             try await Task.sleep(for: latency)
         }
         guard let url = request.url else { throw URLError(.badURL) }
-        let path = url.path.split(separator: "/").map(String.init)
+        var path = url.path.split(separator: "/").map(String.init)
+        if path.first == "v1" { path.removeFirst() }
         var query: [String: String] = [:]
         for item in URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? [] {
             query[item.name] = item.value
@@ -79,7 +80,7 @@ actor FixtureServer {
         do {
             reply = try route(method: request.httpMethod ?? "GET", path: path, query: query, body: request.httpBody)
         } catch {
-            reply = .error(500, "Fixture error: \(error)")
+            reply = .error(500, "server_error")
         }
         guard let response = HTTPURLResponse(
             url: url, statusCode: reply.status, httpVersion: "HTTP/1.1",
@@ -94,19 +95,26 @@ actor FixtureServer {
         if let reply = try planningRoute(method: method, path: path, query: query, body: body) {
             return reply
         }
-        // Catalog (public): the backend's draft contract, GET /pools and GET /pools/{id}.
+        // Catalog (public): GET /pools?days=N (the list, N dated days) and GET /pools/{id}
+        // (the detail: 7 days, periods, opening hours, notes, upcoming).
         if method == "GET", Self.match("pools", path) != nil {
-            return try .json(resource("pools"))
+            let days = min(max(Int(query["days"] ?? "0") ?? 0, 0), 7)
+            return try .json(list("pools").map { pool in
+                var listed = pool
+                for key in ["opening_hours", "periods", "notes", "upcoming"] { listed[key] = nil }
+                listed["days"] = Array((pool["days"] as? [Any] ?? []).prefix(days))
+                return listed
+            })
         }
         if method == "GET", let params = Self.match("pools/:id", path) {
-            guard let id = Int(params[0]) else { return .error(422, "pool_id must be an integer") }
+            guard let id = Int(params[0]) else { return .error(422, "validation_error") }
             guard let pool = try list("pools").first(where: { ($0["id"] as? Int) == id }) else {
-                return .error(404, "Pool not found")
+                return .error(404, "not_found")
             }
             return try .json(pool)
         }
 
-        // User data (proposed by the frontend).
+        // User data.
         if method == "GET", Self.match("me/profile", path) != nil {
             return try .json(resource("profile"))
         }
@@ -114,24 +122,42 @@ actor FixtureServer {
             return try saveProfile(body: body)
         }
         if method == "GET", Self.match("me/swims", path) != nil {
-            return try .json(resource("swims"))
+            let swims = try list("swims").sorted { ($0["started_at"] as? String ?? "") > ($1["started_at"] as? String ?? "") }
+            return try .json(Self.page(swims))
         }
         if method == "PUT", let params = Self.match("me/swims/:id", path) {
-            guard var swim = Self.object(from: body) else { return .error(422, "Expected a JSON object") }
-            swim["id"] = params[0].lowercased()
-            // Like the backend: new workout steps get an id, and a pool name comes from the catalog.
-            swim["items"] = assigningIDs(swim["items"] as? [[String: Any]] ?? [])
-            if let poolID = swim["pool_id"] as? Int {
-                swim["pool_name"] = try list("pools").first { ($0["id"] as? Int) == poolID }?["name"]
-            }
+            guard let body, var swim = Self.object(from: body) else { return .error(422, "validation_error") }
+            // Like the backend: read-only fields are ignored and filled in, and the totals
+            // are worked out from the workout.
+            let workout = swim["workout"] as? [String: Any] ?? ["version": 1, "items": [] as [Any]]
+            let totals = Self.totals(of: workout)
             var swims = try list("swims")
-            if let index = swims.firstIndex(where: { Self.sameID($0["id"], params[0]) }) {
+            let index = swims.firstIndex(where: { Self.sameID($0["id"], params[0]) })
+            swim["id"] = params[0].lowercased()
+            swim["workout"] = workout
+            swim["pool_name"] = NSNull()
+            if let poolID = swim["pool_id"] as? Int {
+                swim["pool_name"] = try list("pools").first { ($0["id"] as? Int) == poolID }?["name"] ?? NSNull()
+            }
+            for key in ["pool_id", "other_pool_name", "notes", "scheduled_swim_id"] where swim[key] == nil {
+                swim[key] = NSNull()
+            }
+            swim["pool_length_meters"] = swim["pool_length_meters"] ?? 25
+            swim["is_health_kit"] = index.flatMap { swims[$0]["is_health_kit"] } ?? false
+            swim["total_meters"] = totals.meters
+            swim["total_seconds"] = totals.seconds
+            swim["updated_at"] = Self.iso(.now)
+            if let index {
                 swims[index] = swim
             } else {
                 swims.append(swim)
             }
             store["swims"] = swims
-            return try .json(swim)
+            return try .json(swim, status: index == nil ? 201 : 200)
+        }
+        if method == "POST", Self.match("me/swims/totals", path) != nil {
+            let totals = Self.totals(of: Self.object(from: body) ?? [:])
+            return try .json(["total_meters": totals.meters, "total_seconds": totals.seconds])
         }
         if method == "DELETE", let params = Self.match("me/swims/:id", path) {
             var swims = try list("swims")
@@ -143,23 +169,51 @@ actor FixtureServer {
             return .noContent
         }
         if method == "GET", Self.match("me/planned-swims", path) != nil {
-            return try .json(resource("planned_swims"))
+            let swims = try list("planned_swims").sorted { ($0["starts_at"] as? String ?? "") < ($1["starts_at"] as? String ?? "") }
+            return try .json(Self.page(swims))
         }
         if method == "GET", Self.match("me/goal", path) != nil {
-            return try .json(resource("goal"))
+            var current = try resource("goal") as? [String: Any] ?? [:]
+            current["week_start"] = Self.thisWeekStart()
+            current["value_achieved"] = try valueAchieved(goal: current["goal"] as? [String: Any])
+            return try .json(current)
         }
         if method == "PUT", Self.match("me/goal", path) != nil {
-            guard let body = Self.object(from: body) else { return .error(422, "Expected a JSON object") }
-            // Replaces this week's row; it carries over to later weeks.
-            var goal = body
-            goal["week_start"] = Self.thisWeekStart()
-            goal["value_achieved"] = NSNull()
-            let stored: [String: Any] = ["goal": goal]
-            store["goal"] = stored
-            return try .json(stored)
+            guard let body = Self.object(from: body), let type = body["type"] as? String else {
+                return .error(422, "validation_error")
+            }
+            // Goals are a history: a change applies from next Monday, a first goal at once.
+            var current = try resource("goal") as? [String: Any] ?? [:]
+            let hasGoal = current["goal"] is [String: Any]
+            let row: [String: Any] = [
+                "id": body["id"] ?? newID(),
+                "type": type,
+                "goal_value": body["goal_value"] ?? NSNull(),
+                "effective_at": Self.thisWeekStart(),
+                "created_at": Self.iso(.now),
+            ]
+            let stored: Any = type == "no_goal" ? NSNull() : row
+            if hasGoal { current["next_goal"] = stored } else { current["goal"] = stored }
+            store["goal"] = current
+            return try .json(row, status: 201)
+        }
+        if method == "GET", Self.match("me/goals", path) != nil {
+            return try .json([] as [Any])
+        }
+        if method == "GET", Self.match("me/planned-swims/invites", path) != nil {
+            return try .json([] as [Any])
+        }
+        if method == "GET", Self.match("me/notifications", path) != nil {
+            return try .json(Self.page([]))
+        }
+        if method == "POST", Self.match("me/notifications/read", path) != nil {
+            return .noContent
         }
         if method == "GET", Self.match("me/cflo", path) != nil {
             return try .json(resource("cflo"))
+        }
+        if method == "DELETE", Self.match("me", path) != nil {
+            return .noContent
         }
         if let reply = try buddyRoute(method: method, path: path, body: body) {
             return reply
@@ -170,9 +224,9 @@ actor FixtureServer {
     /// PUT /me/profile (onboarding's first step): saves the username and name, refusing a
     /// username another swimmer has (ignoring case) like the backend's unique index will.
     private func saveProfile(body: Data?) throws -> FixtureReply {
-        guard let body = Self.object(from: body) else { return .error(422, "Expected a JSON object") }
+        guard let body = Self.object(from: body) else { return .error(422, "validation_error") }
         let username = (body["username"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !username.isEmpty else { return .error(422, "username_required") }
+        guard !username.isEmpty else { return .error(422, "validation_error") }
 
         var profile = try resource("profile") as? [String: Any] ?? [:]
         let current = (profile["username"] as? String)?.lowercased()
@@ -198,7 +252,7 @@ actor FixtureServer {
             let raw = Self.object(from: body)?["username"] as? String ?? ""
             let username = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let me = (try resource("profile") as? [String: Any])?["username"] as? String
-            if username == me?.lowercased() { return .error(400, "cannot_add_yourself") }
+            if username == me?.lowercased() { return .error(422, "cannot_add_yourself") }
             let users = try resource("fixture_users") as? [String: Any] ?? [:]
             guard let entry = users[username] else { return .error(404, "user_not_found") }
 
@@ -207,7 +261,12 @@ actor FixtureServer {
                 switch buddies[index]["status"] as? String {
                 case "accepted": return .error(409, "already_buddies")
                 case "pending_outgoing": return .error(409, "request_already_sent")
-                case "pending_incoming": return .error(409, "request_pending_from_them")
+                case "pending_incoming":
+                    // A request in the other direction accepts theirs (contract, 2026-11-27).
+                    buddies[index]["status"] = "accepted"
+                    buddies[index]["since"] = shift.timestamp(Date())
+                    store["buddies"] = buddies
+                    return try .json(buddies[index])
                 // Blocked or declined by the signed-in user: asking them now starts over (the
                 // backend reuses the row and swaps requester and addressee).
                 default: buddies.remove(at: index)
@@ -216,9 +275,8 @@ actor FixtureServer {
             guard requestsSentToday < dailyRequestLimit else { return .error(429, "daily_limit_reached") }
 
             requestsSentToday += 1
-            nextID += 1
             let request: [String: Any] = [
-                "id": nextID,
+                "id": newID(),
                 "username": username,
                 "display_name": (entry as? String).map { $0 as Any } ?? NSNull(),
                 "status": "pending_outgoing",
@@ -250,6 +308,11 @@ actor FixtureServer {
             default:
                 return .error(404, "Not Found")
             }
+        }
+        if method == "DELETE", let params = Self.match("me/buddies/:id/block", path) {
+            // Unblocks: the row is gone and either person can ask again.
+            store["buddies"] = try list("buddies").filter { !Self.sameID($0["id"], params[0]) }
+            return .noContent
         }
         if method == "DELETE", let params = Self.match("me/buddies/:id", path) {
             var buddies = try list("buddies")
@@ -285,95 +348,58 @@ actor FixtureServer {
             return try .json(dates.map { WireFormat.dayString($0, calendar: calendar) })
         }
 
-        if method == "PUT", Self.match("me/planned-swims/:id", path) != nil {
-            guard let body = Self.object(from: body), let part = Self.part(body) else {
-                return .error(422, "validation_error")
+        if method == "PUT", let params = Self.match("me/planned-swims/:id", path) {
+            guard let body = Self.object(from: body),
+                  let slotIDs = body["slot_ids"] as? [Int], !slotIDs.isEmpty,
+                  let startsAt = (body["starts_at"] as? String).flatMap(Self.date),
+                  let endsAt = (body["ends_at"] as? String).flatMap(Self.date), endsAt > startsAt
+            else { return .error(422, "validation_error") }
+            var swims = try list("planned_swims")
+            if let existing = swims.first(where: { Self.sameID($0["id"], params[0]) }) {
+                return try .json(existing)
             }
-            var swims = try removing(body["replaces_swim_id"], from: list("planned_swims"))
-            switch try check([part], against: swims) {
+            switch try check(slotIDs, startsAt: startsAt, against: swims) {
             case .failure(let failure): return failure.reply
             case .success(let owner):
-                let swim = newPlannedSwim(poolID: owner.0, poolName: owner.1, slotID: part.slotID,
-                                          startsAt: part.startsAt, endsAt: part.endsAt, seriesID: nil, joinID: nil)
+                let swim = newPlannedSwim(id: params[0].lowercased(), poolID: owner.0, poolName: owner.1,
+                                          slotIDs: slotIDs, startsAt: startsAt, endsAt: endsAt, seriesID: nil)
                 swims.append(swim)
                 store["planned_swims"] = swims
                 return try .json(swim, status: 201)
             }
         }
 
-        // Contract draft (2026-11-29): a swim across back-to-back sessions, one part each.
-        if method == "PUT", let params = Self.match("me/planned-joins/:id", path) {
+        if method == "PUT", let params = Self.match("me/planned-series/:id", path) {
             guard let body = Self.object(from: body),
-                  let rawParts = body["parts"] as? [[String: Any]], rawParts.count >= 2
-            else { return .error(422, "validation_error") }
-            let parts = rawParts.compactMap(Self.part).sorted { $0.startsAt < $1.startsAt }
-            guard parts.count == rawParts.count else { return .error(422, "validation_error") }
-            for (earlier, later) in zip(parts, parts.dropFirst()) {
-                let gap = later.startsAt.timeIntervalSince(earlier.endsAt) / 60
-                guard gap >= 0, gap <= 15, calendar.isDate(earlier.startsAt, inSameDayAs: later.startsAt) else {
-                    return .error(422, "parts_not_joined")
-                }
-            }
-            var swims = try removing(body["replaces_swim_id"], from: list("planned_swims"))
-            switch try check(parts, against: swims) {
-            case .failure(let failure): return failure.reply
-            case .success(let owner):
-                let joinID = params[0].lowercased()
-                let created = parts.map {
-                    newPlannedSwim(poolID: owner.0, poolName: owner.1, slotID: $0.slotID,
-                                   startsAt: $0.startsAt, endsAt: $0.endsAt, seriesID: nil, joinID: joinID)
-                }
-                swims += created
-                store["planned_swims"] = swims
-                return try .json(created, status: 201)
-            }
-        }
-
-        if method == "PUT", Self.match("me/planned-series/:id", path) != nil {
-            guard let body = Self.object(from: body),
-                  let first = (body["first_date"] as? String).flatMap({ WireFormat.day($0, calendar: calendar) })
-            else { return .error(422, "validation_error") }
-            // A joined repeat sends `parts`; otherwise the single slot's fields.
-            let rawParts = body["parts"] as? [[String: Any]] ?? [body]
-            let parts: [(slotID: Int, start: Int, end: Int)] = rawParts.compactMap { raw in
-                guard let slotID = raw["slot_id"] as? Int,
-                      let start = (raw["start_time"] as? String).flatMap(WireFormat.minutes(fromTime:)),
-                      let end = (raw["end_time"] as? String).flatMap(WireFormat.minutes(fromTime:)), end > start
-                else { return nil }
-                return (slotID, start, end)
-            }
-            guard !parts.isEmpty, parts.count == rawParts.count,
-                  let owner = try poolOfSlot(parts[0].slotID)
+                  let slotIDs = body["slot_ids"] as? [Int], !slotIDs.isEmpty,
+                  let first = (body["first_date"] as? String).flatMap({ WireFormat.day($0, calendar: calendar) }),
+                  let start = (body["start_time"] as? String).flatMap(WireFormat.minutes(fromTime:)),
+                  let end = (body["end_time"] as? String).flatMap(WireFormat.minutes(fromTime:)), end > start,
+                  let owner = try poolOfSlot(slotIDs[0])
             else { return .error(422, "validation_error") }
             // Rows up to the earlier of the period's end and 12 weeks ahead (contract, series horizon).
             let horizon = calendar.date(byAdding: .day, value: 12 * 7 - 1, to: first) ?? first
-            var datesByPart: [[Date]] = []
-            for part in parts {
-                datesByPart.append(try plannableDates(poolID: owner.0, slotID: part.slotID, from: first, to: horizon) ?? [])
+            var datesBySlot: [Int: [Date]] = [:]
+            for slotID in slotIDs {
+                datesBySlot[slotID] = try plannableDates(poolID: owner.0, slotID: slotID, from: first, to: horizon) ?? []
             }
-            let days = Set(datesByPart.flatMap { $0 }).sorted()
+            let days = Set(datesBySlot.values.flatMap { $0 }).sorted()
             guard days.first == first else { return .error(422, "slot_not_on_date") }
-            nextID += 1
-            let seriesID = nextID
+            let seriesID = params[0].lowercased()
             var swims = try list("planned_swims")
             var created: [[String: Any]] = []
             for day in days {
-                // A date where a part's session doesn't run keeps the parts that do (decided
-                // 2026-11-29); the backend also writes a joined_swim_shortened notice.
-                let running = parts.indices.filter { datesByPart[$0].contains(day) }
-                let joinID = running.count > 1 ? UUID().uuidString.lowercased() : nil
-                for index in running {
-                    let part = parts[index]
-                    guard !isPlanned(slotID: part.slotID, on: day, in: swims),
-                          let startsAt = calendar.date(byAdding: .minute, value: part.start, to: day),
-                          let endsAt = calendar.date(byAdding: .minute, value: part.end, to: day),
-                          startsAt > .now
-                    else { continue }
-                    let swim = newPlannedSwim(poolID: owner.0, poolName: owner.1, slotID: part.slotID,
-                                              startsAt: startsAt, endsAt: endsAt, seriesID: seriesID, joinID: joinID)
-                    created.append(swim)
-                    swims.append(swim)
-                }
+                // A date missing one of the sessions keeps the ones that run (a shortened swim).
+                let running = slotIDs.filter { datesBySlot[$0]?.contains(day) == true }
+                guard !running.isEmpty, !running.contains(where: { isPlanned(slotID: $0, on: day, in: swims) }),
+                      let startsAt = calendar.date(byAdding: .minute, value: start, to: day),
+                      let endsAt = calendar.date(byAdding: .minute, value: end, to: day),
+                      startsAt > .now
+                else { continue }
+                let swim = newPlannedSwim(id: UUID().uuidString.lowercased(), poolID: owner.0, poolName: owner.1,
+                                          slotIDs: running, startsAt: startsAt, endsAt: endsAt, seriesID: seriesID)
+                created.append(swim)
+                swims.append(swim)
             }
             store["planned_swims"] = swims
             return try .json(created, status: 201)
@@ -394,12 +420,33 @@ actor FixtureServer {
 
         if method == "DELETE", let params = Self.match("me/planned-swims/:id", path) {
             // Already gone is fine too (contract: DELETE answers 204 either way).
-            // `scope=join` removes every part of a joined swim (contract draft).
+            // `scope=future` also removes the later dates of its weekly repeat.
             let swims = try list("planned_swims")
-            store["planned_swims"] = query["scope"] == "join"
-                ? removing(params[0], from: swims)
-                : swims.filter { !Self.sameID($0["id"], params[0]) }
+            let target = swims.first { Self.sameID($0["id"], params[0]) }
+            store["planned_swims"] = swims.filter { swim in
+                if Self.sameID(swim["id"], params[0]) { return false }
+                if query["scope"] == "future", let target, let series = target["series_id"] as? String,
+                   (swim["series_id"] as? String) == series,
+                   (swim["starts_at"] as? String ?? "") > (target["starts_at"] as? String ?? "") {
+                    return false
+                }
+                return true
+            }
             return .noContent
+        }
+
+        if method == "POST", Self.match("me/calendar/sync", path) != nil {
+            return calendarConnection == nil ? .error(409, "calendar_not_connected") : .noContent
+        }
+        if method == "POST", let params = Self.match("me/planned-swims/:id/calendar/:action", path),
+           ["restore", "dismiss"].contains(params[1]) {
+            var swims = try list("planned_swims")
+            guard let index = swims.firstIndex(where: { Self.sameID($0["id"], params[0]) }) else {
+                return .error(404, "not_found")
+            }
+            swims[index]["calendar_state"] = params[1] == "restore" ? "synced" : "none"
+            store["planned_swims"] = swims
+            return try .json(swims[index])
         }
 
         if Self.match("me/calendar/connection", path) != nil {
@@ -492,76 +539,81 @@ actor FixtureServer {
     private func isPlanned(slotID: Int, on day: Date, in swims: [[String: Any]]) -> Bool {
         let calendar = WireFormat.montreal
         return swims.contains { swim in
-            (swim["slot_id"] as? Int) == slotID
-                && (swim["status"] as? String) != "cancelled"
+            Self.slotIDs(of: swim).contains(slotID)
                 && (swim["starts_at"] as? String).flatMap(Self.date).map { calendar.isDate($0, inSameDayAs: day) } == true
         }
     }
 
-    /// The planned swims without the one with this id and, when it's part of a joined swim,
-    /// the other parts too.
-    private func removing(_ id: Any?, from swims: [[String: Any]]) -> [[String: Any]] {
-        guard let id = id.map({ "\($0)" }), !id.isEmpty, !(id == "<null>") else { return swims }
-        let joinID = swims.first { Self.sameID($0["id"], id) }?["join_id"] as? String
-        return swims.filter { swim in
-            if Self.sameID(swim["id"], id) { return false }
-            if let joinID, (swim["join_id"] as? String) == joinID { return false }
-            return true
-        }
+    /// The slot ids of a stored planned swim's parts.
+    nonisolated private static func slotIDs(of swim: [String: Any]) -> [Int] {
+        (swim["parts"] as? [[String: Any]] ?? []).compactMap { $0["slot_id"] as? Int }
     }
 
-    /// Every part is a plannable session of one pool, not already planned, not in the past.
-    /// Succeeds with the pool's id and name.
+    /// Every session is a plannable session of one pool on that date, the sessions join
+    /// (each next one 0 to 15 minutes after the previous one ends), none already planned,
+    /// and the swim doesn't start in the past. Succeeds with the pool's id and name.
     private func check(
-        _ parts: [(slotID: Int, startsAt: Date, endsAt: Date)], against swims: [[String: Any]]
+        _ slotIDs: [Int], startsAt: Date, against swims: [[String: Any]]
     ) throws -> Result<(Int, String), FixtureFailure> {
         let calendar = WireFormat.montreal
+        let day = calendar.startOfDay(for: startsAt)
+        if startsAt < .now { return .failure(FixtureFailure(.error(422, "starts_in_past"))) }
         var owner: (Int, String)?
-        for part in parts {
-            guard let found = try poolOfSlot(part.slotID) else { return .failure(FixtureFailure(.error(422, "slot_not_found"))) }
+        var times: [(Int, Int)] = []
+        for slotID in slotIDs {
+            guard let found = try poolOfSlot(slotID) else { return .failure(FixtureFailure(.error(422, "slot_not_found"))) }
             if let owner, owner.0 != found.0 { return .failure(FixtureFailure(.error(422, "parts_not_joined"))) }
             owner = found
-            if part.startsAt < .now { return .failure(FixtureFailure(.error(422, "starts_in_past"))) }
-            let day = calendar.startOfDay(for: part.startsAt)
-            let dates = try plannableDates(poolID: found.0, slotID: part.slotID, from: day, to: day) ?? []
+            let dates = try plannableDates(poolID: found.0, slotID: slotID, from: day, to: day) ?? []
             guard dates.contains(day) else { return .failure(FixtureFailure(.error(422, "slot_not_on_date"))) }
-            if isPlanned(slotID: part.slotID, on: day, in: swims) {
+            if isPlanned(slotID: slotID, on: day, in: swims) {
                 return .failure(FixtureFailure(.error(409, "already_planned")))
             }
+            if let slot = try slotRule(slotID),
+               let start = (slot["start_time"] as? String).flatMap(WireFormat.minutes(fromTime:)),
+               let end = (slot["end_time"] as? String).flatMap(WireFormat.minutes(fromTime:)) {
+                times.append((start, end))
+            }
+        }
+        for (earlier, later) in zip(times, times.dropFirst()) where !(0...15).contains(later.0 - earlier.1) {
+            return .failure(FixtureFailure(.error(422, "parts_not_joined")))
         }
         guard let owner else { return .failure(FixtureFailure(.error(422, "validation_error"))) }
         return .success(owner)
     }
 
-    nonisolated private static func part(_ raw: [String: Any]) -> (slotID: Int, startsAt: Date, endsAt: Date)? {
-        guard let slotID = raw["slot_id"] as? Int,
-              let startsAt = (raw["starts_at"] as? String).flatMap(date),
-              let endsAt = (raw["ends_at"] as? String).flatMap(date),
-              endsAt > startsAt
-        else { return nil }
-        return (slotID, startsAt, endsAt)
+    /// A slot's weekly rule from the pool periods.
+    private func slotRule(_ slotID: Int) throws -> [String: Any]? {
+        for pool in try list("pools") {
+            for period in pool["periods"] as? [[String: Any]] ?? [] {
+                if let slot = (period["slots"] as? [[String: Any]] ?? []).first(where: { ($0["id"] as? Int) == slotID }) {
+                    return slot
+                }
+            }
+        }
+        return nil
     }
 
     private func newPlannedSwim(
-        poolID: Int, poolName: String, slotID: Int, startsAt: Date, endsAt: Date, seriesID: Int?, joinID: String?
+        id: String, poolID: Int, poolName: String, slotIDs: [Int], startsAt: Date, endsAt: Date, seriesID: String?
     ) -> [String: Any] {
-        nextID += 1
-        var swim: [String: Any] = [
-            "id": nextID,
+        let status: [String: Any] = ["state": "on", "message": NSNull(), "checked_at": Self.iso(.now)]
+        let parts: [[String: Any]] = slotIDs.enumerated().map { index, slotID in
+            let audience = (try? slotRule(slotID))?["audience"] as? String ?? "everyone"
+            return ["slot_id": slotID, "position": index, "audience": audience, "schedule_status": status]
+        }
+        return [
+            "id": id,
+            "parts": parts,
             "pool_id": poolID,
             "pool_name": poolName,
-            "slot_id": slotID,
             "starts_at": Self.iso(startsAt),
             "ends_at": Self.iso(endsAt),
-            "status": "planned",
-            "reminder_minutes_before": NSNull(),
-            "series_id": NSNull(),
-            "join_id": NSNull(),
+            "series_id": seriesID.map { $0 as Any } ?? NSNull(),
             "swimming_with": [] as [Any],
+            "schedule_status": status,
+            "calendar_state": calendarConnection == nil ? "none" : "synced",
         ]
-        if let seriesID { swim["series_id"] = seriesID }
-        if let joinID { swim["join_id"] = joinID }
-        return swim
     }
 
     nonisolated private static func iso(_ date: Date) -> String {
@@ -593,24 +645,64 @@ actor FixtureServer {
 
     // MARK: Helpers
 
-    /// Gives every workout step without an id a new one, sets included.
-    private func assigningIDs(_ items: [[String: Any]]) -> [[String: Any]] {
-        items.map { item in
-            var copy = item
-            if !(copy["id"] is Int) {
-                nextID += 1
-                copy["id"] = nextID
+    /// A paged list's answer, everything in one page.
+    nonisolated private static func page(_ items: [[String: Any]]) -> [String: Any] {
+        ["items": items, "next_cursor": NSNull()]
+    }
+
+    /// A workout's totals by the contract's rule: every repeat and round played out, rest
+    /// counts toward time except a rest that ends the swim.
+    nonisolated private static func totals(of workout: [String: Any]) -> (meters: Int, seconds: Int) {
+        var steps: [(rest: Bool, meters: Int, seconds: Int)] = []
+        func exercise(_ item: [String: Any], restAfter: Bool) {
+            for _ in 0..<max(item["repeat_count"] as? Int ?? 1, 1) {
+                steps.append((false, item["distance_meters"] as? Int ?? 0, item["duration_seconds"] as? Int ?? 0))
+                if restAfter, let rest = item["rest_after_seconds"] as? Int, rest > 0 { steps.append((true, 0, rest)) }
             }
-            if let children = copy["items"] as? [[String: Any]] {
-                copy["items"] = assigningIDs(children)
+        }
+        for item in workout["items"] as? [[String: Any]] ?? [] {
+            switch item["type"] as? String {
+            case "exercise":
+                exercise(item, restAfter: true)
+            case "rest":
+                steps.append((true, 0, item["seconds"] as? Int ?? 0))
+            case "set":
+                for _ in 0..<max(item["rounds"] as? Int ?? 1, 1) {
+                    for child in item["items"] as? [[String: Any]] ?? [] {
+                        if child["type"] as? String == "rest" {
+                            steps.append((true, 0, child["seconds"] as? Int ?? 0))
+                        } else {
+                            exercise(child, restAfter: false)
+                        }
+                    }
+                }
+            default:
+                break
             }
-            return copy
+        }
+        while steps.last?.rest == true { steps.removeLast() }
+        return (steps.reduce(0) { $0 + $1.meters }, steps.reduce(0) { $0 + $1.seconds })
+    }
+
+    /// This week's progress toward `goal`, in its unit, from the logged swims.
+    private func valueAchieved(goal: [String: Any]?) throws -> Int {
+        guard let goal, let type = goal["type"] as? String else { return 0 }
+        let calendar = Calendar.backendWeeks
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: .now) else { return 0 }
+        let thisWeek = try list("swims").filter {
+            ($0["started_at"] as? String).flatMap(Self.date).map(week.contains) == true
+        }
+        switch type {
+        case "frequency": return thisWeek.count
+        case "distance_meters": return thisWeek.reduce(0) { $0 + ($1["total_meters"] as? Int ?? 0) }
+        case "time_mins": return thisWeek.reduce(0) { $0 + ($1["total_seconds"] as? Int ?? 0) } / 60
+        default: return 0
         }
     }
 
     /// The first day of this week in the app's calendar, "2026-11-22".
     nonisolated private static func thisWeekStart() -> String {
-        let calendar = Calendar.current
+        let calendar = Calendar.backendWeeks
         let start = calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
         return WireFormat.dayString(start, calendar: calendar)
     }
@@ -695,9 +787,11 @@ nonisolated struct FixtureReply {
         FixtureReply(status: status, body: try JSONSerialization.data(withJSONObject: object, options: [.fragmentsAllowed]))
     }
 
-    /// FastAPI's error shape: {"detail": "..."}.
-    static func error(_ status: Int, _ detail: String) -> FixtureReply {
-        let body = (try? JSONSerialization.data(withJSONObject: ["detail": detail])) ?? Data()
+    /// The backend's error envelope. `code` is the contract's code; the fixtures repeat it
+    /// as the English `detail`.
+    static func error(_ status: Int, _ code: String) -> FixtureReply {
+        let envelope: [String: Any] = ["code": code, "detail": code, "data": NSNull(), "fields": NSNull()]
+        let body = (try? JSONSerialization.data(withJSONObject: envelope)) ?? Data()
         return FixtureReply(status: status, body: body)
     }
 

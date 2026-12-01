@@ -39,17 +39,12 @@ nonisolated enum AccountActionError: Error, Equatable, LocalizedError {
     }
 }
 
-// TODO: (Auth) Replace this placeholder with the real implementation and inject it into
-// ProfileViewModel (see CLAUDE.md section 6):
-// - signOut(): sign out of Supabase Auth so the saved session is cleared.
-// - deleteAccount(password:): re-check the password with Supabase Auth, then call the FastAPI
-//   delete-account endpoint with the access token. The backend deletes the auth user and their rows.
-// - changeUsername(to:): call the FastAPI backend (the unique username lives in the database,
-//   CLAUDE.md section 6) and map a conflict to AccountActionError.usernameTaken.
-// - changePassword(current:new:): re-check the current password with Supabase Auth, then update it.
-// - Map wrong-password and network failures to AccountActionError.
-// - Once AuthViewModel exists, it should own AppSession.mode; ProfileView and DeleteAccountView
-//   set it to .guest themselves for now (search for "TODO: (Auth)").
+/// The account actions the app uses. `PMFApp` sets the real ones (`SupabaseAccountActions`,
+/// in the Auth feature) at launch; previews and tests keep the placeholder.
+enum AppAccountActions {
+    nonisolated(unsafe) static var current: AccountActions = PlaceholderAccountActions()
+}
+
 /// Placeholder that always succeeds after a short pause, so the screens can be built and tested.
 struct PlaceholderAccountActions: AccountActions {
     func signOut() async throws {

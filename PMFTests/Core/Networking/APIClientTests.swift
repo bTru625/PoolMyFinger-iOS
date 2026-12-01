@@ -147,9 +147,26 @@ struct APIClientTests {
     @Test func fastAPIDetailIsKept() async {
         let transport = StubTransport([.init(status: 404, body: #"{"detail": "Pool not found"}"#)])
 
-        await #expect(throws: APIError.http(status: 404, detail: "Pool not found")) {
+        await #expect(throws: APIError.http(status: 404, code: nil, detail: "Pool not found")) {
             try await client(transport).send(.me)
         }
+    }
+
+    @Test func errorEnvelopeGivesTheCode() async {
+        let body = #"{"code": "already_buddies", "detail": "You're already Swim Buddies.", "data": null, "fields": null}"#
+        let transport = StubTransport([.init(status: 409, body: body)])
+
+        await #expect(throws: APIError.http(status: 409, code: "already_buddies", detail: "You're already Swim Buddies.")) {
+            try await client(transport).send(.me)
+        }
+    }
+
+    @Test func envelopeFieldsAreJoined() {
+        let body = #"{"code": "validation_error", "detail": "Invalid", "data": null, "fields": [{"path": "username", "message": "too short"}]}"#
+
+        let parsed = APIClient.errorBody(from: Data(body.utf8))
+        #expect(parsed.code == "validation_error")
+        #expect(parsed.detail == "username: too short")
     }
 
     @Test func validationErrorsAreJoined() {
@@ -195,9 +212,9 @@ struct APIClientTests {
     }
 
     @Test func serverErrorsGetAGenericMessage() {
-        #expect(APIError.http(status: 503, detail: "db down").message
+        #expect(APIError.http(status: 503, code: "unavailable", detail: "db down").message
             == "Pool My Finger is having trouble right now. Try again in a moment.")
-        #expect(APIError.http(status: 409, detail: "Username taken").message == "Username taken")
+        #expect(APIError.http(status: 409, code: "username_taken", detail: "Username taken").message == "Username taken")
     }
 
     // MARK: JSON

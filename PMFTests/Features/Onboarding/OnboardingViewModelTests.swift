@@ -111,7 +111,7 @@ struct OnboardingViewModelTests {
     }
 
     @Test func takenUsernameStaysWithAMessage() async {
-        repository.saveError = APIError.http(status: 409, detail: "username_taken")
+        repository.saveError = APIError.http(status: 409, code: "username_taken", detail: nil)
         let model = makeModel()
         model.username = "test_ana"
 

@@ -11,7 +11,10 @@ struct PMFApp: App {
     init() {
         let auth = SupabaseAuthService()
         self.auth = auth
-        api = APIClient(baseURL: AppConfig.current.apiBaseURL, tokens: auth)
+        // Every repository's client (`APIClient.appData`) sends this account's token.
+        AppAccessToken.shared.provider = auth
+        AppAccountActions.current = SupabaseAccountActions(auth: auth)
+        api = .appData
         PMFSegmentedAppearance.apply()
     }
 

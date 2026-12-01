@@ -44,7 +44,7 @@ struct OnboardingRepositoryTests {
     @Test func usernameAnotherSwimmerHasIsRefusedIgnoringCase() async {
         let repository = repository()
 
-        await #expect(throws: APIError.http(status: 409, detail: "username_taken")) {
+        await #expect(throws: APIError.http(status: 409, code: "username_taken", detail: "username_taken")) {
             try await repository.saveProfile(username: "Test_Ana", displayName: nil, timezone: "America/Toronto")
         }
     }

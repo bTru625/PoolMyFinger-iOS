@@ -3,7 +3,7 @@
 //  PMF
 //
 //  Everything Plan a swim reads and writes, through the backend's routes (contract sections 2
-//  and 3). Served by the fixtures until the backend has them (`APIClient.appData`).
+//  and 3).
 //
 
 import Foundation
@@ -18,10 +18,10 @@ protocol PlannerRepository: Sendable {
     func fetchCalendarConnection() async throws -> CalendarConnection?
     func fetchBusy(from: Date, to: Date) async throws -> [DateInterval]
 
-    /// `replacing`: the planned swim (or joined swim) this one replaces when editing; the
-    /// backend deletes it in the same step, so its sessions are free.
+    /// `replacing`: the planned swim this one replaces when editing (deleted once the new one
+    /// is saved).
     func planSwim(id: UUID, slotID: Int, startsAt: Date, endsAt: Date, replacing: UUID?) async throws -> ScheduledSwim
-    /// A swim across back-to-back sessions on `date`, one planned swim per part.
+    /// A swim across back-to-back sessions on `date`: one planned swim with a part per session.
     func planJoined(id: UUID, date: Date, parts: [PlanPart], replacing: UUID?) async throws -> [ScheduledSwim]
     /// A weekly repeat; more than one part makes it a joined repeat.
     func planSeries(id: UUID, firstDate: Date, parts: [PlanPart]) async throws -> [ScheduledSwim]
@@ -50,10 +50,10 @@ enum PlanSwimError: Error, Equatable {
         }
     }
 
-    /// The contract's code, sent in `detail` by the fixtures and FastAPI for now.
+    /// The contract's error code (the backend's envelope).
     init?(_ error: Error) {
-        guard case .http(_, let detail) = error as? APIError else { return nil }
-        switch detail {
+        guard let code = (error as? APIError)?.code else { return nil }
+        switch code {
         case "already_planned": self = .alreadyPlanned
         case "slot_not_on_date": self = .notOnThatDate
         case "session_cancelled": self = .sessionCancelled
@@ -71,17 +71,17 @@ struct APIPlannerRepository: PlannerRepository {
     var calendar: Calendar = .current
 
     func fetchPools() async throws -> [Pool] {
-        CatalogMapping.pools(from: try await client.send(.pools), now: .now, calendar: calendar)
+        CatalogMapping.pools(from: try await client.send(.pools()), now: .now, calendar: calendar)
     }
 
     func fetchPoolVisits() async throws -> [PoolVisit] {
-        try await client.send(.mySwims).compactMap { swim in
+        try await client.sendAll { .mySwims(cursor: $0) }.compactMap { swim in
             swim.poolId.map { PoolVisit(poolID: CatalogMapping.appPoolID($0), date: swim.startedAt) }
         }
     }
 
     func fetchPlannedSwims() async throws -> [ScheduledSwim] {
-        try await client.send(.myPlannedSwims).map { UserDataMapping.scheduledSwim(from: $0) }
+        try await client.sendAll { .myPlannedSwims(cursor: $0) }.map { UserDataMapping.scheduledSwim(from: $0) }
     }
 
     func fetchPlannableDates(poolID: UUID, slotID: Int, from: Date, to: Date) async throws -> [Date] {
@@ -101,42 +101,37 @@ struct APIPlannerRepository: PlannerRepository {
     }
 
     func planSwim(id: UUID, slotID: Int, startsAt: Date, endsAt: Date, replacing: UUID?) async throws -> ScheduledSwim {
-        let body = PlanSwimBody(slotId: slotID, startsAt: startsAt, endsAt: endsAt,
-                                replacesSwimId: replacing.map(PlannedSwimPath.id))
+        let body = PlanSwimBody(slotIds: [slotID], startsAt: startsAt, endsAt: endsAt)
         return try await mapped {
-            UserDataMapping.scheduledSwim(from: try await client.send(try .planSwim(id: id, body)))
+            try await replacingSwim(replacing) {
+                UserDataMapping.scheduledSwim(from: try await client.send(try .planSwim(id: id, body)))
+            }
         }
     }
 
+    /// One planned swim over every part's session (the contract's `slot_ids`), from the first
+    /// part's start to the last part's end.
     func planJoined(id: UUID, date: Date, parts: [PlanPart], replacing: UUID?) async throws -> [ScheduledSwim] {
-        let body = PlanJoinedBody(
-            parts: parts.map {
-                PlanPartBody(
-                    slotId: $0.slotID,
-                    startsAt: PlanSwimRules.time($0.startMinutes, on: date, calendar: calendar),
-                    endsAt: PlanSwimRules.time($0.endMinutes, on: date, calendar: calendar)
-                )
-            },
-            replacesSwimId: replacing.map(PlannedSwimPath.id)
+        guard let first = parts.first, let last = parts.last else { return [] }
+        let body = PlanSwimBody(
+            slotIds: parts.map(\.slotID),
+            startsAt: PlanSwimRules.time(first.startMinutes, on: date, calendar: calendar),
+            endsAt: PlanSwimRules.time(last.endMinutes, on: date, calendar: calendar)
         )
         return try await mapped {
-            try await client.send(try .planJoined(id: id, body)).map { UserDataMapping.scheduledSwim(from: $0) }
+            try await replacingSwim(replacing) {
+                [UserDataMapping.scheduledSwim(from: try await client.send(try .planSwim(id: id, body)))]
+            }
         }
     }
 
     func planSeries(id: UUID, firstDate: Date, parts: [PlanPart]) async throws -> [ScheduledSwim] {
-        guard let first = parts.first else { return [] }
+        guard let first = parts.first, let last = parts.last else { return [] }
         let body = PlanSeriesBody(
-            slotId: first.slotID,
+            slotIds: parts.map(\.slotID),
             firstDate: WireFormat.dayString(firstDate, calendar: calendar),
             startTime: Self.timeText(first.startMinutes),
-            endTime: Self.timeText(first.endMinutes),
-            parts: parts.count > 1
-                ? parts.map {
-                    PlanSeriesPartBody(slotId: $0.slotID, startTime: Self.timeText($0.startMinutes),
-                                       endTime: Self.timeText($0.endMinutes))
-                }
-                : nil
+            endTime: Self.timeText(last.endMinutes)
         )
         return try await mapped {
             try await client.send(try .planSeries(id: id, body)).map { UserDataMapping.scheduledSwim(from: $0) }
@@ -153,6 +148,22 @@ struct APIPlannerRepository: PlannerRepository {
 
     func deleteSwim(id: UUID) async throws {
         _ = try await client.send(.deletePlannedSwim(id: id))
+    }
+
+    /// Editing a swim onto other sessions: the backend has no single "replace" step, so the
+    /// new swim is planned first and the old one deleted after, keeping the old one if the new
+    /// plan is refused. When the new plan clashes with the old swim's own session
+    /// (`already_planned`), the old swim is deleted first and the plan sent again.
+    private func replacingSwim<T>(_ old: UUID?, plan: () async throws -> T) async throws -> T {
+        guard let old else { return try await plan() }
+        do {
+            let result = try await plan()
+            _ = try await client.send(.deletePlannedSwim(id: old))
+            return result
+        } catch let error as APIError where error.code == "already_planned" {
+            _ = try await client.send(.deletePlannedSwim(id: old))
+            return try await plan()
+        }
     }
 
     /// 1025 → "17:05:00".

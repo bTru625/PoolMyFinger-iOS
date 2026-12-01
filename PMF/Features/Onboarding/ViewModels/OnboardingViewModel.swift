@@ -156,8 +156,8 @@ final class OnboardingViewModel {
     // MARK: Helpers
 
     static func message(for error: Error) -> String {
-        if case APIError.http(let status, let detail) = error {
-            if status == 409 || detail == "username_taken" {
+        if case APIError.http(let status, let code, _) = error {
+            if status == 409 || code == "username_taken" {
                 return "That username is taken. Try another."
             }
             if status == 422 {

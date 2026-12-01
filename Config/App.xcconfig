@@ -8,7 +8,7 @@
 // on this Mac from the Simulator. On a real iPhone, override it in Secrets.xcconfig with
 // the Mac's address on your Wi-Fi (and run the server with --host 0.0.0.0).
 // "//" starts a comment in xcconfig files, hence the $() between the slashes.
-API_BASE_URL = http:/$()/localhost:8000
+API_BASE_URL = http:/$()/localhost:8000/v1
 
 // Debug builds only: the reason iOS shows when the app first reaches a server on the local
 // network (a teammate's Mac running the backend). Release builds talk to the hosted backend

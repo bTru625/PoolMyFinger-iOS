@@ -19,18 +19,22 @@ struct APIHomeRepository: HomeRepository {
     func fetchDashboard() async throws -> HomeDashboard {
         async let profileDTO = client.send(.myProfile)
         async let goalDTO = client.send(.myGoal)
-        async let cfloDTOs = client.send(.myCFlo)
-        async let swimDTOs = client.send(.mySwims)
-        async let plannedDTOs = client.send(.myPlannedSwims)
+        async let cfloDTOs = client.send(.myCFlo())
+        async let swimDTOs = client.sendAll { .mySwims(cursor: $0) }
+        async let plannedDTOs = client.sendAll { .myPlannedSwims(cursor: $0) }
 
         let profile = UserDataMapping.profile(from: try await profileDTO)
-        let goal = try await goalDTO.goal.flatMap { UserDataMapping.goal(from: $0) }
+        let currentGoal = try await goalDTO
+        let goal = currentGoal.goal.flatMap { UserDataMapping.goal(from: $0) }
         let sessions = try await swimDTOs.map { UserDataMapping.session(from: $0) }
             .sorted { $0.startedAt < $1.startedAt }
-        // A swim across back-to-back sessions shows as one swim.
-        let planned = ScheduledSwim.mergingJoins(try await plannedDTOs.map { UserDataMapping.scheduledSwim(from: $0) })
+        // A swim across back-to-back sessions is one swim with parts.
+        let planned = try await plannedDTOs.map { UserDataMapping.scheduledSwim(from: $0) }
         let cflo = try await cfloDTOs.compactMap { Self.entry(from: $0) }
             .sorted { $0.weekStart < $1.weekStart }
+        var progress = Self.weekProgress(sessions, now: .now, calendar: .backendWeeks)
+        // The ring shows the backend's figure for this week, in the goal's unit.
+        if let goal { progress = Self.applying(currentGoal.valueAchieved, for: goal.kind, to: progress) }
 
         return HomeDashboard(
             weeklyGoal: goal,
@@ -38,14 +42,15 @@ struct APIHomeRepository: HomeRepository {
             swims: sessions.map(\.startedAt),
             scheduledSwims: planned,
             firstName: profile.firstName,
-            weekProgress: Self.weekProgress(sessions, now: .now, calendar: .current),
+            weekProgress: progress,
             swimAmounts: sessions.map {
                 SwimAmount(date: $0.startedAt, minutes: $0.totalMinutes, metres: $0.totalMetres)
             }
         )
     }
 
-    /// This week's swims, metres and minutes, for the goal ring (the app's usual week).
+    /// This week's swims, metres and minutes, for the goal ring. Monday to Sunday, like the
+    /// backend's goal weeks.
     static func weekProgress(_ sessions: [SwimSession], now: Date, calendar: Calendar) -> WeekProgress {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return WeekProgress() }
         let thisWeek = sessions.filter { week.contains($0.startedAt) }
@@ -56,8 +61,22 @@ struct APIHomeRepository: HomeRepository {
         )
     }
 
+    /// The backend's `value_achieved` for this week, in the goal's unit (swims, metres or
+    /// whole minutes), replaces the app's own count for that unit.
+    static func applying(_ value: Int, for kind: WeeklyGoal.Kind, to progress: WeekProgress) -> WeekProgress {
+        var progress = progress
+        switch kind {
+        case .swims: progress.swims = value
+        case .distance: progress.metres = value
+        case .duration: progress.minutes = value
+        }
+        return progress
+    }
+
+    /// nil for a week without a score yet.
     static func entry(from dto: CFloWeekDTO) -> CFloEntry? {
-        guard let weekStart = WireFormat.day(dto.weekStart, calendar: .current) else { return nil }
-        return CFloEntry(weekStart: weekStart, rating: dto.score)
+        guard let score = dto.score,
+              let weekStart = WireFormat.day(dto.weekStart, calendar: .current) else { return nil }
+        return CFloEntry(weekStart: weekStart, rating: score)
     }
 }

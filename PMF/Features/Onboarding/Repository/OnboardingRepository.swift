@@ -12,7 +12,7 @@ protocol OnboardingRepository: Sendable {
     /// The swimmer's profile, or nil when none exists yet (a brand new account).
     func fetchProfile() async throws -> Profile?
     /// Creates the profile, or updates it when it exists. The username is unique ignoring case:
-    /// `APIError.http(status: 409, detail: "username_taken")` when someone else has it.
+    /// `APIError.http(status: 409, code: "username_taken", ...)` when someone else has it.
     func saveProfile(username: String, displayName: String?, timezone: String) async throws -> Profile
 }
 
@@ -25,7 +25,8 @@ struct APIOnboardingRepository: OnboardingRepository {
         do {
             let dto = try await client.send(.myProfile)
             return UserDataMapping.profile(from: dto)
-        } catch APIError.http(let status, _) where status == 404 {
+        } catch APIError.http(404, _, _) {
+            // `profile_missing`: signed in, but onboarding hasn't created the profile yet.
             return nil
         }
     }

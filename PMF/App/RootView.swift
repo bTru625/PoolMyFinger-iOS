@@ -92,6 +92,12 @@ struct RootView: View {
             normalizeSelection()
             showWelcomeOnFirstLaunch()
         }
+        // When the app opens signed in, the backend checks Google Calendar for swims' events
+        // the user deleted or moved (they come back as notices).
+        .task(id: session.isSignedIn) {
+            guard session.isSignedIn else { return }
+            try? await APICalendarService().sync()
+        }
         .onChange(of: session.mode) { _, mode in
             normalizeSelection()
             // A guest has no goal; the next sign-in loads it again.

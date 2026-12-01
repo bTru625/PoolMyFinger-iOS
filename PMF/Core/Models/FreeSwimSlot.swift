@@ -17,4 +17,7 @@ struct FreeSwimSlot: Hashable, Sendable {
     /// The backend's slot id (stable across imports). Plan a swim needs it to ask for the
     /// slot's plannable dates and to save a swim. nil for slots made by hand (tests, previews).
     var backendID: Int? = nil
+    /// Swum in lanes: true when the City's page says so, false when it says not, nil when
+    /// unknown (contract `lanes`; the Lane swimming filter shows `true` only).
+    var lanes: Bool? = nil
 }

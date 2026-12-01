@@ -46,8 +46,9 @@ enum CFloPhrases {
     }
 
     /// The phrase for this history, or "" when there is no history to go on.
-    /// The pick depends on the latest week, so the phrase stays the same all week.
-    static func phrase(for history: [CFloEntry], calendar: Calendar = .current) -> String {
+    /// The pick depends on the latest week, so the phrase stays the same all week. Monday weeks,
+    /// like the C.Flo rows it comes from.
+    static func phrase(for history: [CFloEntry], calendar: Calendar = .backendWeeks) -> String {
         guard
             let trend = trend(for: history),
             let phrases = placeholders[trend], !phrases.isEmpty,

@@ -27,7 +27,18 @@ struct ScheduledSwim: Identifiable, Hashable, Sendable {
     var slotID: Int?
     /// Set on every part of a swim that runs across back-to-back sessions (a joined swim):
     /// each session is its own planned swim, and they share this id. Home shows them as one.
+    /// The backend keeps a joined swim as one swim with parts (`slotIDs`), so swims from it
+    /// never have one; kept for swims made by hand.
     var joinID: UUID?
+    /// The backend ids of every session the swim covers, in order (one for an ordinary swim,
+    /// more for back-to-back sessions). `slotID` is the first.
+    var slotIDs: [Int]
+    /// The weekly repeat it belongs to.
+    var seriesID: UUID?
+    /// What the City's page says about it now, worked out by the backend.
+    var scheduleStatus: ScheduleStatus?
+    /// Whether its Google Calendar event matches it.
+    var calendarState: CalendarState
 
     init(
         id: UUID = UUID(),
@@ -38,7 +49,11 @@ struct ScheduledSwim: Identifiable, Hashable, Sendable {
         status: Status = .planned,
         swimmingWith: [SwimBuddy] = [],
         slotID: Int? = nil,
-        joinID: UUID? = nil
+        joinID: UUID? = nil,
+        slotIDs: [Int]? = nil,
+        seriesID: UUID? = nil,
+        scheduleStatus: ScheduleStatus? = nil,
+        calendarState: CalendarState = .none
     ) {
         self.id = id
         self.poolID = poolID
@@ -49,6 +64,38 @@ struct ScheduledSwim: Identifiable, Hashable, Sendable {
         self.swimmingWith = swimmingWith
         self.slotID = slotID
         self.joinID = joinID
+        self.slotIDs = slotIDs ?? slotID.map { [$0] } ?? []
+        self.seriesID = seriesID
+        self.scheduleStatus = scheduleStatus
+        self.calendarState = calendarState
+    }
+
+    /// The backend's computed status (contract `ScheduleStatus`).
+    struct ScheduleStatus: Hashable, Sendable {
+        enum State: String, Hashable, Sendable {
+            case on
+            case cancelled
+            case removed
+            case poolClosed = "pool_closed"
+            case partialClosure = "partial_closure"
+            case changed
+            case shortened
+        }
+
+        var state: State
+        /// The City's sentence.
+        var message: String?
+        /// When the City's page was last checked.
+        var checkedAt: Date
+    }
+
+    /// The contract's `calendar_state`.
+    enum CalendarState: String, Hashable, Sendable {
+        case none
+        case pending
+        case synced
+        case removedByUser = "removed_by_user"
+        case movedByUser = "moved_by_user"
     }
 }
 

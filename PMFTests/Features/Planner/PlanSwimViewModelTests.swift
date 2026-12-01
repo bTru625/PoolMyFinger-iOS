@@ -183,7 +183,7 @@ struct PlanSwimViewModelTests {
 
     @Test func aRefusedPlanShowsWhyAndKeepsTheSheet() async {
         let (repository, pool) = setUp {
-            $0.planSwimError = APIError.http(status: 409, detail: "already_planned")
+            $0.planSwimError = APIError.http(status: 409, code: "already_planned", detail: nil)
         }
         let viewModel = model(.new(PlanSwimRequest(pool: pool, slot: evening, date: day(0))), repository)
         await viewModel.load()
@@ -214,8 +214,8 @@ struct PlanSwimViewModelTests {
     }
 
     @Test func refusalCodesBecomeMessages() {
-        #expect(PlanSwimError(APIError.http(status: 409, detail: "already_planned")) == .alreadyPlanned)
-        #expect(PlanSwimError(APIError.http(status: 422, detail: "session_cancelled")) == .sessionCancelled)
+        #expect(PlanSwimError(APIError.http(status: 409, code: "already_planned", detail: nil)) == .alreadyPlanned)
+        #expect(PlanSwimError(APIError.http(status: 422, code: "session_cancelled", detail: nil)) == .sessionCancelled)
         #expect(PlanSwimError(APIError.offline) == nil)
     }
 
@@ -276,16 +276,11 @@ struct PlanSwimViewModelTests {
     }
 
     @Test func editingAJoinedSwimReplacesAllOfIt() async {
-        let joinID = UUID()
-        // As Home shows it: the parts merged into one swim, 1:30–2:30.
-        let merged = ScheduledSwim(poolID: CatalogMapping.appPoolID(8), poolName: "Piscine Test Enchaînée",
-                                   startsAt: time(810, 0), endsAt: time(870, 0), slotID: 3, joinID: joinID)
-        let parts = [
-            ScheduledSwim(poolID: merged.poolID, poolName: merged.poolName, startsAt: time(810, 0), endsAt: time(835, 0), slotID: 3, joinID: joinID),
-            ScheduledSwim(poolID: merged.poolID, poolName: merged.poolName, startsAt: time(850, 0), endsAt: time(870, 0), slotID: 4, joinID: joinID),
-        ]
-        let (repository, _) = joinedSetUp { $0.planned = parts }
-        let viewModel = model(.edit(merged), repository)
+        // One planned swim over both sessions (the backend's parts), 1:30–2:30.
+        let joined = ScheduledSwim(poolID: CatalogMapping.appPoolID(8), poolName: "Piscine Test Enchaînée",
+                                   startsAt: time(810, 0), endsAt: time(870, 0), slotID: 3, slotIDs: [3, 4])
+        let (repository, _) = joinedSetUp { $0.planned = [joined] }
+        let viewModel = model(.edit(joined), repository)
         await viewModel.load()
 
         // Its own sessions aren't "Planned" while it's being edited.
@@ -294,5 +289,16 @@ struct PlanSwimViewModelTests {
         viewModel.setEnd(835)
         #expect(await viewModel.save() == "Swim updated")
         #expect(repository.calls == ["planSwim 3 replacing"])
+    }
+
+    @Test func editingTheTimesOfAJoinedSwimPatchesIt() async {
+        let joined = ScheduledSwim(poolID: CatalogMapping.appPoolID(8), poolName: "Piscine Test Enchaînée",
+                                   startsAt: time(810, 0), endsAt: time(870, 0), slotID: 3, slotIDs: [3, 4])
+        let (repository, _) = joinedSetUp { $0.planned = [joined] }
+        let viewModel = model(.edit(joined), repository)
+        await viewModel.load()
+        viewModel.setEnd(880)
+        #expect(await viewModel.save() == "Swim updated")
+        #expect(repository.calls == ["updateSwim"])
     }
 }

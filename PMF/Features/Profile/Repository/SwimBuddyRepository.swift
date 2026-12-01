@@ -107,13 +107,12 @@ struct APISwimBuddyRepository: SwimBuddyRepository {
         case "blocked": status = .blocked
         default: return nil
         }
-        return SwimBuddy(id: WireID.uuid(dto.id, .swimBuddy), username: dto.username, displayName: dto.displayName, status: status, since: dto.since)
+        return SwimBuddy(id: dto.id, username: dto.username, displayName: dto.displayName, status: status, since: dto.since)
     }
 
-    /// The backend's error codes (`{"detail": "user_not_found"}`) as the app's errors.
+    /// The backend's error codes (the envelope's `code`) as the app's errors.
     static func buddyError(from error: APIError) -> SwimBuddyError? {
-        guard case .http(_, let detail) = error else { return nil }
-        switch detail {
+        switch error.code {
         case "user_not_found": return .userNotFound
         case "cannot_add_yourself": return .cannotAddYourself
         case "already_buddies": return .alreadyBuddies
@@ -134,12 +133,8 @@ struct APISwimBuddyRepository: SwimBuddyRepository {
         }
     }
 
-    /// The connection's backend id. A connection the app didn't get from the backend can't
-    /// be acted on.
-    private static func backendID(_ id: SwimBuddy.ID) throws -> Int {
-        guard let backendID = WireID.int(id, .swimBuddy) else { throw SwimBuddyError.requestNoLongerAvailable }
-        return backendID
-    }
+    /// The connection's id (a UUID the backend made).
+    private static func backendID(_ id: SwimBuddy.ID) throws -> UUID { id }
 
     private static func require(_ buddy: SwimBuddy?) throws -> SwimBuddy {
         guard let buddy else { throw APIError.decoding("Unknown Swim Buddy status") }

@@ -13,7 +13,7 @@ nonisolated struct AppConfig: Equatable, Sendable {
     let supabaseURL: URL
     /// The publishable key (sb_publishable_...). Safe to ship in the app.
     let supabasePublishableKey: String
-    /// The PMF backend (FastAPI), e.g. http://localhost:8000 while developing.
+    /// The PMF backend (FastAPI) including its version, e.g. http://localhost:8000/v1 while developing.
     let apiBaseURL: URL
 
     enum Key {
@@ -64,7 +64,14 @@ nonisolated struct AppConfig: Equatable, Sendable {
             throw LoadError.invalidAPIURL(apiString)
         }
 
-        return AppConfig(supabaseURL: url, supabasePublishableKey: key, apiBaseURL: apiURL)
+        return AppConfig(supabaseURL: url, supabasePublishableKey: key, apiBaseURL: versioned(apiURL))
+    }
+
+    /// The app's routes live under `/v1` (contract section 1, "Versioning"). A base URL given
+    /// without a path (http://localhost:8000) gets `/v1` added, so older settings keep working.
+    static func versioned(_ url: URL) -> URL {
+        let path = url.path().trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return path.isEmpty ? url.appending(path: "v1") : url
     }
 
     /// https anywhere; plain http only to this Mac or the local network (development),
