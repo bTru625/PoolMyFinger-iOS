@@ -141,9 +141,8 @@ final class OnboardingViewModel {
 
     // MARK: Page 3: Apple Health
 
-    /// "Connect Apple Health". A placeholder until Phase 2: it only ends onboarding.
-    // TODO: (Phase 2) Ask for Apple Health access through a Core destination (onboarding can't
-    // import Features/HealthKit), then finish.
+    /// The Connect Apple Health page (opened through `appleHealthDestination`, since
+    /// onboarding can't import Features/HealthKit) finished: onboarding ends.
     func connectAppleHealth() {
         finish()
     }

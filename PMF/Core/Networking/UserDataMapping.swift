@@ -96,7 +96,11 @@ enum UserDataMapping {
             notes: dto.notes,
             items: dto.workout.items.compactMap { workoutItem(from: $0) },
             scheduledSwimID: dto.scheduledSwimId,
-            source: dto.isHealthKit ? .appleHealth : .manual
+            source: dto.isHealthKit ? .appleHealth : .manual,
+            // Health's distance and time stay the backend's totals, whatever the workout says.
+            recorded: dto.isHealthKit
+                ? RecordedTotals(metres: dto.totalMeters, seconds: dto.totalSeconds)
+                : nil
         )
     }
 

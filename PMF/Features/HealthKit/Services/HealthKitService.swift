@@ -4,8 +4,8 @@
 //
 //  Everything the app reads from Apple Health goes through this protocol, so previews and
 //  tests can use a fake and nothing outside `AppleHealthService` imports HealthKit.
-//  Read only: swimming workouts, swimming distance and stroke count. No heart rate or
-//  calories (CLAUDE.md section 7.8).
+//  Read only: swimming workouts and swimming distance. No heart rate, calories or stroke
+//  count (CLAUDE.md section 7.8; stroke count dropped 2026-12-03, nothing used it).
 //
 
 import Foundation
@@ -34,6 +34,13 @@ nonisolated protocol HealthKitService: Sendable {
 
     /// Pool and unknown-location swimming workouts that started in the range, newest first.
     func swims(from start: Date, to end: Date) async throws -> [AppleHealthSwim]
+
+    /// Pool and unknown-location swimming workouts added to Health since `anchor` (all of
+    /// them when it is nil) that started on or after `start`, oldest first, and the anchor
+    /// for the next read. `start` is fixed when the user connects: 90 days back, or the
+    /// moment they chose "Only new swims".
+    func swimsAdded(since anchor: HealthSyncAnchor?, startingFrom start: Date) async throws
+        -> HealthSwimBatch
 }
 
 extension EnvironmentValues {

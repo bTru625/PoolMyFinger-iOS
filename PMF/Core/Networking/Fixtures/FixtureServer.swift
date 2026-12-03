@@ -121,6 +121,20 @@ actor FixtureServer {
         if method == "PUT", Self.match("me/profile", path) != nil {
             return try saveProfile(body: body)
         }
+        if method == "PATCH", Self.match("me/profile", path) != nil {
+            // Applies only the keys sent (username, display name, time zone, the two
+            // leaderboard opt-ins), like the backend.
+            guard let changes = Self.object(from: body) else { return .error(422, "validation_error") }
+            var profile = try resource("profile") as? [String: Any] ?? [:]
+            for key in ["username", "display_name", "timezone", "on_leaderboards", "on_public_leaderboard"] {
+                if let value = changes[key] { profile[key] = value }
+            }
+            store["profile"] = profile
+            return try .json(profile)
+        }
+        if method == "PUT", let params = Self.match("me/health-workouts/:id", path) {
+            return try importHealthWorkout(healthkitID: params[0], body: body)
+        }
         if method == "GET", Self.match("me/swims", path) != nil {
             let swims = try list("swims").sorted { ($0["started_at"] as? String ?? "") > ($1["started_at"] as? String ?? "") }
             return try .json(Self.page(swims))
@@ -143,9 +157,18 @@ actor FixtureServer {
                 swim[key] = NSNull()
             }
             swim["pool_length_meters"] = swim["pool_length_meters"] ?? 25
-            swim["is_health_kit"] = index.flatMap { swims[$0]["is_health_kit"] } ?? false
-            swim["total_meters"] = totals.meters
-            swim["total_seconds"] = totals.seconds
+            let isHealthKit = index.flatMap { swims[$0]["is_health_kit"] as? Bool } ?? false
+            swim["is_health_kit"] = isHealthKit
+            // An Apple Health swim keeps Health's start, distance and time.
+            if isHealthKit, let index {
+                swim["started_at"] = swims[index]["started_at"]
+                swim["healthkit_uuid"] = swims[index]["healthkit_uuid"]
+                swim["total_meters"] = swims[index]["total_meters"]
+                swim["total_seconds"] = swims[index]["total_seconds"]
+            } else {
+                swim["total_meters"] = totals.meters
+                swim["total_seconds"] = totals.seconds
+            }
             swim["updated_at"] = Self.iso(.now)
             if let index {
                 swims[index] = swim
@@ -219,6 +242,51 @@ actor FixtureServer {
             return reply
         }
         return .error(404, "Not Found")
+    }
+
+    /// PUT /me/health-workouts/{healthkit_uuid}: creates the locked Apple Health swim once per
+    /// workout; the same workout again answers 200 with its swim, like the backend.
+    private func importHealthWorkout(healthkitID: String, body: Data?) throws -> FixtureReply {
+        guard let body = Self.object(from: body),
+              let swimID = (body["swim_id"] as? String)?.lowercased(),
+              let startedText = body["started_at"] as? String, let endedText = body["ended_at"] as? String,
+              let started = Self.date(startedText), let ended = Self.date(endedText), ended > started,
+              let meters = body["distance_meters"] as? Int, meters >= 0
+        else { return .error(422, "validation_error") }
+        var swims = try list("swims")
+        if let existing = swims.first(where: { Self.sameID($0["healthkit_uuid"], healthkitID) }) {
+            return try .json(Self.healthWorkout(existing, healthkitID: healthkitID))
+        }
+        if swims.contains(where: { Self.sameID($0["id"], swimID) }) { return .error(409, "id_conflict") }
+        let swim: [String: Any] = [
+            "id": swimID,
+            "started_at": startedText,
+            "pool_id": NSNull(), "pool_name": NSNull(), "other_pool_name": NSNull(),
+            "pool_length_meters": 25,
+            "notes": NSNull(),
+            "is_health_kit": true,
+            "healthkit_uuid": healthkitID.lowercased(),
+            "scheduled_swim_id": NSNull(),
+            "workout": ["version": 1, "items": [] as [Any]],
+            "total_meters": meters,
+            "total_seconds": Int(ended.timeIntervalSince(started)),
+            "updated_at": Self.iso(.now),
+        ]
+        swims.append(swim)
+        store["swims"] = swims
+        return try .json(Self.healthWorkout(swim, healthkitID: healthkitID), status: 201)
+    }
+
+    nonisolated private static func healthWorkout(_ swim: [String: Any], healthkitID: String) -> [String: Any] {
+        let started = (swim["started_at"] as? String).flatMap(date) ?? .now
+        let seconds = swim["total_seconds"] as? Int ?? 0
+        return [
+            "healthkit_uuid": healthkitID.lowercased(),
+            "swim_id": swim["id"] ?? NSNull(),
+            "started_at": swim["started_at"] ?? NSNull(),
+            "ended_at": iso(started.addingTimeInterval(TimeInterval(seconds))),
+            "distance_meters": swim["total_meters"] ?? 0,
+        ]
     }
 
     /// PUT /me/profile (onboarding's first step): saves the username and name, refusing a

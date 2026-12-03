@@ -7,12 +7,15 @@ import CoreLocation
 import SwiftUI
 
 /// Log a swim (F5): the form, its choices (planned swims and pools) and saving. Also edits a
-/// saved swim (F7), starting from its saved values. An Apple Health swim can only have its
-/// strokes changed: `draft` keeps everything else exactly as saved.
+/// saved swim (F7), starting from its saved values. On an Apple Health swim the values read
+/// from Health stay as saved (date, start, distance and time; decided 2026-11-25): `draft`
+/// keeps them, and the pool, workout, notes and planned-swim link can change. A swim can't be
+/// saved over another logged swim's time (decided 2026-12-03).
 @MainActor
 @Observable
 final class LogSwimViewModel {
     static let poolLengths = [25, 50]
+    static let overlapMessage = "You already logged a swim at this time."
 
     // MARK: Choices
 
@@ -20,6 +23,8 @@ final class LogSwimViewModel {
     private(set) var loggablePlannedSwims: [ScheduledSwim] = []
     private(set) var pools: [Pool] = []
     private(set) var usedPoolIDs: Set<UUID> = []
+    /// The swimmer's other logged swims, for the overlap check.
+    private(set) var otherSessions: [SwimSession] = []
     /// The saved postal code's location, for "Near you" in the pool picker.
     private(set) var origin: CLLocation?
     private(set) var hasLoaded = false
@@ -76,14 +81,9 @@ final class LogSwimViewModel {
 
     var isEditing: Bool { editing != nil }
 
-    /// Apple Health swims: only the strokes can change (date, times, distances, pool, notes
-    /// and the workout's structure are fixed, so leaderboards stay fair).
-    var isStrokeEditOnly: Bool { editing?.source.isStrokeEditOnly == true }
-
-    /// Changes one exercise's stroke, wherever it sits in the workout.
-    func setStroke(_ stroke: Stroke, forExerciseID id: UUID) {
-        items = SwimSession(startedAt: startedAt, items: items).replacingStrokes([id: stroke]).items
-    }
+    /// Apple Health swims: the date, start, distance and time read from Health can't change,
+    /// so leaderboards stay fair. Everything the swimmer adds can.
+    var locksRecordedValues: Bool { editing?.source.locksRecordedValues == true }
 
     // MARK: Loading
 
@@ -92,6 +92,7 @@ final class LogSwimViewModel {
     func load(postalCode: String, calendar: Calendar = .current) async {
         // TODO: Show an error state when loading fails once this comes from the backend.
         let sessions = (try? await repository.fetchSessions()) ?? []
+        otherSessions = sessions.filter { $0.id != editing?.id }
         let planned = (try? await repository.fetchPlannedSwims()) ?? []
         pools = (try? await repository.fetchPools()) ?? []
 
@@ -123,7 +124,8 @@ final class LogSwimViewModel {
 
     private func applyPlannedSwim() {
         guard let swim = plannedSwim else { return }
-        startedAt = swim.startsAt
+        // An Apple Health swim keeps Health's start; only the pool comes from the plan.
+        if !locksRecordedValues { startedAt = swim.startsAt }
         location = .pool(id: swim.poolID, name: swim.poolName)
     }
 
@@ -187,35 +189,38 @@ final class LogSwimViewModel {
             let trimmedName = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             savedLocation = .other(name: trimmedName.isEmpty ? nil : trimmedName)
         }
-        if let editing, editing.source.isStrokeEditOnly {
-            // Only the strokes, the pool and the notes can differ from the saved swim.
-            var strokes: [UUID: Stroke] = [:]
-            for exercise in SwimSession(startedAt: startedAt, items: items).allExercises {
-                strokes[exercise.id] = exercise.stroke
-            }
-            var changed = editing.replacingStrokes(strokes)
-            changed.location = savedLocation
-            changed.notes = trimmedNotes.isEmpty ? nil : trimmedNotes
-            return changed
-        }
+        let locked = locksRecordedValues ? editing : nil
         return SwimSession(
             id: editing?.id ?? newID,
-            startedAt: startedAt,
+            // Apple Health's start stays, whatever the pickers say.
+            startedAt: locked?.startedAt ?? startedAt,
             location: savedLocation,
             poolLengthMetres: poolLengthMetres,
             notes: trimmedNotes.isEmpty ? nil : trimmedNotes,
             items: items,
             scheduledSwimID: plannedSwimID,
-            source: editing?.source ?? .manual
+            source: editing?.source ?? .manual,
+            // Health's distance and time stay the totals (the backend keeps them too).
+            recorded: locked?.recorded
         )
     }
 
-    var canSave: Bool { draft.isValid && !isSaving }
+    /// Another logged swim this one would overlap; it can't be saved then.
+    var overlappingSwim: SwimSession? {
+        let session = draft
+        return otherSessions.first { session.overlaps($0) }
+    }
+
+    var canSave: Bool { draft.isValid && !isSaving && overlappingSwim == nil }
 
     /// Saves the swim. Returns true when saved.
     func save() async -> Bool {
         let session = draft
         guard session.isValid, !isSaving else { return false }
+        if overlappingSwim != nil {
+            errorMessage = Self.overlapMessage
+            return false
+        }
         isSaving = true
         errorMessage = nil
         defer { isSaving = false }

@@ -19,6 +19,11 @@ struct RootView: View {
     @State private var goalStore = GoalStore()
     /// A short confirmation shown at the top, e.g. after a password reset.
     @State private var toastMessage: PMFToastMessage?
+    /// Whether this account connected Apple Health, and when a sync changed logged swims.
+    @State private var appleHealth = AppleHealthLink()
+    @State private var isSyncingAppleHealth = false
+    @Environment(\.healthKitService) private var healthKitService
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     var body: some View {
@@ -83,6 +88,10 @@ struct RootView: View {
             AnyView(GoalSheet())
         })
         .environment(goalStore)
+        // Profile, My Swims and onboarding open Connect Apple Health through this, without
+        // importing the HealthKit feature.
+        .environment(\.appleHealthDestination, appleHealthDestination)
+        .environment(appleHealth)
         // Home's Next swim card opens its pool through this, without importing Schedule.
         .environment(\.poolDetailDestination, PoolDetailDestination { poolID in
             AnyView(PoolDetailByIDView(poolID: poolID))
@@ -95,8 +104,14 @@ struct RootView: View {
         // When the app opens signed in, the backend checks Google Calendar for swims' events
         // the user deleted or moved (they come back as notices).
         .task(id: session.isSignedIn) {
+            await syncAppleHealth()
             guard session.isSignedIn else { return }
             try? await APICalendarService().sync()
+        }
+        // Apple Health swims added since the last sync are saved whenever the app comes back.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await syncAppleHealth() }
         }
         .onChange(of: session.mode) { _, mode in
             normalizeSelection()
@@ -158,6 +173,35 @@ struct RootView: View {
                 if flow == nil { session.authPrompt = nil }
             }
         )
+    }
+
+    /// The Connect Apple Health page, for the signed-in account.
+    private var appleHealthDestination: AppleHealthDestination {
+        let service = healthKitService
+        let session = self.session
+        return AppleHealthDestination { onFinished in
+            AnyView(ConnectAppleHealthView(service: service, userID: session.user?.id, onFinished: onFinished))
+        }
+    }
+
+    /// Reads and saves the Apple Health swims added since the last sync, when this account
+    /// connected Apple Health (claude/pmf-healthkit-decisions.md). Shows how many arrived.
+    private func syncAppleHealth() async {
+        guard session.isSignedIn, let userID = session.user?.id else {
+            appleHealth.isConnected = false
+            return
+        }
+        let store = HealthSyncStore(userID: userID)
+        appleHealth.isConnected = store.isConnected
+        guard store.isConnected, healthKitService.isAvailable, !isSyncingAppleHealth else { return }
+        isSyncingAppleHealth = true
+        defer { isSyncingAppleHealth = false }
+        let sync = HealthSync(service: healthKitService, repository: APIHealthSyncRepository(), store: store)
+        guard let result = try? await sync.run(), result.changedSwims else { return }
+        appleHealth.noteSwimsChanged()
+        if let text = HealthImportViewModel.toastText(for: result) {
+            toastMessage = .success(text)
+        }
     }
 
     private func showWelcomeOnFirstLaunch() {
