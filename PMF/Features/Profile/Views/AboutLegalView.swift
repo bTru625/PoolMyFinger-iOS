@@ -5,7 +5,8 @@
 
 import SwiftUI
 
-/// P8. Data credit, privacy policy, terms, report a problem and the app version.
+/// P8. Data credit, privacy policy, terms and the app version. Report a problem is left out
+/// of the first demo (decided 2026-12-03).
 struct AboutLegalView: View {
     var body: some View {
         ScrollView {
@@ -38,16 +39,16 @@ struct AboutLegalView: View {
                 }
                 .buttonStyle(.plain)
 
-                ProfileSection(title: "Help") {
-                    // TODO: Replace with the Report a problem form once its design is agreed
-                    // (CLAUDE.md section 9).
-                    NavigationLink {
-                        PlaceholderPageView(title: "Report a Problem")
-                    } label: {
-                        ProfileRow(title: "Report a problem", systemImage: "exclamationmark.bubble")
-                    }
-                }
-                .buttonStyle(.plain)
+                // TODO: Bring back with the Report a problem form, once its design is agreed
+                // (left out of the first demo, decided 2026-12-03; CLAUDE.md section 9).
+                // ProfileSection(title: "Help") {
+                //     NavigationLink {
+                //         PlaceholderPageView(title: "Report a Problem")
+                //     } label: {
+                //         ProfileRow(title: "Report a problem", systemImage: "exclamationmark.bubble")
+                //     }
+                // }
+                // .buttonStyle(.plain)
 
                 Text(versionText)
                     .font(PMFFont.secondary)

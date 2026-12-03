@@ -24,6 +24,7 @@ struct PMFApp: App {
                 .environment(session)
                 .environment(\.authService, auth)
                 .environment(\.apiClient, api)
+                .environment(\.healthKitService, AppleHealthService())
                 .task { await session.follow(auth) }
         }
     }

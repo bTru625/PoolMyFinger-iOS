@@ -23,6 +23,9 @@ nonisolated struct ProfileDTO: Decodable, Sendable, Equatable {
     /// IANA time zone, e.g. "America/Toronto".
     let timezone: String
     let createdAt: Date?
+    /// Phase 2 leaderboard opt-ins (false by default; optional so older answers still decode).
+    let onLeaderboards: Bool?
+    let onPublicLeaderboard: Bool?
 }
 
 nonisolated extension Endpoint where Response == ProfileDTO {
@@ -228,6 +231,10 @@ nonisolated struct ProfilePatchDTO: Encodable, Sendable, Equatable {
     var username: String?
     var displayName: String?
     var timezone: String?
+    /// The Swim Buddies leaderboard opt-in (Phase 2).
+    var onLeaderboards: Bool?
+    /// The public leaderboard opt-in (Phase 2).
+    var onPublicLeaderboard: Bool?
 }
 
 nonisolated extension Endpoint where Response == ProfileDTO {

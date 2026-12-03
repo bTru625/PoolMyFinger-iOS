@@ -96,7 +96,7 @@ struct LogSwimViewModelTests {
             now: { self.now }
         )
         #expect(viewModel.isEditing)
-        #expect(!viewModel.isStrokeEditOnly)
+        #expect(!viewModel.locksRecordedValues)
         #expect(viewModel.startedAt == saved.startedAt)
         #expect(viewModel.location == saved.location)
         #expect(viewModel.notes == "Felt strong")
@@ -150,50 +150,71 @@ struct LogSwimViewModelTests {
         #expect(viewModel.draft.scheduledSwimID == planned.id)
     }
 
-    @Test func appleHealthSwimsChangeStrokesPoolAndNotesOnly() {
-        let first = SwimExercise(stroke: .mixed, metres: 800, durationSeconds: 1_080)
-        let second = SwimExercise(stroke: .mixed, metres: 400, durationSeconds: 600)
+    @Test func appleHealthSwimsKeepHealthsStartDistanceAndTime() async {
         let health = SwimSession(
             startedAt: now - 7_200,
-            items: [.exercise(first), .exercise(second)],
-            source: .appleHealth
+            source: .appleHealth,
+            recorded: RecordedTotals(metres: 1_500, seconds: 1_800)
         )
+        let repository = RecordingRepository()
+        let poolID = UUID()
+        let planned = ScheduledSwim(poolID: poolID, poolName: "Piscine Test", startsAt: now - 7_500,
+                                    endsAt: now - 3_600)
+        repository.planned = [planned]
         let viewModel = LogSwimViewModel(
-            repository: RecordingRepository(),
+            repository: repository,
             locator: FixedPostalCodeLocator(fixedLocation: nil),
             editing: health,
             now: { self.now }
         )
-        #expect(viewModel.isStrokeEditOnly)
+        await viewModel.load(postalCode: "")
+        #expect(viewModel.locksRecordedValues)
+        // A fresh import has no workout and can still be saved.
+        #expect(viewModel.canSave)
 
-        // Date, distances and times are tried and ignored; stroke, pool and notes go through.
+        // The start is tried and ignored; the planned swim, workout and notes go through.
         viewModel.startedAt = now - 60
+        viewModel.plannedSwimID = planned.id
         viewModel.notes = "Changed"
-        viewModel.pickOtherPool()
-        viewModel.setWorkout([
-            .exercise(SwimExercise(id: first.id, stroke: .mixed, metres: 5_000, durationSeconds: 60)),
-        ])
-        viewModel.setStroke(.butterfly, forExerciseID: first.id)
+        viewModel.setWorkout([.exercise(SwimExercise(stroke: .butterfly, metres: 400, durationSeconds: 600))])
 
         let draft = viewModel.draft
         #expect(draft.id == health.id)
         #expect(draft.source == .appleHealth)
         #expect(draft.startedAt == health.startedAt)
-        #expect(draft.location == .other(name: nil))
+        #expect(draft.location == .pool(id: poolID, name: "Piscine Test"))
+        #expect(draft.scheduledSwimID == planned.id)
         #expect(draft.notes == "Changed")
-        #expect(draft.totalMetres == 1_200)
-        #expect(draft.totalSeconds == 1_680)
-        #expect(draft.allExercises.map(\.stroke) == [.butterfly, .mixed])
+        #expect(draft.totalMetres == 1_500)
+        #expect(draft.totalSeconds == 1_800)
+        #expect(draft.allExercises.map(\.stroke) == [.butterfly])
     }
 
-    @Test func replacingStrokesReachesExercisesInsideSets() {
-        let inner = SwimExercise(stroke: .mixed, metres: 50)
-        let session = SwimSession(
-            startedAt: now,
-            items: [.set(SwimSet(rounds: 4, items: [.exercise(inner), .rest(SwimRest(seconds: 20))]))]
-        )
-        let changed = session.replacingStrokes([inner.id: .kick])
-        #expect(changed.allExercises.map(\.stroke) == [.kick])
-        #expect(changed.totalMetres == session.totalMetres)
+    @Test func aSwimOverlappingAnotherLogCantBeSaved() async {
+        let repository = RecordingRepository()
+        repository.saved = [SwimSession(
+            startedAt: now - 3_600,
+            items: [.exercise(SwimExercise(metres: 1_000, durationSeconds: 1_800))]
+        )]
+        let viewModel = makeViewModel(repository)
+        await viewModel.load(postalCode: "")
+        viewModel.startedAt = now - 3_000
+        viewModel.quickLog(SwimExercise(metres: 500, durationSeconds: 600))
+
+        #expect(viewModel.overlappingSwim != nil)
+        #expect(!viewModel.canSave)
+        #expect(await viewModel.save() == false)
+
+        viewModel.startedAt = now - 1_200
+        #expect(viewModel.overlappingSwim == nil)
+        #expect(viewModel.canSave)
+    }
+
+    @Test func twoLogsAtTheSameMinuteOverlapEvenWithoutTimes() {
+        let first = SwimSession(startedAt: now, items: [.exercise(SwimExercise(metres: 500))])
+        let second = SwimSession(startedAt: now + 30, items: [.exercise(SwimExercise(metres: 800))])
+        let later = SwimSession(startedAt: now + 60, items: [.exercise(SwimExercise(metres: 800))])
+        #expect(first.overlaps(second))
+        #expect(!first.overlaps(later))
     }
 }

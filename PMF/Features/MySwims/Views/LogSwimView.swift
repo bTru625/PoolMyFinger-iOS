@@ -11,8 +11,9 @@ import SwiftUI
 /// totals, notes, then Save.
 ///
 /// Also the form for editing a saved swim (F7), inside the swim's bottom sheet: the same layout
-/// with the saved values filled in. An Apple Health swim is locked except for its strokes
-/// (each exercise gets a stroke pull-down); everything else is shown greyed out.
+/// with the saved values filled in. On an Apple Health swim the date and start time are greyed
+/// out and the totals stay Health's; the pool, workout, notes and planned swim can be filled
+/// in. Save is blocked while the swim overlaps another logged swim.
 struct LogSwimView: View {
     let onSaved: (SwimSession) async -> Void
     /// Shown as a Cancel button when editing.
@@ -41,9 +42,7 @@ struct LogSwimView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                if !viewModel.isStrokeEditOnly {
-                    plannedSwimCard
-                }
+                plannedSwimCard
                 whenAndPoolCard
                 workoutCard
                 totalsCard
@@ -126,7 +125,7 @@ struct LogSwimView: View {
             .foregroundStyle(PMFColor.text)
             .tint(PMFColor.primary)
             // Apple Health swims keep their date and start time.
-            .disabled(viewModel.isStrokeEditOnly)
+            .disabled(viewModel.locksRecordedValues)
 
             DatePicker(
                 "Start time",
@@ -137,7 +136,7 @@ struct LogSwimView: View {
             .font(PMFFont.body)
             .foregroundStyle(PMFColor.text)
             .tint(PMFColor.primary)
-            .disabled(viewModel.isStrokeEditOnly)
+            .disabled(viewModel.locksRecordedValues)
 
             //Text("Pool").pmfEyebrow()
             Button {
@@ -182,19 +181,12 @@ struct LogSwimView: View {
     /// anything is logged) and Manually Log.
     private var workoutCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text(viewModel.isStrokeEditOnly ? "Workout" : "Log Workout").pmfEyebrow()
+            Text("Log Workout").pmfEyebrow()
 
-            if viewModel.isStrokeEditOnly {
-                // Only the strokes can change; nothing can be added, moved or deleted.
-                StrokeOnlyWorkout(items: viewModel.items) { stroke, id in
-                    viewModel.setStroke(stroke, forExerciseID: id)
-                }
-            } else {
-                if !viewModel.items.isEmpty {
-                    loggedItems
-                }
-                logButtons
+            if !viewModel.items.isEmpty {
+                loggedItems
             }
+            logButtons
         }
         .pmfCard(padding: PMFSpacing.l)
     }
@@ -275,7 +267,8 @@ struct LogSwimView: View {
 
     private var saveSection: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.s) {
-            if let message = viewModel.errorMessage {
+            if let message = viewModel.errorMessage
+                ?? (viewModel.overlappingSwim != nil ? LogSwimViewModel.overlapMessage : nil) {
                 Text(message)
                     .font(PMFFont.secondary)
                     .foregroundStyle(Color.red)

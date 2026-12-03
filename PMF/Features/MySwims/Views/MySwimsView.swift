@@ -15,6 +15,9 @@ struct MySwimsView: View {
     @State private var selectedWeek: Date?
     /// Which way the last week change went, so the new week slides in from that side.
     @State private var movedForward = false
+    @State private var isConnectingHealth = false
+    @Environment(AppleHealthLink.self) private var appleHealth: AppleHealthLink?
+    @Environment(\.appleHealthDestination) private var appleHealthDestination
 
     var body: some View {
         NavigationStack(path: $viewModel.navigationPath) {
@@ -26,12 +29,22 @@ struct MySwimsView: View {
                         SwimProgressView(viewModel: viewModel, now: now)
                     }
                     pastSwims
+                    if appleHealth?.isConnected == false {
+                        connectHealthCard
+                    }
                 }
                 .padding(PMFSpacing.l)
             }
             .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
             .task { await viewModel.load() }
+            // An Apple Health sync added or replaced swims while this tab was open.
+            .onChange(of: appleHealth?.swimsChanged) {
+                Task { await viewModel.load() }
+            }
+            .sheet(isPresented: $isConnectingHealth) {
+                NavigationStack { appleHealthDestination() }
+            }
             // "Log a swim" is in the tab bar's bottom accessory (RootView, LogSwimAccessory), so
             // the system slides it down beside the tab bar when that minimizes. A bottom safe-area
             // inset didn't move: minimizing the tab bar doesn't change the safe area.
@@ -57,6 +70,33 @@ struct MySwimsView: View {
                 }
             }
         }
+    }
+
+    // MARK: Apple Health
+
+    /// Shown while this account hasn't connected Apple Health.
+    private var connectHealthCard: some View {
+        Button {
+            isConnectingHealth = true
+        } label: {
+            HStack(spacing: PMFSpacing.m) {
+                Image(systemName: "heart.fill")
+                    .foregroundStyle(PMFColor.primary)
+                    .accessibilityHidden(true)
+                Text("Connect Apple Health")
+                    .font(PMFFont.body.weight(.semibold))
+                    .foregroundStyle(PMFColor.text)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(PMFColor.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .pmfCard(padding: PMFSpacing.l)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Past swims

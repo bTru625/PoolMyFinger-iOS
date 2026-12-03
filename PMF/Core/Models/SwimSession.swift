@@ -167,14 +167,22 @@ enum SwimLocation: Hashable, Sendable {
     }
 }
 
-/// Where a logged swim came from. Apple Health swims (Phase 2) are read-only except for the
-/// stroke, so leaderboards stay fair.
+/// Where a logged swim came from. On an Apple Health swim (Phase 2) the values read from
+/// Health are locked, so leaderboards stay fair (decided 2026-11-25).
 enum SwimSource: String, Hashable, Sendable {
     case manual
     case appleHealth
 
-    /// Date, times, distances and the workout's structure can't be changed; only strokes can.
-    var isStrokeEditOnly: Bool { self == .appleHealth }
+    /// The date, start, end and distance can't be changed; the pool, workout, strokes, notes
+    /// and planned-swim link can.
+    var locksRecordedValues: Bool { self == .appleHealth }
+}
+
+/// Apple Health's distance and time for an Apple Health swim: the backend's locked totals,
+/// whatever the workout the swimmer adds up to.
+struct RecordedTotals: Hashable, Sendable {
+    var metres: Int
+    var seconds: Int
 }
 
 /// One logged swim.
@@ -194,6 +202,8 @@ struct SwimSession: Identifiable, Hashable, Sendable {
     var scheduledSwimID: UUID?
     /// Typed by the swimmer (default) or imported from Apple Health (Phase 2).
     var source: SwimSource
+    /// Apple Health swims only: Health's distance and time, which the totals use.
+    var recorded: RecordedTotals?
 
     init(
         id: UUID = UUID(),
@@ -203,7 +213,8 @@ struct SwimSession: Identifiable, Hashable, Sendable {
         notes: String? = nil,
         items: [WorkoutItem] = [],
         scheduledSwimID: UUID? = nil,
-        source: SwimSource = .manual
+        source: SwimSource = .manual,
+        recorded: RecordedTotals? = nil
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -213,6 +224,7 @@ struct SwimSession: Identifiable, Hashable, Sendable {
         self.items = items
         self.scheduledSwimID = scheduledSwimID
         self.source = source
+        self.recorded = recorded
     }
 }
 
@@ -267,7 +279,13 @@ extension SwimSession {
         }
     }
 
+    /// Apple Health's distance on an Apple Health swim, otherwise the workout's.
     var totalMetres: Int {
+        recorded?.metres ?? workoutMetres
+    }
+
+    /// What the workout adds up to.
+    var workoutMetres: Int {
         swumExercises.reduce(0) { $0 + ($1.metres ?? 0) }
     }
 
@@ -290,10 +308,10 @@ extension SwimSession {
         }
     }
 
-    /// Exercise durations plus counted rest. 0 when no exercise has a duration (rest alone
-    /// doesn't make a swim time).
+    /// Apple Health's time on an Apple Health swim. Otherwise exercise durations plus counted
+    /// rest, 0 when no exercise has a duration (rest alone doesn't make a swim time).
     var totalSeconds: Int {
-        hasExerciseDurations ? swimmingSeconds + countedRestSeconds : 0
+        recorded?.seconds ?? (hasExerciseDurations ? swimmingSeconds + countedRestSeconds : 0)
     }
 
     /// Whole minutes, rounded, for weekly totals and Time goals.
@@ -302,36 +320,41 @@ extension SwimSession {
     }
 
     /// At least one item, every exercise has a distance or a duration, and every set has an
-    /// exercise.
+    /// exercise. An Apple Health swim already has Health's distance and time, so its workout
+    /// may stay empty.
     var isValid: Bool {
-        !items.isEmpty && items.allSatisfy(\.isValid)
+        if items.isEmpty { return recorded != nil }
+        return items.allSatisfy(\.isValid)
+    }
+
+    /// An imported Apple Health swim the swimmer hasn't added anything to yet: no pool, no
+    /// workout, no notes. My Swims shows "Add details" on it.
+    var needsDetails: Bool {
+        source == .appleHealth && location == nil && items.isEmpty && (notes ?? "").isEmpty
     }
 }
 
-// MARK: - Stroke-only editing (Apple Health swims)
+// MARK: - Overlap (decided 2026-12-03)
 
 extension SwimSession {
-    /// A copy with the strokes replaced from `strokes` (exercise id to stroke) and nothing else
-    /// changed: the date, times, distances, rests, repeats and structure stay as they were.
-    func replacingStrokes(_ strokes: [UUID: Stroke]) -> SwimSession {
-        func updated(_ exercise: SwimExercise) -> SwimExercise {
-            var copy = exercise
-            if let stroke = strokes[exercise.id] { copy.stroke = stroke }
-            return copy
-        }
-        var copy = self
-        copy.items = items.map { item in
-            switch item {
-            case .exercise(let exercise):
-                return .exercise(updated(exercise))
-            case .set(var set):
-                set.items = set.items.map { setItem in
-                    if case .exercise(let exercise) = setItem { return .exercise(updated(exercise)) }
-                    return setItem
-                }
-                return .set(set)
-            }
-        }
-        return copy
+    /// When the swim ends: its start plus its total time. A swim with no time counts as its
+    /// start minute.
+    var endedAt: Date {
+        startedAt.addingTimeInterval(TimeInterval(max(totalSeconds, 60)))
+    }
+
+    /// Two logs overlap when their times intersect (start to `endedAt`). The app never keeps
+    /// two overlapping logs.
+    func overlaps(_ other: SwimSession) -> Bool {
+        overlaps(start: other.startedAt, end: other.endedAt)
+    }
+
+    func overlaps(start: Date, end: Date) -> Bool {
+        startedAt < max(end, start.addingTimeInterval(60)) && start < endedAt
+    }
+
+    /// How long the swim and the range share, in seconds (0 when they don't overlap).
+    func overlapSeconds(start: Date, end: Date) -> TimeInterval {
+        max(0, min(endedAt, end).timeIntervalSince(max(startedAt, start)))
     }
 }

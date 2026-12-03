@@ -6,7 +6,8 @@
 import SwiftUI
 
 /// One past swim in the My Swims list: the date and start time with the pool under it, and on
-/// the right the total time and distance (each only when the swim has one).
+/// the right the total time and distance (each only when the swim has one). An Apple Health
+/// swim nobody has added anything to yet shows "Add details" (decided 2026-12-03).
 struct SwimSessionCard: View {
     let session: SwimSession
 
@@ -21,6 +22,9 @@ struct SwimSessionCard: View {
                         .font(PMFFont.secondary)
                         .foregroundStyle(PMFColor.textSecondary)
                         .lineLimit(1)
+                }
+                if session.needsDetails {
+                    PMFChip(text: "Add details")
                 }
             }
             Spacer(minLength: PMFSpacing.s)
@@ -63,6 +67,11 @@ struct SwimSessionCard: View {
         SwimSessionCard(session: SwimSession(startedAt: .now.addingTimeInterval(-86_400 * 3), items: [
             .exercise(SwimExercise(metres: 800)),
         ]))
+        SwimSessionCard(session: SwimSession(
+            startedAt: .now.addingTimeInterval(-86_400),
+            source: .appleHealth,
+            recorded: RecordedTotals(metres: 1500, seconds: 2400)
+        ))
     }
     .padding()
     .pmfScreenBackground()

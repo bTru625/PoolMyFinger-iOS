@@ -316,20 +316,24 @@ struct PoolDetailView: View {
         }
     }
 
+    /// The City page link. Report a problem is left out of the first demo (decided
+    /// 2026-12-03; backlog row "Build Report a problem (app and backend)"), so the card
+    /// only shows when the pool has a City page.
+    @ViewBuilder
     private var links: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let url = pool.sourceURL {
+        if let url = pool.sourceURL {
+            VStack(alignment: .leading, spacing: 0) {
                 Link(destination: url) {
                     linkRow("View on the City of Montréal site", systemImage: "arrow.up.right.square")
                 }
-                Divider().overlay(PMFColor.separator)
+                // TODO: Bring back with the Report a problem form (and the Divider above it).
+                // NavigationLink(value: ScheduleRoute.reportProblem(pool)) {
+                //     linkRow("Report a problem", systemImage: "exclamationmark.bubble")
+                // }
+                // .buttonStyle(.plain)
             }
-            NavigationLink(value: ScheduleRoute.reportProblem(pool)) {
-                linkRow("Report a problem", systemImage: "exclamationmark.bubble")
-            }
-            .buttonStyle(.plain)
+            .pmfCard(padding: PMFSpacing.l)
         }
-        .pmfCard(padding: PMFSpacing.l)
     }
 
     private func linkRow(_ title: String, systemImage: String) -> some View {

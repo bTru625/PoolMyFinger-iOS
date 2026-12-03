@@ -20,6 +20,7 @@ struct ProfileView: View {
     @Environment(GoalStore.self) private var goals: GoalStore?
     @Environment(\.goalSheetDestination) private var goalSheet
     @Environment(\.calendarSettingsDestination) private var calendarSettings
+    @Environment(\.appleHealthDestination) private var appleHealth
     @State private var isShowingGoalSheet = false
 
     /// Pass view models to inject test data; nil uses the defaults. (They're created in the body
@@ -107,6 +108,12 @@ struct ProfileView: View {
                 calendarSettings()
             } label: {
                 ProfileRow(title: "Google Calendar", systemImage: "calendar")
+            }
+            // L1: Connect Apple Health is built by the HealthKit feature.
+            NavigationLink {
+                appleHealth()
+            } label: {
+                ProfileRow(title: "Apple Health", systemImage: "heart")
             }
             notificationsRow
             aboutRow
