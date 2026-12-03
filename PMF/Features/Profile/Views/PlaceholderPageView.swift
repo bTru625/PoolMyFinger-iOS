@@ -6,7 +6,8 @@
 import SwiftUI
 
 /// A page that exists but has no content yet: a title and an "under development" message.
-/// Used for the privacy policy, terms of use and report a problem until the real pages exist.
+/// Used for the privacy policy and terms of use until the real pages exist (and for report a
+/// problem once it comes back; it's left out of the first demo).
 /// Pushed inside the Profile tab's NavigationStack, so it doesn't add its own.
 struct PlaceholderPageView: View {
     let title: String
