@@ -50,10 +50,10 @@ struct GoogleCalendarSettingsView: View {
             isPresented: $viewModel.isConfirmingStop,
             titleVisibility: .visible
         ) {
-            Button("Stop and keep the Pool My Finger calendar") {
+            Button("Stop and keep the Flowt calendar") {
                 Task { await viewModel.stop(removeCalendar: false) }
             }
-            Button("Stop and delete the Pool My Finger calendar", role: .destructive) {
+            Button("Stop and delete the Flowt calendar", role: .destructive) {
                 Task { await viewModel.stop(removeCalendar: true) }
             }
             Button("Cancel", role: .cancel) {}
@@ -92,7 +92,7 @@ struct GoogleCalendarSettingsView: View {
 
     private var reconnectCard: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Label("Google stopped accepting Pool My Finger's access.", systemImage: "exclamationmark.triangle")
+            Label("Google stopped accepting Flowt's access.", systemImage: "exclamationmark.triangle")
                 .font(PMFFont.secondary)
                 .foregroundStyle(PMFColor.text)
             Button("Reconnect") {

@@ -11,7 +11,7 @@ struct WelcomeView: View {
 
     var body: some View {
         AuthScreen(
-            title: "Pool My Finger",
+            title: "Flowt",
             subtitle: "Free swims at Montréal's public pools, in one place."
         ) {
             VStack(alignment: .leading, spacing: PMFSpacing.l) {

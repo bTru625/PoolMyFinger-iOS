@@ -213,7 +213,7 @@ struct APIClientTests {
 
     @Test func serverErrorsGetAGenericMessage() {
         #expect(APIError.http(status: 503, code: "unavailable", detail: "db down").message
-            == "Pool My Finger is having trouble right now. Try again in a moment.")
+            == "Flowt is having trouble right now. Try again in a moment.")
         #expect(APIError.http(status: 409, code: "username_taken", detail: "Username taken").message == "Username taken")
     }
 

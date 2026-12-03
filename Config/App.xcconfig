@@ -17,11 +17,11 @@ API_BASE_URL[config=Release] = https:/$()/flowt.fly.dev/v1
 // Debug builds only: the reason iOS shows when the app first reaches a server on the local
 // network (a teammate's Mac running the backend). Release builds talk to the hosted backend
 // over https, so they don't need it and don't get it.
-INFOPLIST_KEY_NSLocalNetworkUsageDescription[config=Debug] = Pool My Finger connects to a development server on your local network while it's being built and tested.
+INFOPLIST_KEY_NSLocalNetworkUsageDescription[config=Debug] = Flowt connects to a development server on your local network while it's being built and tested.
 
 // Apple Health (Phase 2): the reason iOS shows when the app asks to read Health data.
 // Read only, so there is no NSHealthUpdateUsageDescription. Keep slashes out of it.
-INFOPLIST_KEY_NSHealthShareUsageDescription = Pool My Finger reads your swimming workouts from Apple Health to add them to My Swims.
+INFOPLIST_KEY_NSHealthShareUsageDescription = Flowt reads your swimming workouts from Apple Health to add them to My Swims.
 
 // Per-machine settings (gitignored, optional; the "?" lets the project build without it).
 // Included here so it can override API_BASE_URL above for Debug builds.

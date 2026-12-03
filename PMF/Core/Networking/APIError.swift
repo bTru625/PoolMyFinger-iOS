@@ -27,7 +27,7 @@ nonisolated enum APIError: Error, Equatable, Sendable {
         case .offline:
             "You're offline. Connect to the internet and try again."
         case .http(let status, _, _) where status >= 500:
-            "Pool My Finger is having trouble right now. Try again in a moment."
+            "Flowt is having trouble right now. Try again in a moment."
         case .http(_, _, let detail):
             detail ?? "Something went wrong. Try again in a moment."
         case .decoding, .transport:

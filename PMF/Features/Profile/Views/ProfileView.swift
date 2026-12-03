@@ -233,7 +233,7 @@ struct ProfileView: View {
         } label: {
             ProfileRow(title: "Notifications", systemImage: "bell", trailing: .external)
         }
-        .accessibilityHint("Opens notification settings for Pool My Finger in the Settings app")
+        .accessibilityHint("Opens notification settings for Flowt in the Settings app")
     }
 
     private var aboutRow: some View {
