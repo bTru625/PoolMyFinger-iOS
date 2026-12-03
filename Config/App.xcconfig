@@ -1,14 +1,18 @@
 // Build settings for the PMF app target (its base configuration in the project).
 //
-// The Supabase values live in Secrets.xcconfig, which is gitignored. To set it up:
-//   cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
-// then fill in the values. The "?" makes the include optional, so the project still builds
-// without it; the app then stops at launch with a message saying what's missing.
-// The PMF backend (FastAPI). The default reaches `uv run fastapi dev app/main.py` running
+// Two environments, picked by the build configuration:
+//   Debug   (Run from Xcode)       backend on this Mac, Supabase project "pool-my-finger" (dev)
+//   Release (Archive, TestFlight)  backend on Fly.io,   Supabase project "flowt" (production)
+// Everything here is safe to commit. Per-machine settings go in Secrets.xcconfig (gitignored,
+// optional): cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+//
+// The PMF backend (FastAPI). Debug builds reach `uv run fastapi dev app/main.py` running
 // on this Mac from the Simulator. On a real iPhone, override it in Secrets.xcconfig with
 // the Mac's address on your Wi-Fi (and run the server with --host 0.0.0.0).
+// Release builds (Archive, TestFlight) use the hosted backend on Fly.io.
 // "//" starts a comment in xcconfig files, hence the $() between the slashes.
 API_BASE_URL = http:/$()/localhost:8000/v1
+API_BASE_URL[config=Release] = https:/$()/flowt.fly.dev/v1
 
 // Debug builds only: the reason iOS shows when the app first reaches a server on the local
 // network (a teammate's Mac running the backend). Release builds talk to the hosted backend
@@ -19,5 +23,16 @@ INFOPLIST_KEY_NSLocalNetworkUsageDescription[config=Debug] = Pool My Finger conn
 // Read only, so there is no NSHealthUpdateUsageDescription. Keep slashes out of it.
 INFOPLIST_KEY_NSHealthShareUsageDescription = Pool My Finger reads your swimming workouts from Apple Health to add them to My Swims.
 
-// Included last so its values override the ones above.
+// Per-machine settings (gitignored, optional; the "?" lets the project build without it).
+// Included here so it can override API_BASE_URL above for Debug builds.
 #include? "Secrets.xcconfig"
+
+// Supabase (Auth only). The URL and the publishable key are meant to ship inside the app,
+// so they're committed; never put a secret key (sb_secret_...) here. Both are in the
+// Supabase dashboard: Project Settings > API Keys. They come after the include so every
+// build uses the right project, and each must match the backend that build talks to (the
+// backend only accepts sign-ins from the project in its own SUPABASE_URL).
+SUPABASE_URL = https:/$()/jddrbxgpcylkebwrlkqu.supabase.co
+SUPABASE_PUBLISHABLE_KEY = sb_publishable_Y-qH2Qa-pF4wCgYA-QrYQw_yA52OYMe
+SUPABASE_URL[config=Release] = https:/$()/tnezfkgdkjstfcroyscb.supabase.co
+SUPABASE_PUBLISHABLE_KEY[config=Release] = sb_publishable_kmvGUoxOhca_hWrq-GHtYQ_AZhAehJP
