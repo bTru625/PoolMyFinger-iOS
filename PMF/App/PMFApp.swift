@@ -3,7 +3,9 @@ import SwiftUI
 
 @main
 struct PMFApp: App {
-    @State private var session = AppSession(mode: .restoring)
+    @State private var session = AppSession(
+        mode: .restoring, profileExists: AppSession.backendProfileCheck
+    )
     private let auth: SupabaseAuthService
     /// The backend client; its access tokens come from the Supabase session.
     private let api: APIClient

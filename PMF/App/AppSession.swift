@@ -47,15 +47,36 @@ final class AppSession {
     /// the account's id once it arrives.
     @ObservationIgnored private var onboardingRequested = false
 
+    /// Asks the backend whether the signed-in account has a profile. nil (previews, most
+    /// tests) skips the check.
+    @ObservationIgnored private let profileExists: (@Sendable () async throws -> Bool)?
+    /// The account whose profile was already checked, so the backend is asked once per sign-in.
+    @ObservationIgnored private var checkedProfileOf: UUID?
+
     /// Where the id of the account that still has to finish onboarding is kept.
     static let pendingOnboardingKey = "pendingOnboardingUserID"
     /// Set once the first-launch welcome (A1) has shown. RootView reads it with @AppStorage.
     static let hasSeenWelcomeKey = "hasSeenWelcome"
 
+    /// GET /me/profile: false when the backend answers `profile_missing`.
+    nonisolated static let backendProfileCheck: @Sendable () async throws -> Bool = {
+        do {
+            _ = try await APIClient.appData.send(.myProfile)
+            return true
+        } catch let error as APIError where error.code == "profile_missing" {
+            return false
+        }
+    }
+
     /// The app starts in `.restoring`; previews pick the mode they show.
-    init(mode: Mode = .signedIn, defaults: UserDefaults = .standard) {
+    init(
+        mode: Mode = .signedIn,
+        defaults: UserDefaults = .standard,
+        profileExists: (@Sendable () async throws -> Bool)? = nil
+    ) {
         self.mode = mode
         self.defaults = defaults
+        self.profileExists = profileExists
     }
 
     var isSignedIn: Bool { mode == .signedIn }
@@ -95,6 +116,7 @@ final class AppSession {
             mode = .guest
             needsOnboarding = false
             onboardingRequested = false
+            checkedProfileOf = nil
         case .signedIn(let account):
             user = account
             mode = .signedIn
@@ -111,6 +133,21 @@ final class AppSession {
         self.auth = auth
         for await state in auth.states() {
             apply(state)
+            await checkProfile()
+        }
+    }
+
+    /// A signed-in account the backend has no profile for (`profile_missing`) starts
+    /// onboarding, even when this device didn't see the sign-up: another phone, a reinstall,
+    /// or onboarding left unfinished. A check that fails (offline) is tried at the next state.
+    func checkProfile() async {
+        guard let user, !needsOnboarding, checkedProfileOf != user.id, let profileExists else {
+            return
+        }
+        guard let exists = try? await profileExists() else { return }
+        checkedProfileOf = user.id
+        if !exists, self.user?.id == user.id {
+            beginOnboarding()
         }
     }
 }

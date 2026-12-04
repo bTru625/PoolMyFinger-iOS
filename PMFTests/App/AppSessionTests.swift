@@ -177,5 +177,54 @@ struct AppSessionTests {
         session.apply(.signedIn(swimmer))
         #expect(session.needsOnboarding)
     }
-}
 
+    // MARK: Profile missing on the backend
+
+    private final class CallCount: @unchecked Sendable {
+        var value = 0
+    }
+
+    private struct Offline: Error {}
+
+    private func checkingSession(profileExists: @escaping @Sendable () async throws -> Bool) -> AppSession {
+        AppSession(mode: .restoring, defaults: isolatedDefaults(), profileExists: profileExists)
+    }
+
+    @Test func aSignInWithoutAProfileStartsOnboarding() async {
+        let session = checkingSession { false }
+
+        await session.follow(ScriptedAuthService(script: [.signedIn(swimmer)]))
+
+        #expect(session.needsOnboarding)
+    }
+
+    @Test func aSignInWithAProfileSkipsOnboarding() async {
+        let session = checkingSession { true }
+
+        await session.follow(ScriptedAuthService(script: [.signedIn(swimmer)]))
+
+        #expect(!session.needsOnboarding)
+    }
+
+    @Test func aFailedCheckChangesNothing() async {
+        let session = checkingSession { throw Offline() }
+
+        await session.follow(ScriptedAuthService(script: [.signedIn(swimmer)]))
+
+        #expect(!session.needsOnboarding)
+    }
+
+    @Test func theBackendIsAskedOncePerSignIn() async {
+        let calls = CallCount()
+        let session = checkingSession {
+            calls.value += 1
+            return true
+        }
+
+        await session.follow(
+            ScriptedAuthService(script: [.signedIn(swimmer), .signedIn(swimmer), .signedOut, .signedIn(swimmer)])
+        )
+
+        #expect(calls.value == 2)
+    }
+}
