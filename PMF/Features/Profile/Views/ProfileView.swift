@@ -6,7 +6,7 @@
 import SwiftUI
 import UIKit
 
-/// Tab 4. Signed in (P1): account, Swim Buddies and settings. Guests (P2): Log in / Sign up,
+/// Tab 4. Signed in (P1): account, Swim Buddies and settings. Guests (P2): a "Swim with an account" card (the "Log in or Sign up" bar sits above the tab bar),
 /// then Preferences and About. Guests never see locked or greyed-out rows.
 struct ProfileView: View {
     @Environment(AppSession.self) private var session
@@ -212,18 +212,17 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var guestContent: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.m) {
+        // What an account adds, worded like the first-launch welcome. "Log in or Sign up" is in
+        // the bar above the tabs (LogInAccessory, installed by RootView), not in this card.
+        VStack(alignment: .leading, spacing: PMFSpacing.l) {
             Text("Swim with an account")
                 .font(PMFFont.headline)
                 .foregroundStyle(PMFColor.text)
-            Text("Plan swims, log your progress and swim with Swim Buddies.")
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
-            // Opens the sign-in flow (A4, with a link to A2 Sign up) over the tabs.
-            Button("Log in / Sign up") { session.showAuth(.logIn) }
-                .buttonStyle(.pmfPrimary)
-                .padding(.top, PMFSpacing.xs)
+            ForEach(AccountBenefit.withAccount) { benefit in
+                PMFFeatureRow(symbol: benefit.symbol, title: benefit.title, detail: benefit.detail)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .pmfCard(padding: PMFSpacing.l)
 
         ProfileSection {

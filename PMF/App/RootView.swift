@@ -69,9 +69,12 @@ struct RootView: View {
         // .tabBarMinimizeBehavior(onSwimTimesList ? .never : .onScrollDown)
         // The accessory slot holds search on the Swim Times list and "Log a swim" on the My Swims
         // root. Either way the system slides it down beside the tab bar when that minimizes.
-        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory) {
+        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory || showsLogInAccessory) {
             if selection == .mySwims {
                 LogSwimAccessory { mySwimsViewModel.logSwim() }
+            } else if selection == .profile {
+                // Opens the sign-in flow (A4, with a link to A2 Sign up) over the tabs.
+                LogInAccessory { session.showAuth(.logIn) }
             } else {
                 ScheduleSearchAccessory(viewModel: scheduleViewModel)
             }
@@ -173,6 +176,12 @@ struct RootView: View {
         #if DEBUG
         DebugSettings.shared.endDevTest()
         #endif
+    }
+
+    /// Guests on Profile: "Log in or Sign up" above the tabs. It also keeps the guest tab bar full
+    /// width on both tabs, as the search bar does on Swim Times (decided 2026-12-05).
+    private var showsLogInAccessory: Bool {
+        !session.isSignedIn && selection == .profile
     }
 
     private var onSwimTimesList: Bool {
