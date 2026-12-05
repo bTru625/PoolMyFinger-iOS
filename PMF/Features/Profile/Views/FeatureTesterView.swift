@@ -122,6 +122,30 @@ struct FeatureTesterView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
+            // The animation plays for a rise from the base to the current score: set the base
+            // to 1000 (or raise C.Flo above it), then play it.
+            TesterControlRow(title: "C.Flo base", systemImage: "number") {
+                HStack(spacing: PMFSpacing.s) {
+                    Text(settings.cfloBase.map(String.init) ?? "Real")
+                        .font(PMFFont.secondary)
+                        .foregroundStyle(PMFColor.textSecondary)
+                        .monospacedDigit()
+                    Button("Set 1000") { settings.setCFloBase(1000) }
+                        .disabled(settings.cfloBase == 1000)
+                    Button("Reset") { settings.setCFloBase(nil) }
+                        .disabled(settings.cfloBase == nil)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            Button {
+                // Home needs a weekly goal and a score above the base to play it.
+                settings.requestCFloReplay()
+                settings.exitDevTest()
+            } label: {
+                ProfileRow(title: "Play C.Flo Change", systemImage: "play.circle", trailing: .hidden)
+            }
+            .buttonStyle(.plain)
         }
     }
 

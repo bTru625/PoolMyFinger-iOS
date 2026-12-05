@@ -17,6 +17,7 @@ nonisolated enum DebugDefaults {
     static let usesSampleDataKey = "debug.usesSampleData"
     static let sampleScenarioKey = "debug.sampleScenario"
     static let cfloBoostKey = "debug.cfloBoost"
+    static let cfloBaseKey = "debug.cfloBase"
     static let goalOverrideKey = "debug.goalOverride"
     static let showsSampleNoticesKey = "debug.showsSampleNotices"
 
@@ -73,6 +74,10 @@ final class DebugSettings {
 
     /// Added to this week's C.Flo on Home. 0 shows the real score.
     private(set) var cfloBoost: Int
+    /// The score the C.Flo animation starts from, in place of last week's. nil uses the real one.
+    private(set) var cfloBase: Int?
+    /// Home plays the C.Flo animation once more, even if this week's was already shown.
+    private var cfloReplayRequested = false
     private(set) var goalOverride: GoalOverride
     /// Home's Notifications card also shows a set of made-up notices.
     private(set) var showsSampleNotices: Bool
@@ -98,13 +103,17 @@ final class DebugSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         cfloBoost = defaults.integer(forKey: DebugDefaults.cfloBoostKey)
+        cfloBase = defaults.object(forKey: DebugDefaults.cfloBaseKey) as? Int
         goalOverride = defaults.string(forKey: DebugDefaults.goalOverrideKey).flatMap(GoalOverride.init) ?? .data
         showsSampleNotices = defaults.bool(forKey: DebugDefaults.showsSampleNoticesKey)
         usesSampleData = defaults.bool(forKey: DebugDefaults.usesSampleDataKey)
         sampleScenario = defaults.string(forKey: DebugDefaults.sampleScenarioKey).flatMap(FixtureScenario.init) ?? .regular
     }
 
+    /// Also makes Home treat the next load as the first open of the week, so the C.Flo
+    /// animation plays again.
     func raiseCFlo(by points: Int) {
+        cfloReplayRequested = true
         setCFloBoost(cfloBoost + points)
     }
 
@@ -113,6 +122,30 @@ final class DebugSettings {
         cfloBoost = value
         defaults.set(value, forKey: DebugDefaults.cfloBoostKey)
         revision += 1
+    }
+
+    /// nil goes back to the real previous score.
+    func setCFloBase(_ value: Int?) {
+        guard value != cfloBase else { return }
+        cfloBase = value
+        if let value {
+            defaults.set(value, forKey: DebugDefaults.cfloBaseKey)
+        } else {
+            defaults.removeObject(forKey: DebugDefaults.cfloBaseKey)
+        }
+        revision += 1
+    }
+
+    /// Asks Home to play the C.Flo animation the next time it loads.
+    func requestCFloReplay() {
+        cfloReplayRequested = true
+        revision += 1
+    }
+
+    /// True once after `requestCFloReplay()`.
+    func takeCFloReplay() -> Bool {
+        defer { cfloReplayRequested = false }
+        return cfloReplayRequested
     }
 
     func setGoalOverride(_ value: GoalOverride) {
@@ -164,6 +197,7 @@ final class DebugSettings {
     /// Clears every tester switch.
     func reset() {
         setCFloBoost(0)
+        setCFloBase(nil)
         setGoalOverride(.data)
         setShowsSampleNotices(false)
         setUsesSampleData(false)

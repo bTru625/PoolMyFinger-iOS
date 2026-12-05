@@ -66,6 +66,13 @@ final class HomeViewModel {
     private let repository: HomeRepository
     private let noticesRepository: NoticesRepository
 
+    /// The C.Flo rise to play on the card now, or nil. Set once a week (the first time Home loads
+    /// with a higher score than before), and cleared by `finishCFloChange()` when it has played.
+    private(set) var cfloChange: CFloChange?
+    /// Whose "already shown this week" mark to use. Set by the view before loading.
+    var userID: UUID?
+    private let changeLog: CFloChangeLog
+
     /// Notices from the backend to show (unread, or a question not answered yet), swim invites
     /// and Swim Buddy requests included.
     private(set) var notices: [AppNotice] = []
@@ -83,8 +90,10 @@ final class HomeViewModel {
     init(
         repository: HomeRepository = APIHomeRepository(),
         notices: NoticesRepository = APINoticesRepository(),
-        leaderboards: LeaderboardRepository = APILeaderboardRepository()
+        leaderboards: LeaderboardRepository = APILeaderboardRepository(),
+        changeLog: CFloChangeLog = CFloChangeLog()
     ) {
+        self.changeLog = changeLog
         self.repository = repository
         self.noticesRepository = notices
         self.leaderboardRepository = leaderboards
@@ -104,6 +113,7 @@ final class HomeViewModel {
 
     func load() async {
         dashboard = (try? await repository.fetchDashboard()) ?? .empty
+        updateCFloChange()
         if let fetched = try? await noticesRepository.fetchNotices() {
             notices = fetched
         }
@@ -225,6 +235,29 @@ final class HomeViewModel {
     /// the dashboard data. Called after loading and whenever the goal is saved.
     func applyGoal(_ goal: WeeklyGoal?) {
         dashboard.weeklyGoal = goal
+        updateCFloChange()
+    }
+
+    /// Queues the C.Flo animation when the score rose and this week's rise hasn't been shown yet.
+    /// It's marked shown as it's queued, so later reloads don't play it again. The score is
+    /// hidden without a goal, so nothing plays then.
+    private func updateCFloChange() {
+        guard cfloChange == nil, cflo != nil else { return }
+        var base: Int?
+        var replay = false
+        #if DEBUG
+        base = DebugSettings.shared.cfloBase
+        replay = DebugSettings.shared.takeCFloReplay()
+        #endif
+        guard let change = CFloChange.latest(in: dashboard.cfloHistory, base: base) else { return }
+        guard replay || !changeLog.hasShown(change, userID: userID) else { return }
+        changeLog.markShown(change, userID: userID)
+        cfloChange = change
+    }
+
+    /// The card finished playing the animation.
+    func finishCFloChange() {
+        cfloChange = nil
     }
 
     #if DEBUG

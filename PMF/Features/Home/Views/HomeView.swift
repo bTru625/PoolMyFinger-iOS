@@ -26,6 +26,8 @@ struct HomeView: View {
     /// A cancel waiting for confirmation (H3, H5).
     @State private var pendingCancel: PendingCancel?
     @State private var toast: PMFToastMessage?
+    /// Home is the tab on screen. The C.Flo animation waits for it, so it isn't played unseen.
+    @State private var isOnScreen = false
     /// A Swim Buddy request waiting for "Block?" to be confirmed.
     @State private var requestToBlock: AppNotice?
 
@@ -55,7 +57,7 @@ struct HomeView: View {
     /// the C.Flo phrase in the space under it. It's as tall as the goal ring beside it.
     private var cfloColumn: some View {
         VStack(spacing: PMFSpacing.xs) {
-            CFloCard(score: viewModel.cflo)
+            CFloCard(score: viewModel.cflo, change: isOnScreen ? viewModel.cfloChange : nil, onChangeFinished: viewModel.finishCFloChange)
             if viewModel.phrase.isEmpty {
                 Spacer(minLength: 0)
             } else {
@@ -239,6 +241,8 @@ struct HomeView: View {
             Text("They won't be able to send you requests, and they won't be told.")
         }
         .pmfToast($toast)
+        .onAppear { isOnScreen = true }
+        .onDisappear { isOnScreen = false }
         .buddiesLeaderboardAlert(
             isPresented: $isOfferingBuddiesBoard,
             onAnswer: { leaderboards?.markBuddiesBoardOffered(userID: session?.user?.id) },
@@ -251,6 +255,7 @@ struct HomeView: View {
         // Reloads the card whenever who-sees-what changes (a switch, a first buddy).
         .task(id: leaderboards?.revision) { await refreshLeaderboards() }
         .task(id: reloadKey) {
+            viewModel.userID = session?.user?.id
             await viewModel.load()
             // A buddy may have accepted since, and ranks move: the card and the buddies alert follow.
             await leaderboards?.load()
