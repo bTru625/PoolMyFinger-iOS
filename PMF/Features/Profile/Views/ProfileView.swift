@@ -16,7 +16,7 @@ struct ProfileView: View {
     @State private var isConfirmingSignOut = false
     @State private var isSigningOut = false
     @State private var signOutErrorMessage: String?
-    /// The shared goal; nil in previews that don't set one (the goal row then reads "Add Goal").
+    /// The shared goal; nil in previews that don't set one (the goal row then shows no value).
     @Environment(GoalStore.self) private var goals: GoalStore?
     @Environment(\.goalSheetDestination) private var goalSheet
     @Environment(\.calendarSettingsDestination) private var calendarSettings
@@ -75,6 +75,11 @@ struct ProfileView: View {
         accountHeader
 
         ProfileSection {
+            goalRow
+        }
+        .buttonStyle(.plain)
+
+        ProfileSection {
             NavigationLink {
                 SwimBuddiesView(viewModel: buddiesViewModel)
             } label: {
@@ -84,11 +89,7 @@ struct ProfileView: View {
                     badgeText: newRequestsText
                 )
             }
-        }
-        .buttonStyle(.plain)
-
-        ProfileSection {
-            goalRow
+            notificationsRow
         }
         .buttonStyle(.plain)
 
@@ -115,7 +116,6 @@ struct ProfileView: View {
             } label: {
                 ProfileRow(title: "Apple Health", systemImage: "heart")
             }
-            notificationsRow
             aboutRow
         }
         .buttonStyle(.plain)
@@ -145,13 +145,13 @@ struct ProfileView: View {
         #endif
     }
 
-    /// "Edit My Goal" with the current goal, or "Add Goal" when there is none. Opens the goal sheet.
+    /// "My Goal", with the current goal when there is one. Opens the goal sheet.
     private var goalRow: some View {
         Button {
             isShowingGoalSheet = true
         } label: {
             ProfileRow(
-                title: goals?.hasGoal == true ? "Edit My Goal" : "Add Goal",
+                title: "My Goal",
                 systemImage: "target",
                 value: goals?.goal?.summary
             )
@@ -238,7 +238,7 @@ struct ProfileView: View {
                 openURL(url)
             }
         } label: {
-            ProfileRow(title: "Notifications", systemImage: "bell", trailing: .external)
+            ProfileRow(title: "Phone Notifications", systemImage: "bell", trailing: .external)
         }
         .accessibilityHint("Opens notification settings for Flowt in the Settings app")
     }

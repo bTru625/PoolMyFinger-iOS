@@ -66,9 +66,8 @@ final class HomeViewModel {
     private let repository: HomeRepository
     private let noticesRepository: NoticesRepository
 
-    /// Swim invites waiting for an answer.
-    private(set) var invites: [SwimInvite] = []
-    /// Notices from the backend to show (unread, or a question not answered yet).
+    /// Notices from the backend to show (unread, or a question not answered yet), swim invites
+    /// and Swim Buddy requests included.
     private(set) var notices: [AppNotice] = []
     /// Why the last action on a notice, invite or swim failed; nil when it worked.
     var actionError: String?
@@ -81,20 +80,32 @@ final class HomeViewModel {
     func load() async {
         dashboard = (try? await repository.fetchDashboard()) ?? .empty
         if let fetched = try? await noticesRepository.fetchNotices() {
-            invites = fetched.invites
-            notices = fetched.notices
+            notices = fetched
         }
         hasLoaded = true
     }
 
     // MARK: Notices, invites and planned swims
 
-    func accept(_ invite: SwimInvite) async {
-        await perform { try await self.noticesRepository.acceptInvite(invite.id) }
+    /// Answers a swim invite notice. True when it worked.
+    @discardableResult
+    func answer(_ notice: AppNotice, with answer: InviteAnswer) async -> Bool {
+        guard case .swimInvite(let inviteID) = notice.kind else { return false }
+        return await answerQuestion(notice) {
+            switch answer {
+            case .accept: try await self.noticesRepository.acceptInvite(inviteID)
+            case .decline: try await self.noticesRepository.declineInvite(inviteID)
+            }
+        }
     }
 
-    func decline(_ invite: SwimInvite) async {
-        await perform { try await self.noticesRepository.declineInvite(invite.id) }
+    /// Answers a Swim Buddy request notice. True when it worked.
+    @discardableResult
+    func answer(_ notice: AppNotice, with answer: BuddyRequestAnswer) async -> Bool {
+        guard case .buddyRequest(let buddyID) = notice.kind else { return false }
+        return await answerQuestion(notice) {
+            try await self.noticesRepository.answerBuddyRequest(buddyID, with: answer)
+        }
     }
 
     /// Marks an information notice as read.
@@ -133,6 +144,27 @@ final class HomeViewModel {
         }
     }
 
+    /// Runs an answer, then marks the notice read (the backend resolves it). An invite or request
+    /// that has gone away is marked read too, so it leaves the card, and says why.
+    private func answerQuestion(_ notice: AppNotice, _ work: @escaping () async throws -> Void) async -> Bool {
+        var worked = false
+        var isGone = false
+        do {
+            try await work()
+            worked = true
+            actionError = nil
+        } catch {
+            actionError = Self.message(for: error)
+            let code = (error as? APIError)?.code ?? ""
+            isGone = ["invite_no_longer_available", "request_no_longer_available"].contains(code)
+        }
+        if worked || isGone {
+            try? await noticesRepository.markRead([notice.id])
+        }
+        await load()
+        return worked
+    }
+
     private func perform(_ work: @escaping () async throws -> Void) async {
         do {
             try await work()
@@ -146,6 +178,7 @@ final class HomeViewModel {
     static func message(for error: Error) -> String {
         switch (error as? APIError)?.code {
         case "invite_no_longer_available": "This invite is no longer available."
+        case "request_no_longer_available": "This request is no longer available."
         case "not_buddies": "You can only invite your Swim Buddies."
         case "calendar_not_connected", "calendar_needs_reconnect": "Reconnect Google Calendar in Profile, then try again."
         default: (error as? APIError)?.message ?? "Something went wrong. Try again in a moment."

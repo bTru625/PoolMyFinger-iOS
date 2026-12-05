@@ -22,6 +22,8 @@ struct HomeView: View {
     /// A cancel waiting for confirmation (H3, H5).
     @State private var pendingCancel: PendingCancel?
     @State private var toast: PMFToastMessage?
+    /// A Swim Buddy request waiting for "Block?" to be confirmed.
+    @State private var requestToBlock: AppNotice?
 
     private struct PendingCancel: Identifiable {
         let swim: ScheduledSwim
@@ -145,20 +147,34 @@ struct HomeView: View {
                         goalSwitch
                         #endif
 
-                        if !viewModel.invites.isEmpty || !viewModel.notices.isEmpty {
+                        topCard(now: context.date)
+
+                        ConsistencyTrackerCard(viewModel: viewModel, now: context.date)
+
+                        // Notifications sit at the bottom of Home (decided 2026-12-03).
+                        if !viewModel.notices.isEmpty {
                             NoticesCard(
-                                invites: viewModel.invites,
                                 notices: viewModel.notices,
-                                onAccept: { invite in Task { await viewModel.accept(invite); showResult("Swim added to your plan") } },
-                                onDecline: { invite in Task { await viewModel.decline(invite); showResult(nil) } },
+                                onInvite: { notice, answer in
+                                    Task {
+                                        await viewModel.answer(notice, with: answer)
+                                        showResult(answer == .accept ? "Swim added to your plan" : nil)
+                                    }
+                                },
+                                onBuddyRequest: { notice, answer in
+                                    if answer == .block {
+                                        requestToBlock = notice
+                                    } else {
+                                        Task {
+                                            await viewModel.answer(notice, with: answer)
+                                            showResult(answer == .accept ? "Swim Buddy added" : nil)
+                                        }
+                                    }
+                                },
                                 onAnswer: { notice, answer in Task { await viewModel.answer(notice, with: answer); showResult(nil) } },
                                 onDismiss: { notice in Task { await viewModel.dismiss(notice); showResult(nil) } }
                             )
                         }
-
-                        topCard(now: context.date)
-
-                        ConsistencyTrackerCard(viewModel: viewModel, now: context.date)
                     }
                     .padding(.horizontal, PMFSpacing.l)
                     .padding(.vertical, PMFSpacing.l)
@@ -195,6 +211,22 @@ struct HomeView: View {
                 }
             }
             Button("Keep", role: .cancel) {}
+        }
+        .confirmationDialog(
+            requestToBlock.flatMap(\.fromUsername).map { "Block @\($0)?" } ?? "Block this person?",
+            isPresented: Binding(get: { requestToBlock != nil }, set: { if !$0 { requestToBlock = nil } }),
+            titleVisibility: .visible,
+            presenting: requestToBlock
+        ) { notice in
+            Button("Block", role: .destructive) {
+                Task {
+                    await viewModel.answer(notice, with: BuddyRequestAnswer.block)
+                    showResult(nil)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("They won't be able to send you requests, and they won't be told.")
         }
         .pmfToast($toast)
         .task {

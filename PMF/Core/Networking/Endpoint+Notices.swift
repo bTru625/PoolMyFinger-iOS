@@ -37,7 +37,7 @@ nonisolated struct InviteSendBody: Encodable, Sendable {
 }
 
 /// One in-app notice. `kind` says what it is (`calendar_event_deleted`, `swim_buddy_left`,
-/// `swim_shortened` ...); the app ignores kinds it doesn't know.
+/// `swim_shortened`, `swim_invite`, `buddy_request` ...); the app ignores kinds it doesn't know.
 nonisolated struct NotificationDTO: Decodable, Sendable, Equatable {
     let id: UUID
     let kind: String
@@ -46,10 +46,21 @@ nonisolated struct NotificationDTO: Decodable, Sendable, Equatable {
     let message: String
     let cityText: String?
     let checkedAt: Date?
+    /// What the notice is about, by kind. Only the keys the app uses are decoded.
+    let data: NotificationDataDTO?
     let createdAt: Date
     let readAt: Date?
     /// Set by the backend once the user answered a notice that asks a question.
     let resolvedAt: Date?
+}
+
+/// The parts of a notice's `data` the app reads: the invite of a `swim_invite`, the request of a
+/// `buddy_request`, and who sent it.
+nonisolated struct NotificationDataDTO: Decodable, Sendable, Equatable {
+    var inviteId: UUID?
+    var buddyId: UUID?
+    var username: String?
+    var displayName: String?
 }
 
 nonisolated struct NotificationsReadBody: Encodable, Sendable {

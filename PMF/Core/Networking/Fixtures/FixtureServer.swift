@@ -227,7 +227,30 @@ actor FixtureServer {
             return try .json([] as [Any])
         }
         if method == "GET", Self.match("me/notifications", path) != nil {
-            return try .json(Self.page([]))
+            // One open buddy_request notice per incoming request, like the backend writes
+            // (2026-12-05); answering the request makes it go.
+            let requests = try list("buddies")
+                .filter { ($0["status"] as? String) == "pending_incoming" }
+                .map { buddy -> [String: Any] in
+                    let username = buddy["username"] as? String ?? ""
+                    let name = (buddy["display_name"] as? String) ?? username
+                    return [
+                        "id": buddy["id"] ?? newID(),
+                        "kind": "buddy_request",
+                        "swim_id": NSNull(),
+                        "on_date": NSNull(),
+                        "message": "\(name) wants to be your Swim Buddy.",
+                        "city_text": NSNull(),
+                        "checked_at": NSNull(),
+                        "data": ["buddy_id": buddy["id"] ?? NSNull(), "username": username,
+                                 "display_name": buddy["display_name"] ?? NSNull()],
+                        "created_at": buddy["since"] ?? Self.iso(.now),
+                        "read_at": NSNull(),
+                        "resolved_at": NSNull(),
+                    ]
+                }
+                .sorted { ($0["created_at"] as? String ?? "") > ($1["created_at"] as? String ?? "") }
+            return try .json(Self.page(requests))
         }
         if method == "POST", Self.match("me/notifications/read", path) != nil {
             return .noContent
