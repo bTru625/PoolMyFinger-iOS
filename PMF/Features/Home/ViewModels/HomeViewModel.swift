@@ -71,6 +71,10 @@ final class HomeViewModel {
     private(set) var notices: [AppNotice] = []
     /// Why the last action on a notice, invite or swim failed; nil when it worked.
     var actionError: String?
+    #if DEBUG
+    /// Sample notices answered or cleared this session (development builds).
+    var clearedSamples: Set<UUID> = []
+    #endif
 
     init(repository: HomeRepository = APIHomeRepository(), notices: NoticesRepository = APINoticesRepository()) {
         self.repository = repository
@@ -82,6 +86,9 @@ final class HomeViewModel {
         if let fetched = try? await noticesRepository.fetchNotices() {
             notices = fetched
         }
+        #if DEBUG
+        notices += sampleNotices
+        #endif
         hasLoaded = true
     }
 
@@ -110,6 +117,9 @@ final class HomeViewModel {
 
     /// Marks an information notice as read.
     func dismiss(_ notice: AppNotice) async {
+        #if DEBUG
+        if clearSample(notice) { return }
+        #endif
         await perform { try await self.noticesRepository.markRead([notice.id]) }
     }
 
@@ -147,6 +157,9 @@ final class HomeViewModel {
     /// Runs an answer, then marks the notice read (the backend resolves it). An invite or request
     /// that has gone away is marked read too, so it leaves the card, and says why.
     private func answerQuestion(_ notice: AppNotice, _ work: @escaping () async throws -> Void) async -> Bool {
+        #if DEBUG
+        if clearSample(notice) { return true }
+        #endif
         var worked = false
         var isGone = false
         do {
@@ -191,16 +204,18 @@ final class HomeViewModel {
     /// the dashboard data. Called after loading and whenever the goal is saved.
     func applyGoal(_ goal: WeeklyGoal?) {
         dashboard.weeklyGoal = goal
-        #if DEBUG
-        // A real goal change wins over the debug switch.
-        debugHasGoal = nil
-        #endif
     }
 
     #if DEBUG
-    /// Debug builds only: nil uses the data; true or false forces Home's top card into its
-    /// goal or no-goal version, whatever the data says.
-    var debugHasGoal: Bool?
+    /// Development builds only: Profile > Feature Tester can force Home's top card into its goal
+    /// or no-goal version, whatever the data says (`DebugSettings.goalOverride`). nil uses the data.
+    var debugHasGoal: Bool? {
+        switch DebugSettings.shared.goalOverride {
+        case .data: nil
+        case .on: true
+        case .off: false
+        }
+    }
     #endif
 
     /// Progress toward this week's goal, or nil when there is no goal.
@@ -220,7 +235,7 @@ final class HomeViewModel {
 
     /// The latest C.Flo, or nil (no goal, or no score yet).
     var cflo: Int? {
-        guard dashboard.hasGoal else { return nil }
+        guard weeklyGoal != nil else { return nil }
         return dashboard.cfloHistory.max(by: { $0.weekStart < $1.weekStart })?.rating
     }
 
@@ -338,3 +353,41 @@ final class HomeViewModel {
         (counts.map(\.count).max() ?? 0) + 1
     }
 }
+
+#if DEBUG
+// MARK: - Sample notices (development builds)
+
+extension HomeViewModel {
+    /// Made-up notices Profile > Feature Tester can add to the Notifications card, one of each
+    /// kind that isn't about Google Calendar. Answering one only clears it here.
+    static let sampleNoticeIDs: [UUID] = (1...4).map { UUID(uuidString: "00000000-0000-4000-8000-0000000d000\($0)")! }
+
+    var sampleNotices: [AppNotice] {
+        guard DebugSettings.shared.showsSampleNotices else { return [] }
+        let ids = Self.sampleNoticeIDs
+        let all = [
+            AppNotice(id: ids[0], kind: .swimInvite(inviteID: ids[0]), swimID: nil,
+                      message: "Test Ana invited you to swim at Piscine Test Ville-Marie tomorrow at 5:00 pm.",
+                      createdAt: .now, isRead: false, isResolved: false, fromUsername: "test_ana"),
+            AppNotice(id: ids[1], kind: .buddyRequest(buddyID: ids[1]), swimID: nil,
+                      message: "Test Ben wants to be your Swim Buddy.",
+                      createdAt: .now, isRead: false, isResolved: false, fromUsername: "test_ben"),
+            AppNotice(id: ids[2], kind: .info, swimID: nil, message: "Test Chloé can't make it anymore.",
+                      createdAt: .now, isRead: false, isResolved: true),
+            AppNotice(id: ids[3], kind: .info, swimID: nil,
+                      message: "Your swim on Friday is shorter: the 2:10 pm session doesn't run.",
+                      createdAt: .now, isRead: false, isResolved: true),
+        ]
+        return all.filter { !clearedSamples.contains($0.id) }
+    }
+
+    /// Clears a sample notice locally. False for a real one.
+    fileprivate func clearSample(_ notice: AppNotice) -> Bool {
+        guard Self.sampleNoticeIDs.contains(notice.id) else { return false }
+        clearedSamples.insert(notice.id)
+        notices.removeAll { $0.id == notice.id }
+        actionError = nil
+        return true
+    }
+}
+#endif

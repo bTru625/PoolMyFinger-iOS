@@ -101,21 +101,14 @@ struct HomeView: View {
         .pmfCard(padding: PMFSpacing.m)
     }
 
-    #if DEBUG
-    /// Debug builds only: flips the top card between its goal and no-goal versions.
-    private var goalSwitch: some View {
-        Toggle(isOn: Binding(
-            get: { viewModel.weeklyGoal != nil },
-            set: { viewModel.debugHasGoal = $0 }
-        )) {
-            Text("DEBUG: weekly goal")
-                .font(.caption.monospaced())
-                .foregroundStyle(PMFColor.textSecondary)
-        }
-        .tint(PMFColor.primary)
-        .padding(.horizontal, PMFSpacing.xs)
+    /// Reloads Home when a Feature Tester switch it shows changes (development builds).
+    private var reloadKey: Int {
+        #if DEBUG
+        DebugSettings.shared.revision
+        #else
+        0
+        #endif
     }
-    #endif
 
     /// A toast after an action: its error when it failed, otherwise `success` (if any).
     private func showResult(_ success: String?) {
@@ -142,10 +135,6 @@ struct HomeView: View {
                                 .padding(.top, PMFSpacing.xxl)
                                 .accessibilityAddTraits(.isHeader)
                         }
-
-                        #if DEBUG
-                        goalSwitch
-                        #endif
 
                         topCard(now: context.date)
 
@@ -229,7 +218,7 @@ struct HomeView: View {
             Text("They won't be able to send you requests, and they won't be told.")
         }
         .pmfToast($toast)
-        .task {
+        .task(id: reloadKey) {
             await viewModel.load()
             if let goals {
                 await goals.loadIfNeeded()

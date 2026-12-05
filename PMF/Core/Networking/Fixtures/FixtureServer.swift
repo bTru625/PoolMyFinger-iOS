@@ -24,7 +24,15 @@ actor FixtureServer {
     nonisolated static let referenceDay = "2026-11-22"
 
     /// The app's server: one in-memory copy, so a swim logged in My Swims shows on Home.
-    nonisolated static let shared = FixtureServer()
+    /// The app's server when it runs on sample data. Development builds serve the set picked
+    /// in Profile > Feature Tester.
+    nonisolated static let shared: FixtureServer = {
+        #if DEBUG
+        FixtureServer(scenario: DebugDefaults.sampleScenario ?? .regular)
+        #else
+        FixtureServer()
+        #endif
+    }()
 
     private let files: [String: String]
     private let shift: FixtureShift
@@ -827,7 +835,7 @@ actor FixtureServer {
 }
 
 /// Which fixture files a server serves. Previews use the variants; the app uses `.regular`.
-nonisolated enum FixtureScenario: Sendable {
+nonisolated enum FixtureScenario: String, CaseIterable, Sendable {
     /// About 14 months of swims, planned swims, C.Flo history, a 5-swims goal, four buddies.
     case regular
     /// Like `regular`, with an 11 km weekly goal.

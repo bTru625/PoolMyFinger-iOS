@@ -9,7 +9,7 @@ struct RootView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.authService) private var auth
     /// A1 is shown once, the first time the app opens without an account.
-    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+    @AppStorage(AppSession.hasSeenWelcomeKey) private var hasSeenWelcome = false
     @State private var selection: AppTab = .home
     /// Shared between the Swim Times tab and its search accessory under the tab bar.
     @State private var scheduleViewModel = ScheduleViewModel()
@@ -97,6 +97,10 @@ struct RootView: View {
             AnyView(PoolDetailByIDView(poolID: poolID))
         })
         .preferredColorScheme(appearance.colorScheme)
+        #if DEBUG
+        // Profile > Feature Tester runs these (development builds).
+        .environment(\.debugActions, debugActions)
+        #endif
         .onAppear {
             normalizeSelection()
             showWelcomeOnFirstLaunch()
@@ -121,23 +125,43 @@ struct RootView: View {
         .pmfToast($toastMessage)
         // One cover for both flows, so when the sign-in flow ends on a new account the screen
         // goes straight from it to onboarding.
-        .fullScreenCover(item: fullScreenFlow) { flow in
-            switch flow {
-            case .auth(let prompt):
-                AuthFlowView(
-                    start: prompt.flowStart,
-                    auth: auth,
-                    onNotice: { toastMessage = .success($0) },
-                    onAccountConfirmed: { session.beginOnboarding() }
-                ) {
-                    session.authPrompt = nil
-                }
-            case .onboarding:
-                OnboardingFlowView {
-                    session.finishOnboarding()
+        .fullScreenCover(item: fullScreenFlow, onDismiss: fullScreenFlowDismissed) { flow in
+            Group {
+                switch flow {
+                case .auth(let prompt):
+                    AuthFlowView(
+                        start: prompt.flowStart,
+                        auth: auth,
+                        onNotice: { toastMessage = .success($0) },
+                        onAccountConfirmed: { session.beginOnboarding() }
+                    ) {
+                        session.authPrompt = nil
+                    }
+                case .onboarding:
+                    OnboardingFlowView {
+                        session.finishOnboarding()
+                    }
                 }
             }
+            #if DEBUG
+            .devTestExitButton()
+            #endif
         }
+        #if DEBUG
+        // "Exit Dev Test" on a screen the Feature Tester opened: close it and show Home.
+        .onChange(of: DebugSettings.shared.exitCount) {
+            session.authPrompt = nil
+            if session.needsOnboarding { session.finishOnboarding() }
+            selection = .home
+        }
+        #endif
+    }
+
+    /// The sign-in or onboarding cover closed.
+    private func fullScreenFlowDismissed() {
+        #if DEBUG
+        DebugSettings.shared.endDevTest()
+        #endif
     }
 
     private var onSwimTimesList: Bool {
@@ -183,6 +207,41 @@ struct RootView: View {
             AnyView(ConnectAppleHealthView(service: service, userID: session.user?.id, onFinished: onFinished))
         }
     }
+
+    #if DEBUG
+    /// Profile > Feature Tester's actions in features Profile can't import (development builds).
+    private var debugActions: DebugActions {
+        let service = healthKitService
+        let session = self.session
+        let link = appleHealth
+        return DebugActions(
+            syncAppleHealth: {
+                guard let userID = session.user?.id else { return "Not signed in" }
+                let store = HealthSyncStore(userID: userID)
+                guard store.isConnected else { return "Apple Health isn't connected" }
+                guard service.isAvailable else { return "Apple Health isn't available on this device" }
+                do {
+                    let result = try await HealthSync(service: service, repository: APIHealthSyncRepository(), store: store).run()
+                    if result.changedSwims { link.noteSwimsChanged() }
+                    return HealthImportViewModel.toastText(for: result) ?? "No new swims"
+                } catch {
+                    return "Sync failed: \(error.localizedDescription)"
+                }
+            },
+            resetAppleHealthSync: {
+                guard let userID = session.user?.id else { return "Not signed in" }
+                let store = HealthSyncStore(userID: userID)
+                store.anchor = nil
+                return "The next sync reads every swim again"
+            },
+            leaderboardSheet: {
+                AnyView(LeaderboardOptInSheet { buddies, publicBoard in
+                    (try? await APIHealthSyncRepository().setLeaderboards(buddies: buddies, publicBoard: publicBoard)) != nil
+                })
+            }
+        )
+    }
+    #endif
 
     /// Reads and saves the Apple Health swims added since the last sync, when this account
     /// connected Apple Health (claude/pmf-healthkit-decisions.md). Shows how many arrived.

@@ -41,7 +41,17 @@ nonisolated enum AppDataSource {
             || environment["XCTestConfigurationFilePath"] != nil
             || environment["XCTestBundlePath"] != nil
             || environment["PMF_FIXTURES"] == "1"
+            || debugSwitch
     }()
+
+    /// Profile > Feature Tester's "Use sample data" (development builds, from the next launch).
+    private static var debugSwitch: Bool {
+        #if DEBUG
+        DebugDefaults.usesSampleData
+        #else
+        false
+        #endif
+    }
 }
 
 /// The access token for `APIClient.live`. `PMFApp` sets `provider` to the Supabase Auth
