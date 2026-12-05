@@ -45,7 +45,8 @@ struct APIMySwimsRepository: MySwimsRepository {
     }
 
     func fetchPools() async throws -> [Pool] {
-        let dtos = try await client.send(.pools())
+        // The saved schedules when offline (ResponseCache), shared with Swim Times.
+        let dtos = try await client.sendCached(.pools()).value
         return CatalogMapping.pools(from: dtos, now: .now, calendar: .current)
     }
 }

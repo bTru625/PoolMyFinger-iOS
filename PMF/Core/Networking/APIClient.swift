@@ -19,16 +19,84 @@ nonisolated struct APIClient: Sendable {
     let baseURL: URL
     private let tokens: (any AccessTokenProvider)?
     private let transport: Transport
+    /// Where `sendCached` keeps saved answers; nil sends every request fresh (fixtures, tests).
+    private let cache: ResponseCache?
     private static let log = Logger(subsystem: "PMF", category: "api")
 
     init(
         baseURL: URL,
         tokens: (any AccessTokenProvider)?,
+        cache: ResponseCache? = nil,
         transport: @escaping Transport = { try await URLSession.shared.data(for: $0) }
     ) {
         self.baseURL = baseURL
         self.tokens = tokens
+        self.cache = cache
         self.transport = transport
+    }
+
+    /// An answer that may be the saved copy.
+    nonisolated struct Cached<Response: Sendable>: Sendable {
+        let value: Response
+        /// nil when the backend answered (or confirmed the saved copy with 304); otherwise when
+        /// the saved copy shown instead was last confirmed.
+        let savedAt: Date?
+        /// Why the saved copy was shown (offline, the backend didn't answer).
+        let reason: APIError?
+    }
+
+    /// For routes with an ETag (the pool catalog): sends the saved copy's ETag as
+    /// If-None-Match, saves a new answer, and serves the saved copy when the backend can't be
+    /// reached. Without a cache it is `send`.
+    func sendCached<Response>(_ endpoint: Endpoint<Response>) async throws -> Cached<Response> {
+        guard let cache else {
+            return Cached(value: try await send(endpoint), savedAt: nil, reason: nil)
+        }
+        let key = Self.cacheKey(for: endpoint)
+        let served = try await cache.serve(key) { etag in
+            try await self.fetchConditionally(endpoint, etag: etag)
+        }
+        do {
+            let value = try JSONCoding.decoder.decode(Response.self, from: served.body)
+            return Cached(value: value, savedAt: served.savedAt, reason: served.reason)
+        } catch {
+            // A saved copy the app can no longer read (its model changed): forget it.
+            await cache.remove(key)
+            if let reason = served.reason { throw reason }
+            throw APIError.decoding(String(describing: error))
+        }
+    }
+
+    /// "pools?days=7": the path and query, one saved copy per URL.
+    static func cacheKey<Response>(for endpoint: Endpoint<Response>) -> String {
+        let path = endpoint.path.trimmingPrefix("/")
+        guard !endpoint.query.isEmpty else { return String(path) }
+        let query = endpoint.query.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
+        return "\(path)?\(query)"
+    }
+
+    /// One conditional GET: 304 → `.notModified`, 2xx → the body and its ETag, anything else
+    /// thrown like `send` does.
+    private func fetchConditionally<Response>(
+        _ endpoint: Endpoint<Response>, etag: String?
+    ) async throws -> ResponseCache.Fetched {
+        var headers = ["Cache-Control": "no-cache"]
+        if let etag { headers["If-None-Match"] = etag }
+        var token = endpoint.requiresAuth ? try await currentToken(refresh: false) : nil
+        var (data, response) = try await perform(endpoint, token: token, headers: headers)
+        if response.statusCode == 401, endpoint.requiresAuth {
+            token = try await currentToken(refresh: true)
+            (data, response) = try await perform(endpoint, token: token, headers: headers)
+        }
+        switch response.statusCode {
+        case 304:
+            return .notModified
+        case 200..<300:
+            return .modified(data, etag: response.value(forHTTPHeaderField: "ETag"))
+        default:
+            _ = try decode(endpoint, data: data, response: response)
+            throw APIError.http(status: response.statusCode, code: nil, detail: nil)
+        }
     }
 
     func send<Response>(_ endpoint: Endpoint<Response>) async throws -> Response {
@@ -65,9 +133,14 @@ nonisolated struct APIClient: Sendable {
     }
 
     private func perform<Response>(
-        _ endpoint: Endpoint<Response>, token: String?
+        _ endpoint: Endpoint<Response>, token: String?, headers: [String: String] = [:]
     ) async throws -> (Data, HTTPURLResponse) {
-        let request = request(for: endpoint, token: token)
+        var request = request(for: endpoint, token: token)
+        if !headers.isEmpty {
+            // The app keeps its own copy: URLSession's cache must not answer for the backend.
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            for (field, value) in headers { request.setValue(value, forHTTPHeaderField: field) }
+        }
         do {
             let (data, response) = try await transport(request)
             guard let http = response as? HTTPURLResponse else {

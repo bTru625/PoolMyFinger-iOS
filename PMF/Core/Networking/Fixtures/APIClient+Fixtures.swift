@@ -16,7 +16,10 @@ nonisolated extension APIClient {
 
     /// The FastAPI backend at `API_BASE_URL`, with the signed-in user's access token
     /// (`AppAccessToken.shared`, which `PMFApp` connects to Supabase Auth).
-    static let live = APIClient(baseURL: AppConfig.current.apiBaseURL, tokens: AppAccessToken.shared)
+    /// Keeps the pool schedules for offline use (`sendCached`, `ResponseCache.shared`).
+    static let live = APIClient(
+        baseURL: AppConfig.current.apiBaseURL, tokens: AppAccessToken.shared, cache: .shared
+    )
 
     /// A client whose requests are answered by `server` instead of the network.
     static func fixtures(_ server: FixtureServer) -> APIClient {

@@ -55,9 +55,13 @@ enum CatalogMapping {
         guard shownAccess.contains(dto.access) else { return nil }
         var slots: [FreeSwimSlot] = []
         var exceptions: [ScheduleException] = []
+        let today = calendar.startOfDay(for: now)
         for day in dto.days {
             guard let date = WireFormat.day(day.date, calendar: calendar),
-                  let weekday = WireFormat.dayOfWeek(day.weekday)
+                  let weekday = WireFormat.dayOfWeek(day.weekday),
+                  // A saved copy from an earlier day (offline) still holds days that have passed;
+                  // their slots would otherwise come back as next week's.
+                  date >= today
             else { continue }
             if day.closed {
                 exceptions.append(ScheduleException(
@@ -84,7 +88,6 @@ enum CatalogMapping {
         }
         if let closure = dto.closure, !exceptions.contains(where: { $0.kind == .closed && $0.isAllDay }) {
             // The City's pool-wide notice has no dates; the days say whether it is closed.
-            let today = calendar.startOfDay(for: now)
             exceptions.append(ScheduleException(
                 id: stableID(kind: 3, poolID: dto.id, number: dayNumber(today, calendar: calendar)),
                 date: today, kind: .notice, reason: closure.notice

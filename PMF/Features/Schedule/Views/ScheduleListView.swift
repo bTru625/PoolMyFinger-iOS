@@ -10,6 +10,7 @@ import SwiftUI
 /// Swim Times tab. Open to guests.
 struct ScheduleListView: View {
     @Bindable var viewModel: ScheduleViewModel
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(AppSession.self) private var session
     @State private var showAboutData = false
     /// The Plan a swim sheet, from the toolbar (nothing chosen) or a pressed slot (preset).
@@ -90,6 +91,15 @@ struct ScheduleListView: View {
             }
         }
         .task { await viewModel.load() }
+        // Checks for newer schedules (304 when unchanged) when the app comes back and when the
+        // date changes, so "today" is never yesterday (contract: catalog caching, 2026-12-05).
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await viewModel.load() } }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            Task { await viewModel.load() }
+        }
+        .pmfToast($viewModel.toast)
         // Looks the "near a postal code" location up whenever that code changes.
         .task(id: viewModel.filter.nearPostalCode) { await viewModel.updateNearLocation() }
     }

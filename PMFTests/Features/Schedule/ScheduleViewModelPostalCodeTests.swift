@@ -114,3 +114,36 @@ struct ScheduleViewModelPoolTypeFilterTests {
         #expect(vm.filter.poolTypes.isEmpty)
     }
 }
+
+@MainActor
+struct ScheduleViewModelOfflineTests {
+    private struct Repo: ScheduleRepository {
+        let catalog: @Sendable () throws -> PoolCatalog
+        func fetchPools() async throws -> [Pool] { try catalog().pools }
+        func fetchCatalog() async throws -> PoolCatalog { try catalog() }
+    }
+
+    private func testPool() -> Pool {
+        Pool(name: "Piscine Test", address: "1 rue Test", region: Region(name: "Test"),
+             types: [.indoor], slots: [], lastVerified: Date())
+    }
+
+    @Test func theSavedCopyShowsWithOneToast() async {
+        let pool = testPool()
+        let model = ScheduleViewModel(repository: Repo { PoolCatalog(pools: [pool], savedAt: .now, reason: .offline) })
+        await model.load()
+        #expect(model.pools.count == 1)
+        #expect(model.toast?.text == "You're offline. Showing saved swim times.")
+
+        model.toast = nil
+        await model.load()
+        #expect(model.toast == nil)
+    }
+
+    @Test func offlineWithNothingSavedSaysSoAndKeepsTheList() async {
+        let model = ScheduleViewModel(repository: Repo { throw APIError.offline })
+        await model.load()
+        #expect(model.pools.isEmpty)
+        #expect(model.toast?.text == "You're offline. Connect to see swim times.")
+    }
+}

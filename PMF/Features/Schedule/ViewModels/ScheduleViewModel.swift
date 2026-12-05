@@ -11,6 +11,10 @@ import SwiftUI
 final class ScheduleViewModel {
     private(set) var pools: [Pool] = []
     private(set) var isLoading = false
+    /// "You're offline …" after a load that showed the saved copy (or nothing).
+    var toast: PMFToastMessage?
+    /// The list shows the copy saved for offline use; a toast says so once per offline spell.
+    private(set) var isShowingSavedCopy = false
     var searchText = ""
     var filter = ScheduleFilter()
     /// Set by the search accessory's filter button; ScheduleListView presents the sheet.
@@ -120,9 +124,28 @@ final class ScheduleViewModel {
     func load() async {
         isLoading = true
         defer { isLoading = false }
-        pools = (try? await repository.fetchPools()) ?? []
+        do {
+            let catalog = try await repository.fetchCatalog()
+            pools = catalog.pools
+            let wasShowingSavedCopy = isShowingSavedCopy
+            isShowingSavedCopy = catalog.savedAt != nil
+            if isShowingSavedCopy, !wasShowingSavedCopy {
+                toast = .error(Self.savedCopyText(for: catalog.reason))
+            }
+        } catch {
+            // Nothing saved yet: keep what's on screen (if anything) and say why.
+            toast = .error(Self.loadFailedText(for: error as? APIError))
+        }
         // An Outdoor choice can't linger once the filter is gone.
         if !showsPoolTypeFilter { filter.poolTypes = [] }
+    }
+
+    static func savedCopyText(for reason: APIError?) -> String {
+        reason == .offline ? "You're offline. Showing saved swim times." : "Couldn't update swim times. Showing saved ones."
+    }
+
+    static func loadFailedText(for error: APIError?) -> String {
+        error == .offline ? "You're offline. Connect to see swim times." : "Couldn't load swim times. Try again in a moment."
     }
 
     /// The Pool Type (Indoor / Outdoor) filter only makes sense while some outdoor pool is open.

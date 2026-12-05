@@ -138,6 +138,30 @@ struct CatalogMappingTests {
         #expect(pool.exceptions[2].reason == "Half the pool is closed")
     }
 
+    @Test func daysBeforeTodayAreSkipped() throws {
+        // A copy saved yesterday, shown offline today: yesterday's slot must not come back as
+        // next week's.
+        let json = #"""
+        {"id": 78, "source_id": "test", "name": "Piscine Test", "source_url": "https://montreal.ca/",
+         "region": {"id": 1, "code": "VM", "name": "Ville-Marie"}, "pool_type": {"code": "PISI", "name": "Indoor"},
+         "street_address": "1 Rue du Test", "postal_code": null, "latitude": 45.5, "longitude": -73.6,
+         "phone": null, "access": "free", "fees_note": null, "external_schedule_url": null, "closure": null,
+         "last_verified_at": "2026-11-21T12:00:00Z",
+         "days": [
+          {"date": "2026-11-21", "weekday": "saturday", "closed": false, "notice": null, "sessions": [
+           {"slot_id": 1, "start_time": "12:00:00", "end_time": "13:00:00", "audience": "everyone", "lanes": "unknown",
+            "audience_label": "All", "min_age": null, "max_age": null, "lane_count": null, "state": "on",
+            "notice": null, "original_start_time": null, "original_end_time": null, "source": "page"}]},
+          {"date": "2026-11-22", "weekday": "sunday", "closed": false, "notice": null, "sessions": [
+           {"slot_id": 2, "start_time": "14:00:00", "end_time": "15:00:00", "audience": "everyone", "lanes": "unknown",
+            "audience_label": "All", "min_age": null, "max_age": null, "lane_count": null, "state": "on",
+            "notice": null, "original_start_time": null, "original_end_time": null, "source": "page"}]}]}
+        """#
+        let dto = try JSONCoding.decoder.decode(PoolDTO.self, from: Data(json.utf8))
+        let pool = try #require(CatalogMapping.pool(from: dto, now: now, calendar: calendar))
+        #expect(pool.slots.map(\.backendID) == [2])
+    }
+
     @Test func poolDetailAddsTheAnnouncedChanges() async throws {
         let detail = try await APIClient.fixtures(.regular).send(.pool(id: 1))
         let pool = try #require(CatalogMapping.pool(from: detail, calendar: calendar))
