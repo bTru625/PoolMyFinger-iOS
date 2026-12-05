@@ -140,6 +140,9 @@ actor FixtureServer {
             store["profile"] = profile
             return try .json(profile)
         }
+        if method == "GET", let params = Self.match("me/leaderboards/:board", path) {
+            return try leaderboard(params[0])
+        }
         if method == "PUT", let params = Self.match("me/health-workouts/:id", path) {
             return try importHealthWorkout(healthkitID: params[0], body: body)
         }
@@ -273,6 +276,34 @@ actor FixtureServer {
             return reply
         }
         return .error(404, "Not Found")
+    }
+
+    /// GET /me/leaderboards/{board}: a fictional board, refused (409 `not_on_board`) until the
+    /// profile turned that board on, like the backend. Buddies: you in a mixed week (no badge)
+    /// between two fully Apple Health buddies. Public: a top 20 with you pinned below it.
+    private func leaderboard(_ board: String) throws -> FixtureReply {
+        let profile = try resource("profile") as? [String: Any] ?? [:]
+        let username = profile["username"] as? String ?? "test_swimmer"
+        func row(_ rank: Int, _ name: String, _ meters: Int, _ health: Int, me: Bool = false) -> [String: Any] {
+            ["rank": rank, "name": name, "distance_meters": meters, "health_kit_meters": health, "is_me": me]
+        }
+        let weeks = Calendar.backendWeeks
+        let weekStart = WireFormat.dayString(weeks.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now, calendar: weeks)
+        switch board {
+        case "buddies":
+            guard profile["on_leaderboards"] as? Bool == true else { return .error(409, "not_on_board") }
+            let name = (profile["display_name"] as? String) ?? username
+            return try .json([
+                "board": "buddies", "week_start": weekStart, "me": NSNull(),
+                "entries": [row(1, "Test Ana", 8_200, 8_200), row(2, name, 6_500, 1_500, me: true), row(3, "Test Ben", 2_100, 2_100)],
+            ])
+        case "public":
+            guard profile["on_public_leaderboard"] as? Bool == true else { return .error(409, "not_on_board") }
+            let top = (1...20).map { row($0, String(format: "test_swimmer_%02d", $0), 30_000 - $0 * 1_000, 30_000 - $0 * 1_000) }
+            return try .json(["board": "public", "week_start": weekStart, "entries": top, "me": row(24, username, 6_000, 6_000, me: true)])
+        default:
+            return .error(422, "validation_error")
+        }
     }
 
     /// PUT /me/health-workouts/{healthkit_uuid}: creates the locked Apple Health swim once per

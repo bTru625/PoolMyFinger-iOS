@@ -13,6 +13,10 @@ struct HomeView: View {
     @State private var viewModel: HomeViewModel
     /// The shared goal; nil in previews that don't set one (they use the sample dashboard's goal).
     @Environment(GoalStore.self) private var goals: GoalStore?
+    @Environment(LeaderboardSettings.self) private var leaderboards: LeaderboardSettings?
+    @Environment(AppSession.self) private var session: AppSession?
+    /// The one-time "Join the Swim Buddies leaderboard?" alert (first accepted buddy).
+    @State private var isOfferingBuddiesBoard = false
     @Environment(\.goalSheetDestination) private var goalSheet
     @State private var isShowingGoalSheet = false
     /// The Plan a swim sheet, editing a planned swim (long press on it).
@@ -101,6 +105,16 @@ struct HomeView: View {
         .pmfCard(padding: PMFSpacing.m)
     }
 
+    /// The leaderboard card's lines, and the buddies alert the first time the user has a buddy.
+    private func refreshLeaderboards() async {
+        guard let leaderboards, session?.isSignedIn != false else { return }
+        if !leaderboards.hasLoaded { await leaderboards.load() }
+        await viewModel.loadLeaderboards(leaderboards.visibleBoards)
+        if leaderboards.shouldOfferBuddiesBoard(userID: session?.user?.id) {
+            isOfferingBuddiesBoard = true
+        }
+    }
+
     /// Reloads Home when a Feature Tester switch it shows changes (development builds).
     private var reloadKey: Int {
         #if DEBUG
@@ -138,6 +152,11 @@ struct HomeView: View {
 
                         topCard(now: context.date)
 
+                        // This week's leaderboards, when the user can see one (2026-12-05).
+                        if !viewModel.leaderboardLines.isEmpty {
+                            LeaderboardCard(lines: viewModel.leaderboardLines)
+                        }
+
                         ConsistencyTrackerCard(viewModel: viewModel, now: context.date)
 
                         // Notifications sit at the bottom of Home (decided 2026-12-03).
@@ -155,8 +174,10 @@ struct HomeView: View {
                                         requestToBlock = notice
                                     } else {
                                         Task {
-                                            await viewModel.answer(notice, with: answer)
+                                            let accepted = await viewModel.answer(notice, with: answer)
                                             showResult(answer == .accept ? "Swim Buddy added" : nil)
+                                            // A first buddy unlocks the Swim Buddies board.
+                                            if accepted, answer == .accept { await leaderboards?.load() }
                                         }
                                     }
                                 },
@@ -218,8 +239,22 @@ struct HomeView: View {
             Text("They won't be able to send you requests, and they won't be told.")
         }
         .pmfToast($toast)
+        .buddiesLeaderboardAlert(
+            isPresented: $isOfferingBuddiesBoard,
+            onAnswer: { leaderboards?.markBuddiesBoardOffered(userID: session?.user?.id) },
+            onJoin: {
+                if await leaderboards?.setBuddiesBoard(true) == false {
+                    toast = .error("Couldn't join the Swim Buddies leaderboard. Try again in Preferences.")
+                }
+            }
+        )
+        // Reloads the card whenever who-sees-what changes (a switch, a first buddy).
+        .task(id: leaderboards?.revision) { await refreshLeaderboards() }
         .task(id: reloadKey) {
             await viewModel.load()
+            // A buddy may have accepted since, and ranks move: the card and the buddies alert follow.
+            await leaderboards?.load()
+            await refreshLeaderboards()
             if let goals {
                 await goals.loadIfNeeded()
                 viewModel.applyGoal(goals.goal)

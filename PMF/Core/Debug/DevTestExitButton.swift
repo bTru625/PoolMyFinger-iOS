@@ -3,7 +3,7 @@
 //  PMF
 //
 //  Development builds only (#if DEBUG): "Exit Dev Test", centred at the top of a screen the
-//  Feature Tester opened (onboarding, the first-launch welcome, the leaderboard opt-in).
+//  Feature Tester opened (onboarding, the first-launch welcome).
 //  It only shows while `DebugSettings.isInDevTest`, so the same screens reached the normal way
 //  never show it. Tapping it closes the screen and goes to Home (RootView).
 //

@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var mySwimsViewModel = MySwimsViewModel()
     /// The swimmer's weekly goal, shared by Home, Profile and the goal sheet.
     @State private var goalStore = GoalStore()
+    /// Who can see which leaderboard; Preferences, Home and the Leaderboards page read it.
+    @State private var leaderboardSettings = LeaderboardSettings()
     /// A short confirmation shown at the top, e.g. after a password reset.
     @State private var toastMessage: PMFToastMessage?
     /// Whether this account connected Apple Health, and when a sync changed logged swims.
@@ -88,6 +90,11 @@ struct RootView: View {
             AnyView(GoalSheet())
         })
         .environment(goalStore)
+        .environment(leaderboardSettings)
+        // Home's leaderboard card opens the Leaderboards page through this.
+        .environment(\.leaderboardsDestination, LeaderboardsDestination { board in
+            AnyView(LeaderboardsView(initialBoard: board))
+        })
         // Profile, My Swims and onboarding open Connect Apple Health through this, without
         // importing the HealthKit feature.
         .environment(\.appleHealthDestination, appleHealthDestination)
@@ -110,6 +117,7 @@ struct RootView: View {
         .task(id: session.isSignedIn) {
             await syncAppleHealth()
             guard session.isSignedIn else { return }
+            await leaderboardSettings.load()
             try? await APICalendarService().sync()
         }
         // Apple Health swims added since the last sync are saved whenever the app comes back.
@@ -120,7 +128,10 @@ struct RootView: View {
         .onChange(of: session.mode) { _, mode in
             normalizeSelection()
             // A guest has no goal; the next sign-in loads it again.
-            if mode != .signedIn { goalStore.reset() }
+            if mode != .signedIn {
+                goalStore.reset()
+                leaderboardSettings.reset()
+            }
         }
         .pmfToast($toastMessage)
         // One cover for both flows, so when the sign-in flow ends on a new account the screen
@@ -233,11 +244,6 @@ struct RootView: View {
                 let store = HealthSyncStore(userID: userID)
                 store.anchor = nil
                 return "The next sync reads every swim again"
-            },
-            leaderboardSheet: {
-                AnyView(LeaderboardOptInSheet { buddies, publicBoard in
-                    (try? await APIHealthSyncRepository().setLeaderboards(buddies: buddies, publicBoard: publicBoard)) != nil
-                })
             }
         )
     }

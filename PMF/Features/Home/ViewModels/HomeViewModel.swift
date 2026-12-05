@@ -76,9 +76,30 @@ final class HomeViewModel {
     var clearedSamples: Set<UUID> = []
     #endif
 
-    init(repository: HomeRepository = APIHomeRepository(), notices: NoticesRepository = APINoticesRepository()) {
+    /// Home's leaderboard card, buddies first; empty when the user can see no board.
+    private(set) var leaderboardLines: [LeaderboardCardLine] = []
+    private let leaderboardRepository: LeaderboardRepository
+
+    init(
+        repository: HomeRepository = APIHomeRepository(),
+        notices: NoticesRepository = APINoticesRepository(),
+        leaderboards: LeaderboardRepository = APILeaderboardRepository()
+    ) {
         self.repository = repository
         self.noticesRepository = notices
+        self.leaderboardRepository = leaderboards
+    }
+
+    /// Loads the card's lines for the boards the user can see (`LeaderboardSettings.visibleBoards`).
+    /// A board that fails to load is left out; with none, the card is hidden.
+    func loadLeaderboards(_ visible: [LeaderboardBoard]) async {
+        var lines: [LeaderboardCardLine] = []
+        for board in visible {
+            if let leaderboard = try? await leaderboardRepository.fetch(board) {
+                lines.append(LeaderboardCardLine(leaderboard))
+            }
+        }
+        leaderboardLines = lines
     }
 
     func load() async {

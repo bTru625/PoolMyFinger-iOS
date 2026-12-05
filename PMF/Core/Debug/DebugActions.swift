@@ -3,7 +3,7 @@
 //  PMF
 //
 //  Development builds only (#if DEBUG): actions Profile > Feature Tester runs in features it
-//  can't import (Apple Health, leaderboards). RootView sets them.
+//  can't import (Apple Health). RootView sets them.
 //
 
 #if DEBUG
@@ -14,8 +14,6 @@ struct DebugActions: Sendable {
     var syncAppleHealth: @MainActor @Sendable () async -> String = { "Not available here" }
     /// Forgets where the last Apple Health read stopped, so the next sync reads everything again.
     var resetAppleHealthSync: @MainActor @Sendable () -> String = { "Not available here" }
-    /// The leaderboard opt-in sheet.
-    var leaderboardSheet: @MainActor @Sendable () -> AnyView = { AnyView(Text("Leaderboards")) }
 }
 
 extension EnvironmentValues {

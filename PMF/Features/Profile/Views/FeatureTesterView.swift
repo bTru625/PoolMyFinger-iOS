@@ -16,7 +16,9 @@ struct FeatureTesterView: View {
     @Environment(\.debugActions) private var actions
     @State private var settings = DebugSettings.shared
     @State private var toast: PMFToastMessage?
-    @State private var isShowingLeaderboards = false
+    @Environment(LeaderboardSettings.self) private var leaderboards: LeaderboardSettings?
+    @State private var isShowingPublicAlert = false
+    @State private var isShowingBuddiesAlert = false
     @State private var isSyncing = false
     @State private var nameToCheck = ""
 
@@ -37,12 +39,13 @@ struct FeatureTesterView: View {
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
         .pmfToast($toast)
-        .sheet(isPresented: $isShowingLeaderboards, onDismiss: { settings.endDevTest() }) {
-            actions.leaderboardSheet()
-                .devTestExitButton()
+        // The two leaderboard opt-in alerts, as the app shows them (they save for real).
+        .publicLeaderboardAlert(isPresented: $isShowingPublicAlert) {
+            toast = await leaderboards?.setPublicBoard(true) == true ? .success("Joined the public leaderboard") : .error("Couldn't save")
         }
-        // "Exit Dev Test" in the leaderboard sheet: RootView shows Home; the sheet closes here.
-        .onChange(of: settings.exitCount) { isShowingLeaderboards = false }
+        .buddiesLeaderboardAlert(isPresented: $isShowingBuddiesAlert) {
+            toast = await leaderboards?.setBuddiesBoard(true) == true ? .success("Joined the Swim Buddies leaderboard") : .error("Couldn't save")
+        }
     }
 
     // MARK: Account and first run
@@ -166,10 +169,22 @@ struct FeatureTesterView: View {
                 ProfileRow(title: "Reset Sync", systemImage: "arrow.counterclockwise.heart", trailing: .hidden)
             }
             Button {
-                settings.beginDevTest()
-                isShowingLeaderboards = true
+                isShowingPublicAlert = true
             } label: {
-                ProfileRow(title: "Show Leaderboard Opt-In", systemImage: "trophy", trailing: .hidden)
+                ProfileRow(title: "Show Public Leaderboard Alert", systemImage: "trophy", trailing: .hidden)
+            }
+            Button {
+                isShowingBuddiesAlert = true
+            } label: {
+                ProfileRow(title: "Show Buddies Leaderboard Alert", systemImage: "person.2", trailing: .hidden)
+            }
+            Button {
+                if let userID = session.user?.id {
+                    UserDefaults.standard.removeObject(forKey: LeaderboardSettings.offeredKey(userID))
+                }
+                toast = .success("Home will offer the buddies board again")
+            } label: {
+                ProfileRow(title: "Reset Buddies Alert", systemImage: "arrow.counterclockwise", trailing: .hidden)
             }
         }
         .buttonStyle(.plain)
