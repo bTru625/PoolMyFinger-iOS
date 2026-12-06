@@ -170,7 +170,7 @@ struct RootView: View {
                         session.authPrompt = nil
                     }
                 case .onboarding:
-                    OnboardingFlowView {
+                    OnboardingFlowView(notice: onboardingNotice) {
                         session.finishOnboarding()
                     }
                 }
@@ -187,6 +187,14 @@ struct RootView: View {
             selection = .home
         }
         #endif
+    }
+
+    /// Onboarding for an account that already existed but has no profile (another phone, a
+    /// reinstall): say why it's here, since it isn't the account's first sign-in.
+    private var onboardingNotice: String? {
+        session.onboardingReason == .missingProfile
+            ? "Set up your profile to keep using Flowt."
+            : nil
     }
 
     /// The sign-in or onboarding cover closed.

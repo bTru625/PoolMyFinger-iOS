@@ -3,6 +3,7 @@
 //  PMF
 //
 
+import OSLog
 import SwiftUI
 
 /// Who is using the app right now. Drives which tabs RootView shows.
@@ -30,6 +31,13 @@ final class AppSession {
         var id: String { rawValue }
     }
 
+    /// Why onboarding is showing: a brand new account, or an account the backend has no
+    /// profile for (signed in on another phone, a reinstall, onboarding left unfinished).
+    enum OnboardingReason {
+        case newAccount
+        case missingProfile
+    }
+
     var mode: Mode
     /// The signed-in account, `nil` for guests.
     private(set) var user: AuthUser?
@@ -37,6 +45,7 @@ final class AppSession {
     /// confirmed until `finishOnboarding()`, also after the app is closed and reopened (the
     /// account's id is kept in `defaults`). RootView shows onboarding while it is true.
     private(set) var needsOnboarding = false
+    private(set) var onboardingReason: OnboardingReason = .newAccount
     /// Set to show the sign-in flow over the tabs; RootView clears it when the flow ends.
     var authPrompt: AuthPrompt?
     /// The service `follow(_:)` listens to, kept so features can sign out through the
@@ -52,6 +61,8 @@ final class AppSession {
     @ObservationIgnored private let profileExists: (@Sendable () async throws -> Bool)?
     /// The account whose profile was already checked, so the backend is asked once per sign-in.
     @ObservationIgnored private var checkedProfileOf: UUID?
+
+    private static let log = Logger(subsystem: "PMF", category: "session")
 
     /// Where the id of the account that still has to finish onboarding is kept.
     static let pendingOnboardingKey = "pendingOnboardingUserID"
@@ -94,7 +105,15 @@ final class AppSession {
     /// A new account's email was just confirmed: onboarding starts now, and again at the next
     /// launch if it isn't finished. Accounts that already exist never see it.
     func beginOnboarding() {
+        beginOnboarding(reason: .newAccount)
+    }
+
+    /// A missing profile isn't remembered on the phone: the backend is asked again at the
+    /// next launch, so onboarding ends as soon as the profile exists anywhere.
+    private func beginOnboarding(reason: OnboardingReason) {
         needsOnboarding = true
+        onboardingReason = reason
+        guard reason == .newAccount else { return }
         if let user {
             defaults.set(user.id.uuidString, forKey: Self.pendingOnboardingKey)
         } else {
@@ -125,6 +144,7 @@ final class AppSession {
                 defaults.set(account.id.uuidString, forKey: Self.pendingOnboardingKey)
             }
             needsOnboarding = defaults.string(forKey: Self.pendingOnboardingKey) == account.id.uuidString
+            if needsOnboarding { onboardingReason = .newAccount }
         }
     }
 
@@ -144,10 +164,17 @@ final class AppSession {
         guard let user, !needsOnboarding, checkedProfileOf != user.id, let profileExists else {
             return
         }
-        guard let exists = try? await profileExists() else { return }
+        let exists: Bool
+        do {
+            exists = try await profileExists()
+        } catch {
+            Self.log.notice("Profile check failed: \(String(describing: error), privacy: .public)")
+            return
+        }
+        Self.log.notice("Profile check: \(exists ? "profile exists" : "profile missing, starting onboarding", privacy: .public)")
         checkedProfileOf = user.id
         if !exists, self.user?.id == user.id {
-            beginOnboarding()
+            beginOnboarding(reason: .missingProfile)
         }
     }
 }

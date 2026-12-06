@@ -11,14 +11,18 @@ import SwiftUI
 
 struct OnboardingFlowView: View {
     @State private var model: OnboardingViewModel
+    /// Shown once when the page opens, e.g. why a returning swimmer is asked to set up a profile.
+    @State private var notice: PMFToastMessage?
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
         repository: OnboardingRepository = APIOnboardingRepository(),
+        notice: String? = nil,
         onFinish: @escaping () -> Void
     ) {
         _model = State(initialValue: OnboardingViewModel(repository: repository, onFinish: onFinish))
+        _notice = State(initialValue: notice.map(PMFToastMessage.success))
     }
 
     var body: some View {
@@ -31,6 +35,7 @@ struct OnboardingFlowView: View {
         .pmfScreenBackground()
         .tint(PMFColor.primary)
         .interactiveDismissDisabled()
+        .pmfToast($notice)
         .task { await model.loadExistingProfile() }
     }
 
@@ -70,5 +75,13 @@ struct OnboardingFlowView: View {
 
 #Preview("Onboarding") {
     OnboardingFlowView(repository: PreviewOnboardingRepository()) {}
+        .environment(GoalStore(repository: APIGoalRepository(client: .fixtures(.noGoal))))
+}
+
+#Preview("Missing profile") {
+    OnboardingFlowView(
+        repository: PreviewOnboardingRepository(),
+        notice: "Set up your profile to keep using Flowt."
+    ) {}
         .environment(GoalStore(repository: APIGoalRepository(client: .fixtures(.noGoal))))
 }

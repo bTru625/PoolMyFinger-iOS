@@ -196,6 +196,28 @@ struct AppSessionTests {
         await session.follow(ScriptedAuthService(script: [.signedIn(swimmer)]))
 
         #expect(session.needsOnboarding)
+        #expect(session.onboardingReason == .missingProfile)
+    }
+
+    @Test func aMissingProfileIsAskedAgainAtTheNextLaunchNotRemembered() async {
+        let defaults = isolatedDefaults()
+        let first = AppSession(mode: .restoring, defaults: defaults, profileExists: { false })
+        await first.follow(ScriptedAuthService(script: [.signedIn(swimmer)]))
+
+        let relaunched = AppSession(mode: .restoring, defaults: defaults, profileExists: { true })
+        await relaunched.follow(ScriptedAuthService(script: [.signedIn(swimmer)]))
+
+        #expect(first.needsOnboarding)
+        #expect(!relaunched.needsOnboarding)
+    }
+
+    @Test func aConfirmedNewAccountIsANewAccount() {
+        let session = makeSession()
+        session.apply(.signedIn(swimmer))
+
+        session.beginOnboarding()
+
+        #expect(session.onboardingReason == .newAccount)
     }
 
     @Test func aSignInWithAProfileSkipsOnboarding() async {
