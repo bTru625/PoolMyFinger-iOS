@@ -21,20 +21,25 @@ struct NextSwimCard: View {
     var onOpen: ((ScheduledSwim) -> Void)? = nil
 
     @Environment(\.poolDetailDestination) private var poolDetailDestination
+    /// The card's height, measured, so the date tile can be half of it.
+    @State private var cardHeight: CGFloat = 0
+
+    private var tileSize: CGFloat { cardHeight > 0 ? cardHeight / 2 : 52 }
 
     var body: some View {
         HStack(spacing: PMFSpacing.m) {
             if let swim {
+                // The date tile is a square, half as tall as the card.
                 VStack(spacing: 0) {
                     Text(swim.startsAt.formatted(.dateTime.weekday(.abbreviated)))
-                        .font(.caption2.weight(.bold))
+                        .font(.system(size: tileSize * 0.22, weight: .bold))
                         .textCase(.uppercase)
                     Text(swim.startsAt.formatted(.dateTime.day()))
-                        .font(.title3.weight(.bold))
+                        .font(.system(size: tileSize * 0.48, weight: .bold))
                 }
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(PMFColor.onPrimary)
-                .frame(minWidth: 44)
-                .padding(.vertical, PMFSpacing.xs)
+                .frame(width: tileSize, height: tileSize)
                 .background(
                     PMFColor.onPrimary.opacity(0.2),
                     in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous)
@@ -60,6 +65,7 @@ struct NextSwimCard: View {
         .padding(PMFSpacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(fill)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
         .contentShape(Rectangle())
         .onTapGesture {
             if let swim { onOpen?(swim) }

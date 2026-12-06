@@ -27,8 +27,15 @@ struct CalendarDayCell: Identifiable, Hashable {
     let day: Int
     let swam: Bool
     let isToday: Bool
+    /// Time and distance logged that day.
+    var minutes = 0
+    var metres = 0
+    /// The day's first planned swim (merged across back-to-back sessions), if any.
+    var plannedSwimID: UUID?
+    var plannedStart: Date?
 
     var id: Date { date }
+    var hasPlannedSwim: Bool { plannedSwimID != nil }
 }
 
 /// The current month laid out as a calendar grid.
@@ -380,6 +387,19 @@ final class HomeViewModel {
         let dayCount = calendar.range(of: .day, in: .month, for: monthStart)?.count ?? 30
         let swimDays = Set(dashboard.swims.map { calendar.startOfDay(for: $0) })
         let today = calendar.startOfDay(for: now)
+        var loggedByDay: [Date: (minutes: Int, metres: Int)] = [:]
+        for amount in dashboard.swimAmounts {
+            let day = calendar.startOfDay(for: amount.date)
+            loggedByDay[day, default: (0, 0)].minutes += amount.minutes
+            loggedByDay[day, default: (0, 0)].metres += amount.metres
+        }
+        // The earliest planned swim of each day.
+        var plannedByDay: [Date: ScheduledSwim] = [:]
+        for swim in ScheduledSwim.mergingJoins(dashboard.scheduledSwims) where swim.status == .planned {
+            let day = calendar.startOfDay(for: swim.startsAt)
+            if let existing = plannedByDay[day], existing.startsAt <= swim.startsAt { continue }
+            plannedByDay[day] = swim
+        }
 
         let leadingBlanks = (calendar.component(.weekday, from: monthStart) - calendar.firstWeekday + 7) % 7
         let days: [CalendarDayCell] = (0..<dayCount).compactMap { offset -> CalendarDayCell? in
@@ -388,7 +408,11 @@ final class HomeViewModel {
                 date: date,
                 day: offset + 1,
                 swam: swimDays.contains(date),
-                isToday: date == today
+                isToday: date == today,
+                minutes: loggedByDay[date]?.minutes ?? 0,
+                metres: loggedByDay[date]?.metres ?? 0,
+                plannedSwimID: plannedByDay[date]?.id,
+                plannedStart: plannedByDay[date]?.startsAt
             )
         }
 

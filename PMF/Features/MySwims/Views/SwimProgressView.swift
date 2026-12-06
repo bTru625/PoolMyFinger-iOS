@@ -170,7 +170,7 @@ struct SwimProgressView: View {
             currentID: currentID,
             yStride: yStep,
             visibleCount: Self.visibleCount,
-            tapSelection: true,
+            highlightsSelection: true,
             selection: $selectedID
         ))
         .frame(height: 190)

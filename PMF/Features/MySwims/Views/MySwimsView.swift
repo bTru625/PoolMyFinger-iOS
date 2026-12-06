@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// My Swims tab (F1, signed in only): no page title. From the top: the past swims one week at a
+/// My Swims tab (F1, signed in only): a left-aligned large "My Swim History" title (no nav bar). From the top: the past swims one week at a
 /// time (arrows or swipe between weeks; tapping one opens its details in a bottom sheet, with
 /// edit and delete in its ⋯ menu), the accent "Connect Apple Health" card (until connected), the
 /// graphs card (time and distance by week and by month; hidden until something is logged), and
@@ -17,6 +17,8 @@ struct MySwimsView: View {
     /// Which way the last week change went, so the new week slides in from that side.
     @State private var movedForward = false
     @State private var isConnectingHealth = false
+    @State private var isHidingConnectHealth = false
+    @AppStorage(MySwimsPreferences.showsConnectHealthKey) private var showsConnectHealth = true
     @Environment(AppleHealthLink.self) private var appleHealth: AppleHealthLink?
     @Environment(\.appleHealthDestination) private var appleHealthDestination
 
@@ -25,10 +27,14 @@ struct MySwimsView: View {
             ScrollView {
                 let now = Date()
                 VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                    pastSwims
-                    if appleHealth?.isConnected == false {
+                    Text("My Swim History")
+                        .font(PMFFont.screenTitle)
+                        .foregroundStyle(PMFColor.text)
+                        .accessibilityAddTraits(.isHeader)
+                    if appleHealth?.isConnected == false, showsConnectHealth {
                         connectHealthCard
                     }
+                    pastSwims
                     if viewModel.hasSwims {
                         SwimProgressView(viewModel: viewModel, now: now)
                     }
@@ -77,10 +83,8 @@ struct MySwimsView: View {
 
     /// Shown while this account hasn't connected Apple Health.
     private var connectHealthCard: some View {
-        Button {
-            isConnectingHealth = true
-        } label: {
-            HStack(spacing: PMFSpacing.m) {
+        // Not a Button, so a long press can offer to hide it while a tap still connects.
+        HStack(spacing: PMFSpacing.m) {
                 Image(systemName: "heart.fill")
                     .foregroundStyle(PMFColor.onHighlight)
                     .accessibilityHidden(true)
@@ -97,8 +101,15 @@ struct MySwimsView: View {
             .padding(PMFSpacing.l)
             .background(PMFColor.accent, in: RoundedRectangle(cornerRadius: PMFRadius.card, style: .continuous))
             .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+            .onTapGesture { isConnectingHealth = true }
+            .onLongPressGesture { isHidingConnectHealth = true }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: "Hide this button") { isHidingConnectHealth = true }
+            .alert("Would you like to hide this button?", isPresented: $isHidingConnectHealth) {
+                Button("Yes") { showsConnectHealth = false }
+                Button("Cancel", role: .cancel) {}
+            }
     }
 
     // MARK: Past swims

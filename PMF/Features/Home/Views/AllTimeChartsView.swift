@@ -113,6 +113,7 @@ struct AllTimeChartsView: View {
             currentID: currentID,
             yStride: Double(yStep),
             visibleCount: Self.visibleMonths,
+            highlightsSelection: true,
             selection: $selectedMonthID
         ))
         .frame(height: 190)

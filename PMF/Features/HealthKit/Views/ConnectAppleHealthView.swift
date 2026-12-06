@@ -21,6 +21,7 @@ struct ConnectAppleHealthView: View {
     @Environment(LeaderboardSettings.self) private var leaderboards: LeaderboardSettings?
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(MySwimsPreferences.showsConnectHealthKey) private var showsConnectButton = true
     #if DEBUG
     /// Debug builds only: treat workouts typed into Health by hand as recorded, so the import
     /// can be tested on the Simulator (HealthImportRules).
@@ -52,6 +53,14 @@ struct ConnectAppleHealthView: View {
                 }
                 #endif
                 statusCard
+                // Hidden once connected: the button is gone from My Swims then anyway.
+                if viewModel.state != .connected, link?.isConnected != true {
+                    Toggle("Show Connect Button on My Swims", isOn: $showsConnectButton)
+                        .tint(PMFColor.primary)
+                        .font(PMFFont.body)
+                        .foregroundStyle(PMFColor.text)
+                        .pmfCard(padding: PMFSpacing.l)
+                }
             }
             .padding(PMFSpacing.l)
         }

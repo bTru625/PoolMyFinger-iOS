@@ -217,7 +217,10 @@ struct HomeView: View {
                             LeaderboardCard(lines: viewModel.leaderboardLines)
                         }
 
-                        ConsistencyTrackerCard(viewModel: viewModel, now: context.date)
+                        ConsistencyTrackerCard(
+                            viewModel: viewModel, now: context.date,
+                            onOpenSwim: { path.append(.swim($0)) }
+                        )
 
                         // Notifications sit at the bottom of Home (decided 2026-12-03).
                         if !viewModel.notices.isEmpty {
@@ -246,6 +249,8 @@ struct HomeView: View {
                                 onAnswer: { notice, answer in Task { await viewModel.answer(notice, with: answer); showResult(nil) } },
                                 onDismiss: { notice in Task { await viewModel.dismiss(notice); showResult(nil) } }
                             )
+                            // Extra room above, so the notifications read apart from the calendar.
+                            .padding(.top, PMFSpacing.xl)
                         }
                     }
                     .padding(.horizontal, PMFSpacing.l)

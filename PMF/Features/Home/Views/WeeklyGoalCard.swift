@@ -11,7 +11,7 @@ import SwiftUI
 struct WeeklyGoalCard: View {
     let progress: WeeklyGoalProgress
 
-    private let ringWidth: CGFloat = 10
+    private let ringWidth: CGFloat = 15
 
     var body: some View {
         ring
