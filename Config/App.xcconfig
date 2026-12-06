@@ -23,8 +23,15 @@ INFOPLIST_KEY_NSLocalNetworkUsageDescription[config=Debug] = Flowt connects to a
 // Read only, so there is no NSHealthUpdateUsageDescription. Keep slashes out of it.
 INFOPLIST_KEY_NSHealthShareUsageDescription = Flowt reads your swimming workouts from Apple Health to add them to My Swims.
 
+// Signing. The team's defaults: Brett's Apple developer team and bundle ID. To install on
+// your own phone with your own Apple account, override both in Secrets.xcconfig instead of
+// changing them in Xcode's Signing & Capabilities tab (that writes them into the project
+// file, which everyone shares).
+DEVELOPMENT_TEAM = 6F83B6LW4A
+PRODUCT_BUNDLE_IDENTIFIER = bTrudel.PMF
+
 // Per-machine settings (gitignored, optional; the "?" lets the project build without it).
-// Included here so it can override API_BASE_URL above for Debug builds.
+// Included here so it can override the signing values and API_BASE_URL above.
 #include? "Secrets.xcconfig"
 
 // Supabase (Auth only). The URL and the publishable key are meant to ship inside the app,
