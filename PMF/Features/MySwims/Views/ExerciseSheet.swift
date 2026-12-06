@@ -107,7 +107,7 @@ struct ExerciseSheet: View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
             Text("Repeats").pmfEyebrow()
             Stepper(value: $draft.repeatCount, in: SwimExercise.repeatRange) {
-                Text(draft.repeatCount == 1 ? "Once" : "× \(draft.repeatCount)")
+                Text(draft.repeatCount == 1 ? "None" : "× \(draft.repeatCount)")
                     .font(PMFFont.body)
                     .foregroundStyle(PMFColor.text)
             }

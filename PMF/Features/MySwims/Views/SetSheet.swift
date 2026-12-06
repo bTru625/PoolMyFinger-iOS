@@ -99,7 +99,7 @@ struct SetSheet: View {
                 .buttonStyle(.pmfSecondary)
             }
             Stepper(value: $set.rounds, in: SwimSet.roundsRange) {
-                Text(set.rounds == 1 ? "Repeat set once" : "Repeat set × \(set.rounds)")
+                Text(set.rounds == 1 ? "Don't repeat set" : "Repeat set × \(set.rounds)")
                     .font(PMFFont.body)
                     .foregroundStyle(PMFColor.text)
             }

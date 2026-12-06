@@ -241,8 +241,8 @@ Header with icon, borough and indoor or outdoor tags (the name is the nav bar ti
   - No pool-length chip on screen (removed 2026-11-21; the log still stores 25 m).
   - **Log Workout** card: the workout so far (tapping it opens Log Workout), then **Quick Log** (left, only before anything is logged; a bottom sheet with one exercise for the whole swim, stroke "Mixed", no rest or repeats) and **Manually Log** (pushes the Log Workout view).
 - **Log Workout view (Manually Log, decided 2026-11-21):** its own pushed page titled "Log Workout", with **Add Exercise** and **Add Set** at the top and **Save Log** in the toolbar (enabled once there's at least one exercise or set). Save Log sends the workout back to Log a swim; going back without saving keeps the earlier workout. Exercises and sets show as horizontal cards with a 6-dot grip on the left (press and drag to reorder) and a ⋯ menu on the right (Edit / Delete). A set shows as a container of its exercise and rest cards.
-  - **Add Exercise** (bottom sheet, Cancel / Add): Stroke as a pull-down, then a Distance and time card (no hint text), then a **Rest** card with a toggle (off by default) that shows the rest time when on, then the Repeats card.
-  - **Add Set** (bottom sheet, Cancel / **Log Set**): **Add Exercise** and **Add Rest** buttons with the set's repeat count under them in the same card, then the set's exercise and rest cards (drag to reorder, ⋯ to edit or delete). A new set repeats once until changed. Add Exercise in a set is the same sheet without the Rest card; Add Rest is a timed rest. A set needs at least one exercise.
+  - **Add Exercise** (bottom sheet, Cancel / Add): Stroke as a pull-down, then a Distance and time card (no hint text), then a **Rest** card with a toggle (off by default) that shows the rest time when on, then the Repeats card (reads "None" until the plus is pressed).
+  - **Add Set** (bottom sheet, Cancel / **Log Set**): **Add Exercise** and **Add Rest** buttons with the set's repeat count under them in the same card, then the set's exercise and rest cards (drag to reorder, ⋯ to edit or delete). A new set starts repeating twice (× 2); at one round its label reads "Don't repeat set". Add Exercise in a set is the same sheet without the Rest card; Add Rest is a timed rest. A set needs at least one exercise.
   - **Every delete asks for confirmation** ("Delete this exercise?" / set / rest).
   - **Totals** card, read only: distance and time. Time is the sum of exercise times plus counted rest; there is no typed total time, so a swim with no exercise times adds no time.
   - Optional notes, then Save (no hint text above it).
@@ -347,6 +347,7 @@ Do not build past these without checking with Brett and the team.
 
 ## Changelog
 
+- 2026-12-06 (Brett, via Claude): Log Workout sheets: Add Exercise's Repeats card reads "None" until the plus is pressed (then × 2, × 3 ...); a new set starts at × 2 with both buttons usable, and its label reads "Don't repeat set" when taken down to one round (section 7.5).
 - 2026-12-06 (Brett, via Claude): Home calendar cells are a fixed square (a clear square with the content laid over it and clipped), so a past unlogged swim's Clear row can no longer make its cell taller than the others; the Clear button is a little shorter (section 7.4).
 - 2026-12-06 (Brett, via Claude): the wide calendar cell's Clear button is the word only, no x icon (section 7.4).
 - 2026-12-06 (Brett, via Claude): Home calendar: a past planned swim that was never logged is now `primary` at 10% opacity (was 20%) (section 7.4).

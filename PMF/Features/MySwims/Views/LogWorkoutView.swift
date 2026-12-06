@@ -82,7 +82,7 @@ struct LogWorkoutView: View {
             }
             .buttonStyle(.pmfSecondary)
             Button("Add Set") {
-                sheet = .set(SwimSet(), isNew: true)
+                sheet = .set(SwimSet(rounds: 2), isNew: true)
             }
             .buttonStyle(.pmfSecondary)
         }
