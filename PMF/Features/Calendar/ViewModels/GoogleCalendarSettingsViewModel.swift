@@ -23,9 +23,8 @@ final class GoogleCalendarSettingsViewModel {
 
     init(
         service: CalendarService = APICalendarService(),
-        // The data layer runs on fixtures (`APIClient.appData`), so the fixture authorizer
-        // matches it. TODO: (Calendar) Use `GoogleSignInAuthorizer` with the real API.
-        authorizer: GoogleCalendarAuthorizer = FixtureGoogleCalendarAuthorizer()
+        // Matches `APIClient.appData`: fictional on the fixtures, Google with the real API.
+        authorizer: GoogleCalendarAuthorizer = GoogleCalendarAuthorization.appData
     ) {
         self.service = service
         self.authorizer = authorizer

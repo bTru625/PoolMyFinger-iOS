@@ -26,6 +26,8 @@ struct PMFApp: App {
                 .environment(\.apiClient, api)
                 .environment(\.healthKitService, AppleHealthService())
                 .task { await session.follow(auth) }
+                // Google Calendar's consent screen returns to the app with this URL.
+                .onOpenURL { url in GoogleSignInAuthorizer.handle(url) }
         }
     }
 }
