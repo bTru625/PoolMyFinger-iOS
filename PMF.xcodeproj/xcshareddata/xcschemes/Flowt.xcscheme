@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8B1E2BB130A121D600113214"
                BuildableName = "PMF.app"
+               BlueprintName = "PMF"
                ReferencedContainer = "container:PMF.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -36,6 +37,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8B1E2BD730A1300000113214"
                BuildableName = "PMFTests.xctest"
+               BlueprintName = "PMFTests"
                ReferencedContainer = "container:PMF.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -58,6 +60,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B1E2BB130A121D600113214"
             BuildableName = "PMF.app"
+            BlueprintName = "PMF"
             ReferencedContainer = "container:PMF.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -74,6 +77,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B1E2BB130A121D600113214"
             BuildableName = "PMF.app"
+            BlueprintName = "PMF"
             ReferencedContainer = "container:PMF.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
