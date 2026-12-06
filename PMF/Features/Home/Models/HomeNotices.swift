@@ -91,6 +91,8 @@ enum HomeRoute: Hashable {
     case swim(UUID)
     /// A swim the user was invited to, by the notice that carries the invite.
     case invite(UUID)
+    /// The Notifications page, opened from the bell.
+    case notifications
 }
 
 /// The answers a calendar notice offers.

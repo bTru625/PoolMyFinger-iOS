@@ -49,7 +49,8 @@ struct APIHomeRepository: HomeRepository {
             firstName: profile.firstName,
             weekProgress: progress,
             swimAmounts: sessions.map {
-                SwimAmount(date: $0.startedAt, minutes: $0.totalMinutes, metres: $0.totalMetres)
+                SwimAmount(date: $0.startedAt, minutes: $0.totalMinutes, metres: $0.totalMetres,
+                           poolName: $0.location?.displayName)
             }
         )
     }

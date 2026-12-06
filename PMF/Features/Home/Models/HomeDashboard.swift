@@ -52,4 +52,6 @@ struct SwimAmount: Hashable, Sendable {
     var date: Date
     var minutes: Int
     var metres: Int
+    /// The pool's name (or the typed "other pool" name), when the swim has one.
+    var poolName: String? = nil
 }

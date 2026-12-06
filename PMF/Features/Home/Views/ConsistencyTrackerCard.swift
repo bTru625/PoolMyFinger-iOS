@@ -15,6 +15,12 @@ struct ConsistencyTrackerCard: View {
     let now: Date
     /// A planned day was tapped: opens that swim's page.
     var onOpenSwim: (UUID) -> Void = { _ in }
+    /// Landscape: the cells say more (pool, times, buddies, distance and time).
+    var isWide = false
+    /// The small clear button on a past, unlogged swim (wide cells): asks to delete it.
+    var onClearPastSwim: (UUID) -> Void = { _ in }
+    /// A past, unlogged planned swim was tapped: opens Log a swim with it picked.
+    var onLogPastSwim: (UUID) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
@@ -110,7 +116,10 @@ struct ConsistencyTrackerCard: View {
     /// start time under the number, and opens that swim. Today is outlined in the accent colour.
     @ViewBuilder
     private func dayCell(_ cell: CalendarDayCell) -> some View {
-        let content = ZStack(alignment: .topTrailing) {
+        // The square is fixed first and the content is laid over it, so what is inside (the Clear
+        // button's row, say) can never make one cell taller than the others.
+        let content = Color.clear.aspectRatio(1, contentMode: .fit).overlay {
+          ZStack(alignment: isWide ? .topLeading : .topTrailing) {
             RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous)
                 .fill(fill(for: cell))
             if !cell.swam && !cell.hasPlannedSwim {
@@ -121,6 +130,9 @@ struct ConsistencyTrackerCard: View {
                 RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous)
                     .strokeBorder(PMFColor.accent, lineWidth: 2)
             }
+            if isWide {
+                wideContent(cell)
+            } else {
             // The date number stays at the top right; anything under it (time, distance, start
             // time) is centred across the cell.
             VStack(spacing: 1) {
@@ -128,11 +140,11 @@ struct ConsistencyTrackerCard: View {
                     .font(.caption2.weight(cell.isToday ? .bold : .regular))
                     .foregroundStyle(numberColor(for: cell))
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.trailing, 4)
+                    .padding(.trailing, PMFSpacing.s)
                 if let detail = detailText(for: cell) {
                     Text(detail)
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(PMFColor.onPrimary)
+                        .foregroundStyle(detailColor(for: cell))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -140,16 +152,26 @@ struct ConsistencyTrackerCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.top, 3)
+            // The same margin around the date as the wide cells.
+            .padding(.top, PMFSpacing.s)
+            }
+          }
+          .clipShape(RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
         }
-        .aspectRatio(1, contentMode: .fit)
 
         if !cell.swam, let id = cell.plannedSwimID {
-            Button { onOpenSwim(id) } label: { content }
-                .buttonStyle(.plain)
+            content
+                .contentShape(Rectangle())
+                // A past swim that wasn't logged opens Log a swim with it picked; others open the swim.
+                .onTapGesture { cell.plannedIsPast ? onLogPastSwim(id) : onOpenSwim(id) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(accessibilityDate(cell))
                 .accessibilityValue(plannedAccessibility(cell))
-                .accessibilityHint("Opens the swim")
+                .accessibilityHint(cell.plannedIsPast ? "Opens Log a swim" : "Opens the swim")
+                .accessibilityAction(named: "Delete swim") {
+                    if cell.plannedIsPast { onClearPastSwim(id) }
+                }
         } else {
             content
                 .accessibilityElement(children: .ignore)
@@ -160,13 +182,89 @@ struct ConsistencyTrackerCard: View {
 
     private func fill(for cell: CalendarDayCell) -> Color {
         if cell.swam { return PMFColor.primary }
-        if cell.hasPlannedSwim { return PMFColor.primary.opacity(0.5) }
+        // A planned swim that is over and wasn't logged is much fainter than one still ahead.
+        if cell.hasPlannedSwim { return PMFColor.primary.opacity(cell.plannedIsPast ? 0.1 : 0.5) }
         return .clear
     }
 
+    /// Text on a logged day sits on solid primary; on a planned day it sits on a faded fill (50% or
+    /// 30%), where the normal text colour reads better than `onPrimary`.
     private func numberColor(for cell: CalendarDayCell) -> Color {
-        if cell.swam || cell.hasPlannedSwim { return PMFColor.onPrimary }
+        if cell.swam { return PMFColor.onPrimary }
+        if cell.hasPlannedSwim { return PMFColor.text }
         return PMFColor.textSecondary.opacity(0.7)
+    }
+
+    private func detailColor(for cell: CalendarDayCell) -> Color {
+        cell.swam ? PMFColor.onPrimary : PMFColor.text
+    }
+
+    // MARK: Wide (landscape) cells
+
+    /// More in each cell, with a roomier margin around the date number: for a planned swim the
+    /// pool, start and end and a Swim Buddies icon; for a logged day the pool, distance and time;
+    /// for a past planned swim that wasn't logged the pool and times and a small clear button.
+    private func wideContent(_ cell: CalendarDayCell) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .top) {
+                // Swim Buddies coming: the icon sits top left, level with the date.
+                if cell.plannedHasBuddies, !cell.swam {
+                    Image(systemName: "person.2.fill")
+                        .font(.footnote)
+                        .foregroundStyle(detailColor(for: cell))
+                        .accessibilityHidden(true)
+                }
+                Spacer(minLength: 0)
+                Text("\(cell.day)")
+                    .font(.footnote.weight(cell.isToday ? .bold : .regular))
+                    .foregroundStyle(numberColor(for: cell))
+            }
+            // Two rows are always kept for the pool name, so the rows under it line up from cell
+            // to cell, with or without a pool. One size throughout; a long name ends in "…".
+            Text(cell.swam ? (cell.loggedPoolName ?? " ") : (cell.plannedPoolName ?? " "))
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(detailColor(for: cell))
+                .lineLimit(2, reservesSpace: true)
+                .truncationMode(.tail)
+            // One row for the rest.
+            Text(wideDataLine(cell))
+                .font(.caption2)
+                .foregroundStyle(detailColor(for: cell))
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 0)
+            if cell.plannedIsPast, !cell.swam, let id = cell.plannedSwimID {
+                Button { onClearPastSwim(id) } label: {
+                    Text("Clear")
+                        .font(.caption2)
+                        .foregroundStyle(PMFColor.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 18)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, PMFSpacing.s)
+        .padding(.vertical, PMFSpacing.s)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// Distance and time for a logged day, start and end for a planned swim.
+    private func wideDataLine(_ cell: CalendarDayCell) -> String {
+        if cell.swam {
+            return [cell.metres > 0 ? distanceShort(cell.metres) : nil,
+                    cell.minutes > 0 ? durationShort(cell.minutes) : nil]
+                .compactMap { $0 }.joined(separator: " · ")
+        }
+        guard let start = cell.plannedStart, let end = cell.plannedEnd else { return " " }
+        // Spaces dropped ("5:00PM–6:30PM") so the range fits on one row at this size.
+        func short(_ date: Date) -> String {
+            date.formatted(date: .omitted, time: .shortened)
+                .replacingOccurrences(of: "\u{202F}", with: "")
+                .replacingOccurrences(of: " ", with: "")
+        }
+        return short(start) + "–" + short(end)
     }
 
     /// Under the date: the logged distance or time (by the weekly goal; nothing for a swims goal or
