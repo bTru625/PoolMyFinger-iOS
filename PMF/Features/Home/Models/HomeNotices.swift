@@ -35,6 +35,17 @@ struct AppNotice: Identifiable, Hashable, Sendable {
     var isResolved: Bool
     /// Who sent an invite or a Swim Buddy request.
     var fromUsername: String? = nil
+    var fromDisplayName: String? = nil
+    /// The swim a `swim_invite` is about (the organizer's, so it isn't one of the user's planned
+    /// swims). Other notices point at the user's own swim through `swimID`.
+    var invitedSwim: NoticeSwimSummary? = nil
+
+    /// "Ana (@ana)", or "@ana" without a display name.
+    var fromText: String? {
+        guard let username = fromUsername else { return nil }
+        guard let name = fromDisplayName, !name.isEmpty else { return "@\(username)" }
+        return "\(name) (@\(username))"
+    }
 
     /// Asks the user something (with buttons) until it is resolved.
     var asksQuestion: Bool {
@@ -44,6 +55,42 @@ struct AppNotice: Identifiable, Hashable, Sendable {
         case .calendarNeedsReconnect, .info: false
         }
     }
+}
+
+/// The swim a notice is about, shown as a card in the notice and at the top of the swim's page.
+struct NoticeSwimSummary: Hashable, Sendable {
+    var poolName: String
+    var startsAt: Date
+    var endsAt: Date
+    /// nil for an invite, which doesn't say which pool record it is.
+    var poolID: UUID? = nil
+
+    init(poolName: String, startsAt: Date, endsAt: Date, poolID: UUID? = nil) {
+        self.poolName = poolName
+        self.startsAt = startsAt
+        self.endsAt = endsAt
+        self.poolID = poolID
+    }
+
+    init(_ swim: ScheduledSwim) {
+        self.init(poolName: swim.poolName, startsAt: swim.startsAt, endsAt: swim.endsAt, poolID: swim.poolID)
+    }
+
+    /// For the day and time wording the planned swims already have.
+    private var asSwim: ScheduledSwim {
+        ScheduledSwim(poolID: poolID ?? UUID(), poolName: poolName, startsAt: startsAt, endsAt: endsAt)
+    }
+
+    func dayLabel(at now: Date) -> String { asSwim.dayLabel(at: now) }
+    var timeRange: String { asSwim.timeRange }
+}
+
+/// The screens Home pushes from a notice.
+enum HomeRoute: Hashable {
+    /// One of the user's planned swims (H3).
+    case swim(UUID)
+    /// A swim the user was invited to, by the notice that carries the invite.
+    case invite(UUID)
 }
 
 /// The answers a calendar notice offers.

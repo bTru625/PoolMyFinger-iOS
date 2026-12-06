@@ -11,6 +11,8 @@ import SwiftUI
 final class MySwimsViewModel {
     /// My Swims navigation. Pushed screens cover the "Log a swim" button, which belongs to the root.
     var navigationPath = NavigationPath()
+    /// The planned swim Log a swim opens with picked. Kept until the next time it opens.
+    private(set) var pendingPlannedSwimID: UUID?
 
     private(set) var sessions: [SwimSession] = []
     /// False until the first load finishes, so the page doesn't flash its empty state.
@@ -97,6 +99,13 @@ final class MySwimsViewModel {
 
     /// Opens Log a swim (F5).
     func logSwim() {
+        logSwim(plannedSwimID: nil)
+    }
+
+    /// Opens Log a swim with this planned swim already picked (nil: nothing picked).
+    func logSwim(plannedSwimID: UUID?) {
+        pendingPlannedSwimID = plannedSwimID
+        navigationPath = NavigationPath()
         navigationPath.append(MySwimsRoute.logSwim)
     }
 

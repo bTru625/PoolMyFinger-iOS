@@ -47,10 +47,11 @@ struct ProfileView: View {
             .refreshable { await loadIfSignedIn() }
             .task(id: session.mode) { await loadIfSignedIn() }
             .sheet(isPresented: $isShowingGoalSheet) { goalSheet() }
-            .confirmationDialog("Sign out?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+            .alert("Sign out?", isPresented: $isConfirmingSignOut) {
                 Button("Sign Out", role: .destructive) {
                     Task { await signOut() }
                 }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("You can keep browsing Swim Times as a guest.")
             }

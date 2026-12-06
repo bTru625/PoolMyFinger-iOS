@@ -25,6 +25,12 @@ protocol NoticesRepository: Sendable {
     /// The user's accepted Swim Buddies, for inviting.
     func fetchBuddies() async throws -> [SwimBuddy]
     func invite(_ buddyIDs: [UUID], to swimID: UUID) async throws
+    /// A pool, for the address and map on a swim's page. nil when it isn't shown.
+    func fetchPool(_ id: UUID) async throws -> Pool?
+}
+
+extension NoticesRepository {
+    func fetchPool(_ id: UUID) async throws -> Pool? { nil }
 }
 
 struct APINoticesRepository: NoticesRepository {
@@ -81,6 +87,12 @@ struct APINoticesRepository: NoticesRepository {
         _ = try await client.send(try .sendInvites(swimID: swimID, buddyIDs: buddyIDs))
     }
 
+    func fetchPool(_ id: UUID) async throws -> Pool? {
+        guard let wireID = WireID.int(id, .pool) else { return nil }
+        let detail = try await client.send(.pool(id: wireID))
+        return CatalogMapping.pool(from: detail, calendar: .current)
+    }
+
     static func notice(from dto: NotificationDTO) -> AppNotice {
         let kind: AppNotice.Kind = switch dto.kind {
         case "calendar_event_deleted": .calendarEventDeleted
@@ -92,6 +104,15 @@ struct APINoticesRepository: NoticesRepository {
         }
         return AppNotice(id: dto.id, kind: kind, swimID: dto.swimId, message: dto.message,
                          createdAt: dto.createdAt, isRead: dto.readAt != nil, isResolved: dto.resolvedAt != nil,
-                         fromUsername: dto.data?.username)
+                         fromUsername: dto.data?.username, fromDisplayName: dto.data?.displayName,
+                         invitedSwim: invitedSwim(from: dto))
+    }
+
+    /// The swim a `swim_invite` is about, when the notice says where and when.
+    private static func invitedSwim(from dto: NotificationDTO) -> NoticeSwimSummary? {
+        guard dto.kind == "swim_invite", let data = dto.data, let pool = data.poolName,
+              let start = data.startsAt, let end = data.endsAt else { return nil }
+        return NoticeSwimSummary(poolName: pool, startsAt: start, endsAt: end,
+                                 poolID: data.poolId.map { WireID.uuid($0, .pool) })
     }
 }

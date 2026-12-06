@@ -18,6 +18,7 @@ struct HomeView: View {
     /// The one-time "Join the Swim Buddies leaderboard?" alert (first accepted buddy).
     @State private var isOfferingBuddiesBoard = false
     @Environment(\.goalSheetDestination) private var goalSheet
+    @Environment(\.logSwimDestination) private var logSwim
     @State private var isShowingGoalSheet = false
     /// The Plan a swim sheet, editing a planned swim (long press on it).
     @State private var planSwim: PlanSwimPresentation?
@@ -26,6 +27,8 @@ struct HomeView: View {
     /// A cancel waiting for confirmation (H3, H5).
     @State private var pendingCancel: PendingCancel?
     @State private var toast: PMFToastMessage?
+    /// What's pushed on Home: a swim's page, opened from a notice.
+    @State private var path: [HomeRoute] = []
     /// Home is the tab on screen. The C.Flo animation waits for it, so it isn't played unseen.
     @State private var isOnScreen = false
     /// A Swim Buddy request waiting for "Block?" to be confirmed.
@@ -96,12 +99,14 @@ struct HomeView: View {
             }
 
             NextSwimCard(swim: viewModel.nextSwim(at: now), now: now, onEdit: swimActions.edit,
-                         onInvite: swimActions.invite, onCancel: swimActions.cancel)
+                         onInvite: swimActions.invite, onCancel: swimActions.cancel,
+                         onOpen: { path.append(.swim($0.id)) })
 
             if !upcoming.isEmpty {
                 Divider().overlay(PMFColor.separator)
                 UpcomingSwimsCard(swims: upcoming, now: now, onEdit: swimActions.edit,
-                                  onInvite: swimActions.invite, onCancel: swimActions.cancel)
+                                  onInvite: swimActions.invite, onCancel: swimActions.cancel,
+                                  onOpen: { path.append(.swim($0.id)) })
             }
         }
         .pmfCard(padding: PMFSpacing.m)
@@ -114,6 +119,59 @@ struct HomeView: View {
         await viewModel.loadLeaderboards(leaderboards.visibleBoards)
         if leaderboards.shouldOfferBuddiesBoard(userID: session?.user?.id) {
             isOfferingBuddiesBoard = true
+        }
+    }
+
+    /// A swim card in a notice was tapped: the swim's page, or the invite's.
+    private func openSwim(_ notice: AppNotice) {
+        if case .swimInvite = notice.kind {
+            path.append(.invite(notice.id))
+        } else if let id = notice.swimID {
+            path.append(.swim(viewModel.plannedSwim(id)?.id ?? id))
+        }
+    }
+
+    /// The swim's page (H3), or a note when the swim has gone.
+    @ViewBuilder
+    private func destination(_ route: HomeRoute) -> some View {
+        switch route {
+        case .swim(let id):
+            if let swim = viewModel.plannedSwim(id) {
+                SwimDetailView(
+                    summary: NoticeSwimSummary(swim), swim: swim,
+                    actions: PlannedSwimActions(edit: swimActions.edit, invite: swimActions.invite, cancel: swimActions.cancel),
+                    loadPool: { await viewModel.pool(for: $0) },
+                    loadBuddies: { await viewModel.buddiesToInvite() },
+                    sendInvite: { buddy in
+                        let sent = await viewModel.invite([buddy.id], to: swim)
+                        showResult(sent ? "Invite sent" : nil)
+                        return sent
+                    },
+                    isLogged: viewModel.hasLogged(swim),
+                    onLogSwim: {
+                        logSwim(plannedSwimID: swim.id)
+                        path.removeAll()
+                    }
+                )
+            } else {
+                SwimUnavailableView()
+            }
+        case .invite(let noticeID):
+            if let notice = viewModel.notice(noticeID), notice.asksQuestion, let invited = notice.invitedSwim {
+                SwimDetailView(
+                    summary: invited, invitedBy: notice.fromText,
+                    onAnswerInvite: { answer in
+                        Task {
+                            let worked = await viewModel.answer(notice, with: answer)
+                            showResult(answer == .accept ? "Swim added to your plan" : nil)
+                            if worked, !path.isEmpty { path.removeLast() }
+                        }
+                    },
+                    loadPool: { await viewModel.pool(for: $0) }
+                )
+            } else {
+                SwimUnavailableView()
+            }
         }
     }
 
@@ -136,7 +194,7 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             // Re-evaluates each minute so "today" in the Month grid rolls over at midnight.
             TimelineView(.everyMinute) { context in
                 ScrollView {
@@ -165,6 +223,8 @@ struct HomeView: View {
                         if !viewModel.notices.isEmpty {
                             NoticesCard(
                                 notices: viewModel.notices,
+                                swimSummary: { viewModel.swimSummary(for: $0) },
+                                onOpenSwim: openSwim,
                                 onInvite: { notice, answer in
                                     Task {
                                         await viewModel.answer(notice, with: answer)
@@ -194,6 +254,7 @@ struct HomeView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
+            .navigationDestination(for: HomeRoute.self) { destination($0) }
         }
         .planSwimSheet(item: $planSwim) {
             Task { await viewModel.load() }
@@ -210,24 +271,24 @@ struct HomeView: View {
                 errorMessage: viewModel.actionError
             )
         }
-        .confirmationDialog(
+        .alert(
             pendingCancel?.scope == .future ? "Cancel this swim and every later one in the repeat?" : "Cancel this swim?",
             isPresented: Binding(get: { pendingCancel != nil }, set: { if !$0 { pendingCancel = nil } }),
-            titleVisibility: .visible,
             presenting: pendingCancel
         ) { pending in
             Button(pending.scope == .future ? "Cancel swims" : "Cancel swim", role: .destructive) {
                 Task {
                     await viewModel.cancel(pending.swim, scope: pending.scope)
                     showResult(pending.scope == .future ? "Swims cancelled" : "Swim cancelled")
+                    // Back from the cancelled swim's page.
+                    if viewModel.actionError == nil, !path.isEmpty { path.removeLast() }
                 }
             }
             Button("Keep", role: .cancel) {}
         }
-        .confirmationDialog(
+        .alert(
             requestToBlock.flatMap(\.fromUsername).map { "Block @\($0)?" } ?? "Block this person?",
             isPresented: Binding(get: { requestToBlock != nil }, set: { if !$0 { requestToBlock = nil } }),
-            titleVisibility: .visible,
             presenting: requestToBlock
         ) { notice in
             Button("Block", role: .destructive) {
@@ -238,7 +299,7 @@ struct HomeView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("They won't be able to send you requests, and they won't be told.")
+            Text("Are you sure? They won't be able to send you requests, and they won't be told.")
         }
         .pmfToast($toast)
         .onAppear { isOnScreen = true }

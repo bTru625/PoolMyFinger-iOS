@@ -102,6 +102,11 @@ struct RootView: View {
         // importing the HealthKit feature.
         .environment(\.appleHealthDestination, appleHealthDestination)
         .environment(appleHealth)
+        // A past swim's page on Home opens Log a swim with that swim picked.
+        .environment(\.logSwimDestination, LogSwimDestination { plannedSwimID in
+            mySwimsViewModel.logSwim(plannedSwimID: plannedSwimID)
+            selection = .mySwims
+        })
         // Home's Next swim card opens its pool through this, without importing Schedule.
         .environment(\.poolDetailDestination, PoolDetailDestination { poolID in
             AnyView(PoolDetailByIDView(poolID: poolID))

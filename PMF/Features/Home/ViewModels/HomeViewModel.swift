@@ -115,7 +115,11 @@ final class HomeViewModel {
         dashboard = (try? await repository.fetchDashboard()) ?? .empty
         updateCFloChange()
         if let fetched = try? await noticesRepository.fetchNotices() {
-            notices = fetched
+            // An invite to a swim that is over can't be answered; the backend removes these too.
+            notices = fetched.filter { notice in
+                guard notice.asksQuestion, let swim = notice.invitedSwim else { return true }
+                return swim.endsAt > Date.now
+            }
         }
         #if DEBUG
         notices += sampleNotices
@@ -165,6 +169,40 @@ final class HomeViewModel {
             }
             try await self.noticesRepository.markRead([notice.id])
         }
+    }
+
+    /// One of the user's planned swims by id. A joined swim is found by any of its parts.
+    func plannedSwim(_ id: UUID) -> ScheduledSwim? {
+        let swims = ScheduledSwim.mergingJoins(dashboard.scheduledSwims)
+        if let swim = swims.first(where: { $0.id == id }) { return swim }
+        guard let part = dashboard.scheduledSwims.first(where: { $0.id == id }), let joinID = part.joinID else { return nil }
+        return swims.first { $0.joinID == joinID }
+    }
+
+    /// The swim was already logged (its log links to it). A joined swim counts when any part was.
+    func hasLogged(_ swim: ScheduledSwim) -> Bool {
+        var ids: Set<UUID> = [swim.id]
+        if let joinID = swim.joinID {
+            ids.formUnion(dashboard.scheduledSwims.filter { $0.joinID == joinID }.map(\.id))
+        }
+        return !ids.isDisjoint(with: dashboard.loggedPlannedSwimIDs)
+    }
+
+    /// The pool behind a swim, for its address and map. nil when it can't be loaded.
+    func pool(for id: UUID) async -> Pool? {
+        try? await noticesRepository.fetchPool(id)
+    }
+
+    func notice(_ id: UUID) -> AppNotice? {
+        notices.first { $0.id == id }
+    }
+
+    /// The swim a notice is about, for its card: the invite's swim, or the user's own planned swim
+    /// the notice points at. nil when there is none (or it is no longer planned).
+    func swimSummary(for notice: AppNotice) -> NoticeSwimSummary? {
+        if let invited = notice.invitedSwim { return invited }
+        guard let id = notice.swimID, let swim = plannedSwim(id) else { return nil }
+        return NoticeSwimSummary(swim)
     }
 
     func cancel(_ swim: ScheduledSwim, scope: PlannedSwimDeleteScope) async {
@@ -414,22 +452,34 @@ final class HomeViewModel {
 extension HomeViewModel {
     /// Made-up notices Profile > Feature Tester can add to the Notifications card, one of each
     /// kind that isn't about Google Calendar. Answering one only clears it here.
-    static let sampleNoticeIDs: [UUID] = (1...4).map { UUID(uuidString: "00000000-0000-4000-8000-0000000d000\($0)")! }
+    static let sampleNoticeIDs: [UUID] = (1...5).map { UUID(uuidString: "00000000-0000-4000-8000-0000000d000\($0)")! }
 
     var sampleNotices: [AppNotice] {
         guard DebugSettings.shared.showsSampleNotices else { return [] }
         let ids = Self.sampleNoticeIDs
+        let calendar = Calendar.current
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: .now) ?? .now
+        let invitedStart = calendar.date(bySettingHour: 17, minute: 0, second: 0, of: tomorrow) ?? tomorrow
+        // The user's own next planned swim, for the notices that point at one.
+        let ownSwimID = plannedSwims(at: .now).first?.id
         let all = [
             AppNotice(id: ids[0], kind: .swimInvite(inviteID: ids[0]), swimID: nil,
                       message: "Test Ana invited you to swim at Piscine Test Ville-Marie tomorrow at 5:00 pm.",
-                      createdAt: .now, isRead: false, isResolved: false, fromUsername: "test_ana"),
+                      createdAt: .now, isRead: false, isResolved: false, fromUsername: "test_ana",
+                      fromDisplayName: "Test Ana",
+                      invitedSwim: NoticeSwimSummary(
+                          poolName: "Piscine Test Ville-Marie",
+                          startsAt: invitedStart, endsAt: invitedStart.addingTimeInterval(5_400))),
             AppNotice(id: ids[1], kind: .buddyRequest(buddyID: ids[1]), swimID: nil,
                       message: "Test Ben wants to be your Swim Buddy.",
                       createdAt: .now, isRead: false, isResolved: false, fromUsername: "test_ben"),
-            AppNotice(id: ids[2], kind: .info, swimID: nil, message: "Test Chloé can't make it anymore.",
+            AppNotice(id: ids[2], kind: .info, swimID: ownSwimID, message: "Test Chloé can't make it anymore.",
                       createdAt: .now, isRead: false, isResolved: true),
-            AppNotice(id: ids[3], kind: .info, swimID: nil,
+            AppNotice(id: ids[3], kind: .info, swimID: ownSwimID,
                       message: "Your swim on Friday is shorter: the 2:10 pm session doesn't run.",
+                      createdAt: .now, isRead: false, isResolved: true),
+            AppNotice(id: ids[4], kind: .info, swimID: ownSwimID,
+                      message: "The City cancelled your swim.",
                       createdAt: .now, isRead: false, isResolved: true),
         ]
         return all.filter { !clearedSamples.contains($0.id) }

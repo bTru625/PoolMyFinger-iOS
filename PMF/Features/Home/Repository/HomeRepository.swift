@@ -44,6 +44,7 @@ struct APIHomeRepository: HomeRepository {
             weeklyGoal: goal,
             cfloHistory: cflo,
             swims: sessions.map(\.startedAt),
+            loggedPlannedSwimIDs: Set(sessions.compactMap(\.scheduledSwimID)),
             scheduledSwims: planned,
             firstName: profile.firstName,
             weekProgress: progress,

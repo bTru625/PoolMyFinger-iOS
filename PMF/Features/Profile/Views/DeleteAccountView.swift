@@ -28,10 +28,11 @@ struct DeleteAccountView: View {
         .navigationTitle("Delete Account")
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
-        .confirmationDialog("Delete your account?", isPresented: $isConfirming, titleVisibility: .visible) {
+        .alert("Delete your account?", isPresented: $isConfirming) {
             Button("Delete Account", role: .destructive) {
                 Task { await deleteAccount() }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Your account and data will be deleted right away. This can't be undone.")
         }

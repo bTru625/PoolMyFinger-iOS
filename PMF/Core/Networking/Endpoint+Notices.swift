@@ -61,6 +61,11 @@ nonisolated struct NotificationDataDTO: Decodable, Sendable, Equatable {
     var buddyId: UUID?
     var username: String?
     var displayName: String?
+    /// A `swim_invite`'s swim.
+    var poolId: Int?
+    var poolName: String?
+    var startsAt: Date?
+    var endsAt: Date?
 }
 
 nonisolated struct NotificationsReadBody: Encodable, Sendable {

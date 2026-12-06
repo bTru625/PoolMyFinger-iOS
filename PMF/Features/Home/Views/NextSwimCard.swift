@@ -17,6 +17,8 @@ struct NextSwimCard: View {
     var onInvite: ((ScheduledSwim) -> Void)? = nil
     /// Cancels the swim, after asking (H3, H5). nil hides it.
     var onCancel: ((ScheduledSwim, PlannedSwimDeleteScope) -> Void)? = nil
+    /// Opens the swim's page (tap anywhere on the card except the pool link). nil does nothing.
+    var onOpen: ((ScheduledSwim) -> Void)? = nil
 
     @Environment(\.poolDetailDestination) private var poolDetailDestination
 
@@ -58,6 +60,11 @@ struct NextSwimCard: View {
         .padding(PMFSpacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(fill)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if let swim { onOpen?(swim) }
+        }
+        .accessibilityAddTraits(swim == nil || onOpen == nil ? [] : .isButton)
         .contextMenu {
             if let swim {
                 PlannedSwimMenuItems(swim: swim, actions: PlannedSwimActions(edit: onEdit, invite: onInvite, cancel: onCancel))

@@ -3,15 +3,21 @@
 //  PMF
 //
 //  Home's Notifications card, at the bottom of Home (CLAUDE.md section 7.4). Swim invites
-//  (Accept, Decline) and Swim Buddy requests (Accept, Decline, Block) are notices like the
+//  (Accept, Decline) and Swim Buddy requests (Accept, Decline and a red Block icon that asks first) are notices like the
 //  others (2026-12-05). Calendar notices ask what to do about an event the user deleted or moved
 //  in Google Calendar; the rest are information, cleared with OK. Hidden when empty.
+//  Each notice is its own card inside this one, and a notice about a swim shows that swim as a
+//  card that opens the swim's page (2026-12-05).
 //
 
 import SwiftUI
 
 struct NoticesCard: View {
     let notices: [AppNotice]
+    /// The swim a notice is about, for the card inside it. nil shows none.
+    var swimSummary: (AppNotice) -> NoticeSwimSummary? = { _ in nil }
+    /// A swim card was tapped.
+    var onOpenSwim: (AppNotice) -> Void = { _ in }
     let onInvite: (AppNotice, InviteAnswer) -> Void
     let onBuddyRequest: (AppNotice, BuddyRequestAnswer) -> Void
     let onAnswer: (AppNotice, CalendarNoticeAnswer) -> Void
@@ -25,9 +31,6 @@ struct NoticesCard: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(notices) { notice in
                 noticeRow(notice)
-                if notice.id != notices.last?.id {
-                    Divider().overlay(PMFColor.separator)
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,6 +43,9 @@ struct NoticesCard: View {
                 .font(PMFFont.body)
                 .foregroundStyle(PMFColor.text)
                 .fixedSize(horizontal: false, vertical: true)
+            if let summary = swimSummary(notice) {
+                swimCard(summary) { onOpenSwim(notice) }
+            }
             if notice.asksQuestion {
                 switch notice.kind {
                 case .calendarEventDeleted:
@@ -67,9 +73,13 @@ struct NoticesCard: View {
                             .buttonStyle(.pmfPrimary)
                         Button("Decline") { onBuddyRequest(notice, .decline) }
                             .buttonStyle(.pmfSecondary)
+                        // Home asks "Block?" before sending it.
+                        Button { onBuddyRequest(notice, .block) } label: {
+                            Image(systemName: "nosign")
+                        }
+                        .buttonStyle(.pmfDestructiveIcon)
+                        .accessibilityLabel("Block")
                     }
-                    Button("Block", role: .destructive) { onBuddyRequest(notice, .block) }
-                        .font(PMFFont.chip)
                 case .calendarNeedsReconnect, .info:
                     EmptyView()
                 }
@@ -78,6 +88,42 @@ struct NoticesCard: View {
                     .buttonStyle(.pmfSecondary)
             }
         }
+        .padding(PMFSpacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PMFColor.background, in: RoundedRectangle(cornerRadius: PMFRadius.button, style: .continuous))
+    }
+
+    /// The swim as a card: date tile, day and time, pool. Opens the swim's page.
+    private func swimCard(_ summary: NoticeSwimSummary, open: @escaping () -> Void) -> some View {
+        Button(action: open) {
+            HStack(spacing: PMFSpacing.m) {
+                SwimDateTile(date: summary.startsAt)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(summary.dayLabel(at: .now)) · \(summary.timeRange)")
+                        .font(PMFFont.secondary.weight(.semibold))
+                        .foregroundStyle(PMFColor.text)
+                    Label(summary.poolName, systemImage: "mappin.and.ellipse")
+                        .font(.caption)
+                        .foregroundStyle(PMFColor.textSecondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(PMFColor.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(PMFSpacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(PMFColor.surface, in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous)
+                    .strokeBorder(PMFColor.separator, lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the swim")
     }
 }
 

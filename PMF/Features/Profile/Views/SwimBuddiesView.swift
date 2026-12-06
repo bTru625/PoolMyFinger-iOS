@@ -63,29 +63,29 @@ struct SwimBuddiesView: View {
         .task {
             if !viewModel.hasLoaded { await viewModel.load() }
         }
-        .confirmationDialog(
+        .alert(
             buddyToRemove.map { "Remove @\($0.username)?" } ?? "",
             isPresented: isPresented($buddyToRemove),
-            titleVisibility: .visible,
             presenting: buddyToRemove
         ) { buddy in
             Button("Remove", role: .destructive) {
                 Task { await viewModel.remove(buddy) }
             }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("Swims you already share stay in your plan, without the \"swimming with\" label.")
         }
-        .confirmationDialog(
+        .alert(
             requestToBlock.map { "Block @\($0.username)?" } ?? "",
             isPresented: isPresented($requestToBlock),
-            titleVisibility: .visible,
             presenting: requestToBlock
         ) { request in
             Button("Block", role: .destructive) {
                 Task { await viewModel.block(request) }
             }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("They won't be able to send you requests, and they won't be told.")
+            Text("Are you sure? They won't be able to send you requests, and they won't be told.")
         }
         .alert(
             "Something went wrong",
