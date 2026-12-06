@@ -33,8 +33,8 @@ struct NoticesCard: View {
                 noticeRow(notice)
             }
         }
+        // The parent has no background of its own: each notice is its own card on the page.
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pmfCard(padding: PMFSpacing.m)
     }
 
     private func noticeRow(_ notice: AppNotice) -> some View {
@@ -90,7 +90,7 @@ struct NoticesCard: View {
         }
         .padding(PMFSpacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PMFColor.background, in: RoundedRectangle(cornerRadius: PMFRadius.button, style: .continuous))
+        .background(PMFColor.surface, in: RoundedRectangle(cornerRadius: PMFRadius.card, style: .continuous))
     }
 
     /// The swim as a card: date tile, day and time, pool. Opens the swim's page.
@@ -115,7 +115,7 @@ struct NoticesCard: View {
             }
             .padding(PMFSpacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(PMFColor.surface, in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
+            .background(PMFColor.background, in: RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: PMFRadius.chip, style: .continuous)
                     .strokeBorder(PMFColor.separator, lineWidth: 1)

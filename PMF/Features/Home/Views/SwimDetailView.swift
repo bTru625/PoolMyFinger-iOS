@@ -64,8 +64,8 @@ struct SwimDetailView: View {
             }
             .padding(PMFSpacing.l)
         }
-        .navigationTitle("Swim")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(isOver ? "Past Swim" : "Upcoming Swim")
+        .navigationBarTitleDisplayMode(.large)
         .pmfScreenBackground()
         .task {
             if let poolID = summary.poolID { pool = await loadPool(poolID) }
@@ -122,6 +122,8 @@ struct SwimDetailView: View {
             Spacer(minLength: 0)
         }
         .minimumScaleFactor(0.8)
+        // The same inset as the pool card under it, but no fill and no border.
+        .padding(PMFSpacing.m)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -145,18 +147,19 @@ struct SwimDetailView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(summary.poolName)
                 .font(PMFFont.body.weight(.semibold))
-                .foregroundStyle(summary.poolID == nil ? PMFColor.text : PMFColor.primary)
+                .foregroundStyle(PMFColor.onPrimary)
                 .multilineTextAlignment(.leading)
             if let address = pool?.address {
                 Text(address)
                     .font(.caption)
-                    .foregroundStyle(PMFColor.textSecondary)
+                    .foregroundStyle(PMFColor.onPrimary)
                     .multilineTextAlignment(.leading)
             }
         }
         .minimumScaleFactor(0.8)
+        .padding(PMFSpacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pmfCard(padding: PMFSpacing.m)
+        .background(PMFColor.primary, in: RoundedRectangle(cornerRadius: PMFRadius.card, style: .continuous))
     }
 
     /// A map of the pool. Pressing it opens Apple Maps directions.
@@ -279,6 +282,10 @@ struct SwimDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .pmfCard(padding: PMFSpacing.l)
+        .overlay(
+            RoundedRectangle(cornerRadius: PMFRadius.card, style: .continuous)
+                .strokeBorder(PMFColor.primary, lineWidth: 2)
+        )
         .alert(
             buddyToInvite.map { "Invite \($0.shownName) to this swim?" } ?? "",
             isPresented: Binding(get: { buddyToInvite != nil }, set: { if !$0 { buddyToInvite = nil } }),

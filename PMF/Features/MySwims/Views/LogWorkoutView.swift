@@ -48,7 +48,7 @@ struct LogWorkoutView: View {
         .scrollContentBackground(.hidden)
         .pmfScreenBackground()
         .navigationTitle("Log Workout")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save Log") {

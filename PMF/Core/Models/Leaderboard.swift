@@ -22,6 +22,14 @@ nonisolated enum LeaderboardBoard: String, CaseIterable, Identifiable, Hashable,
         case .public: "Public"
         }
     }
+
+    /// The name on Home's leaderboard card.
+    var cardTitle: String {
+        switch self {
+        case .buddies: "Swim Buddy Leaderboard"
+        case .public: "Public Leaderboard"
+        }
+    }
 }
 
 nonisolated struct LeaderboardEntry: Identifiable, Hashable, Sendable {

@@ -38,12 +38,10 @@ struct SwimProgressView: View {
     var body: some View {
         let periods = isWeeks ? viewModel.weeklyTotals(through: now) : viewModel.monthlyTotals(through: now)
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Picker("Period", selection: $viewModel.progressPeriod) {
-                ForEach(ProgressPeriod.allCases) { period in
-                    Text(period.title).tag(period)
-                }
-            }
-            .pickerStyle(.segmented)
+            PMFAccentSegmented(
+                title: "Period", options: ProgressPeriod.allCases, label: \.title,
+                selection: $viewModel.progressPeriod
+            )
 
             if !periods.isEmpty {
                 ZStack {

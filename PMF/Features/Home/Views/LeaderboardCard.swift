@@ -39,7 +39,7 @@ struct LeaderboardCard: View {
                 .background(PMFColor.tint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: PMFSpacing.xs) {
-                Text(line.board.title)
+                Text(line.board.cardTitle)
                     .pmfEyebrow()
                 Text(line.headline)
                     .font(PMFFont.body.weight(.semibold))

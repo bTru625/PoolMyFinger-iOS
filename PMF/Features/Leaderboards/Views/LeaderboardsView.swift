@@ -26,17 +26,11 @@ struct LeaderboardsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                if visibleBoards.count > 1 {
-                    Picker("Leaderboard", selection: $viewModel.selected) {
-                        ForEach(visibleBoards) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                }
+                header
                 content
             }
             .padding(PMFSpacing.l)
         }
-        .navigationTitle("This Week")
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
         .refreshable { await viewModel.load() }
@@ -44,6 +38,28 @@ struct LeaderboardsView: View {
             viewModel.keepSelection(within: visibleBoards)
             await viewModel.load()
         }
+    }
+
+    /// The page title under the back button, then the board's name, or a toggle between the two
+    /// boards when the user can see both.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: PMFSpacing.s) {
+            Text("Weekly Leaderboard")
+                .font(PMFFont.screenTitle)
+                .foregroundStyle(PMFColor.text)
+                .accessibilityAddTraits(.isHeader)
+            if visibleBoards.count > 1 {
+                Picker("Leaderboard", selection: $viewModel.selected) {
+                    ForEach(visibleBoards) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            } else if let board = visibleBoards.first {
+                Text(board.title)
+                    .font(PMFFont.body)
+                    .foregroundStyle(PMFColor.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder

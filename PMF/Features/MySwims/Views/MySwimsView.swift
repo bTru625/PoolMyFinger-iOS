@@ -5,10 +5,11 @@
 
 import SwiftUI
 
-/// My Swims tab (F1, signed in only): no page title. From the top: the accomplishments card,
-/// the graphs card (time and distance by week and by month; hidden until something is logged),
-/// then the past swims one week at a time (arrows or swipe between weeks). Tapping one opens its details in a bottom sheet
-/// (edit and delete from its ⋯ menu). "Log a swim" is in the tab bar's bottom accessory (RootView).
+/// My Swims tab (F1, signed in only): no page title. From the top: the past swims one week at a
+/// time (arrows or swipe between weeks; tapping one opens its details in a bottom sheet, with
+/// edit and delete in its ⋯ menu), the accent "Connect Apple Health" card (until connected), the
+/// graphs card (time and distance by week and by month; hidden until something is logged), and
+/// the accomplishments card last. "Log a swim" is in the tab bar's bottom accessory (RootView).
 struct MySwimsView: View {
     @Bindable var viewModel: MySwimsViewModel
     /// Start of the week the Past swims list shows; nil means the newest week.
@@ -24,14 +25,14 @@ struct MySwimsView: View {
             ScrollView {
                 let now = Date()
                 VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                    SwimAccomplishmentsCard(accomplishments: viewModel.accomplishments())
-                    if viewModel.hasSwims {
-                        SwimProgressView(viewModel: viewModel, now: now)
-                    }
                     pastSwims
                     if appleHealth?.isConnected == false {
                         connectHealthCard
                     }
+                    if viewModel.hasSwims {
+                        SwimProgressView(viewModel: viewModel, now: now)
+                    }
+                    SwimAccomplishmentsCard(accomplishments: viewModel.accomplishments())
                 }
                 .padding(PMFSpacing.l)
             }
@@ -81,19 +82,20 @@ struct MySwimsView: View {
         } label: {
             HStack(spacing: PMFSpacing.m) {
                 Image(systemName: "heart.fill")
-                    .foregroundStyle(PMFColor.primary)
+                    .foregroundStyle(PMFColor.onHighlight)
                     .accessibilityHidden(true)
                 Text("Connect Apple Health")
                     .font(PMFFont.body.weight(.semibold))
-                    .foregroundStyle(PMFColor.text)
+                    .foregroundStyle(PMFColor.onHighlight)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(PMFColor.textSecondary)
+                    .foregroundStyle(PMFColor.onHighlight)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .pmfCard(padding: PMFSpacing.l)
+            .padding(PMFSpacing.l)
+            .background(PMFColor.accent, in: RoundedRectangle(cornerRadius: PMFRadius.card, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

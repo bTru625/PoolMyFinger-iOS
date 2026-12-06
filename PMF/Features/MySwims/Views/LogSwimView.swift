@@ -57,7 +57,7 @@ struct LogSwimView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(viewModel.isEditing ? "Edit swim" : "Log a swim")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .pmfScreenBackground()
         .toolbar {
             if let onCancel {
