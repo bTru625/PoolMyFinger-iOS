@@ -45,18 +45,14 @@ struct GoogleCalendarSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
         .task { await viewModel.load() }
-        .confirmationDialog(
-            "Stop adding swims to Google Calendar?",
-            isPresented: $viewModel.isConfirmingStop,
-            titleVisibility: .visible
-        ) {
-            Button("Stop and keep the Flowt calendar") {
-                Task { await viewModel.stop(removeCalendar: false) }
-            }
-            Button("Stop and delete the Flowt calendar", role: .destructive) {
-                Task { await viewModel.stop(removeCalendar: true) }
-            }
-            Button("Cancel", role: .cancel) {}
+        .sheet(isPresented: $viewModel.isConfirmingStop) {
+            StopAddingSwimsSheet(
+                onStop: { removeCalendar in
+                    Task { await viewModel.stop(removeCalendar: removeCalendar) }
+                }
+            )
+            .presentationDetents([.height(340)])
+            .presentationDragIndicator(.visible)
         }
     }
 
@@ -120,5 +116,45 @@ struct GoogleCalendarSettingsView: View {
         GoogleCalendarSettingsView(viewModel: GoogleCalendarSettingsViewModel(
             service: APICalendarService(client: .fixtures(.empty))
         ))
+    }
+}
+
+/// The bottom sheet that asks what to do with the Flowt calendar when the user stops adding
+/// swims to Google Calendar.
+private struct StopAddingSwimsSheet: View {
+    /// `true` also deletes the Flowt calendar in Google.
+    let onStop: (Bool) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PMFSpacing.l) {
+            Text("Stop adding swims to Google Calendar?")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(PMFColor.text)
+                .padding(.top, PMFSpacing.xl)
+            VStack(spacing: PMFSpacing.s) {
+                Button {
+                    dismiss()
+                    onStop(false)
+                } label: {
+                    Text("Stop and keep the Flowt calendar")
+                }
+                .buttonStyle(.pmfPrimary)
+                Button {
+                    dismiss()
+                    onStop(true)
+                } label: {
+                    Text("Stop and delete the Flowt calendar")
+                        .foregroundStyle(Color(uiColor: .systemRed))
+                }
+                .buttonStyle(.pmfSecondary)
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.pmfSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, PMFSpacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pmfScreenBackground()
     }
 }

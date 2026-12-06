@@ -10,13 +10,16 @@ import SwiftUI
 /// Swim Times tab. Open to guests.
 struct ScheduleListView: View {
     @Bindable var viewModel: ScheduleViewModel
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(AppSession.self) private var session
     @State private var showAboutData = false
     /// The Plan a swim sheet, from the toolbar (nothing chosen) or a pressed slot (preset).
     @State private var planSwim: PlanSwimPresentation?
     @FocusState private var isSearchFocused: Bool
-    // Opens at the half-height stop; "More filters" expands it.
-    @State private var filterDetent: PresentationDetent = ScheduleFilterSheet.miniDetent
+    /// Swim Times is the tab on screen (not Home, not a pushed pool): a shake only counts here.
+    @State private var isOnScreen = false
+    /// "Clear Search?", asked after a shake while there is search text.
+    @State private var isConfirmingClearSearch = false
 
     var body: some View {
         NavigationStack(path: $viewModel.navigationPath) {
@@ -64,19 +67,22 @@ struct ScheduleListView: View {
                 }
             }
             .sheet(isPresented: $viewModel.isFilterSheetPresented) {
-                ScheduleFilterSheet(viewModel: viewModel, detent: $filterDetent)
-                    // At full size only the full stop is offered, so swiping down closes the sheet instead
-                    // of stopping at half height.
-                    .presentationDetents(
-                        filterDetent == .large ? [.large] : [ScheduleFilterSheet.miniDetent, .large],
-                        selection: $filterDetent
-                    )
-                    // Previously both stops were always offered:
-                    // .presentationDetents([ScheduleFilterSheet.miniDetent, .large], selection: $filterDetent)
+                ScheduleFilterSheet(viewModel: viewModel)
+                    .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
-                    .presentationBackgroundInteraction(.enabled(upThrough: ScheduleFilterSheet.miniDetent))
             }
             .sheet(isPresented: $showAboutData) { AboutDataSheet() }
+            .onAppear { isOnScreen = true }
+            .onDisappear { isOnScreen = false }
+            // Shaking the phone with text in the search bar offers to clear it.
+            .onShake {
+                guard isOnScreen, viewModel.navigationPath.isEmpty, !viewModel.searchText.isEmpty else { return }
+                isConfirmingClearSearch = true
+            }
+            .alert("Clear Search?", isPresented: $isConfirmingClearSearch) {
+                Button("Yes") { viewModel.searchText = "" }
+                Button("No", role: .cancel) {}
+            }
             .planSwimSheet(item: $planSwim)
             .navigationDestination(for: Pool.self) { pool in
                 // Pool detail highlights the times that match the filter it was opened with.
@@ -90,6 +96,15 @@ struct ScheduleListView: View {
             }
         }
         .task { await viewModel.load() }
+        // Checks for newer schedules (304 when unchanged) when the app comes back and when the
+        // date changes, so "today" is never yesterday (contract: catalog caching, 2026-12-05).
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await viewModel.load() } }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            Task { await viewModel.load() }
+        }
+        .pmfToast($viewModel.toast)
         // Looks the "near a postal code" location up whenever that code changes.
         .task(id: viewModel.filter.nearPostalCode) { await viewModel.updateNearLocation() }
     }
@@ -175,8 +190,10 @@ struct ScheduleListView: View {
                     }
                     .accessibilityLabel("Clear search")
                 }
+                ScheduleFilterButton(viewModel: viewModel)
             }
-            .padding(.horizontal, PMFSpacing.l)
+            .padding(.leading, PMFSpacing.l)
+            .padding(.trailing, PMFSpacing.s)
             .frame(minHeight: 44)
             .glassEffect(.regular, in: .capsule)
         }

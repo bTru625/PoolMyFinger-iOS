@@ -71,7 +71,8 @@ struct APIPlannerRepository: PlannerRepository {
     var calendar: Calendar = .current
 
     func fetchPools() async throws -> [Pool] {
-        CatalogMapping.pools(from: try await client.send(.pools()), now: .now, calendar: calendar)
+        // The saved schedules when offline (ResponseCache), shared with Swim Times.
+        CatalogMapping.pools(from: try await client.sendCached(.pools()).value, now: .now, calendar: calendar)
     }
 
     func fetchPoolVisits() async throws -> [PoolVisit] {

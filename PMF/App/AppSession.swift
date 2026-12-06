@@ -49,6 +49,8 @@ final class AppSession {
 
     /// Where the id of the account that still has to finish onboarding is kept.
     static let pendingOnboardingKey = "pendingOnboardingUserID"
+    /// Set once the first-launch welcome (A1) has shown. RootView reads it with @AppStorage.
+    static let hasSeenWelcomeKey = "hasSeenWelcome"
 
     /// The app starts in `.restoring`; previews pick the mode they show.
     init(mode: Mode = .signedIn, defaults: UserDefaults = .standard) {

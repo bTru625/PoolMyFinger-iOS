@@ -43,15 +43,21 @@ struct ScheduleSearchAccessory: View {
             .accessibilityLabel("Search")
             .accessibilityValue(viewModel.searchText)
             .accessibilityHint("Searches pools, addresses and boroughs")
-            filterButton
+            ScheduleFilterButton(viewModel: viewModel)
         }
     }
+}
 
-    private var filterButton: some View {
-        Button {
-            viewModel.isFilterSheetPresented = true
-        } label: {
-            Image(systemName: "line.3.horizontal.decrease")
+/// The filter button with its count badge. It sits in the search bar in both forms: the
+/// accessory and the field above the keyboard, so it never disappears while typing.
+struct ScheduleFilterButton: View {
+    @Bindable var viewModel: ScheduleViewModel
+
+    @State private var clearedCount = 0
+
+    var body: some View {
+        // Not a Button, so a long press can clear the filters while a tap still opens the sheet.
+        Image(systemName: "line.3.horizontal.decrease")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(PMFColor.primary)
                 .frame(width: 36, height: 36)
@@ -64,7 +70,21 @@ struct ScheduleSearchAccessory: View {
                             .background(PMFColor.primary, in: Circle())
                     }
                 }
-        }
+            .contentShape(Rectangle())
+            .onTapGesture { viewModel.isFilterSheetPresented = true }
+            .onLongPressGesture {
+                guard viewModel.activeFilterCount > 0 else { return }
+                viewModel.clearAllFilters()
+                clearedCount += 1
+            }
+            .sensoryFeedback(.success, trigger: clearedCount)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { viewModel.isFilterSheetPresented = true }
+            .accessibilityAction(named: "Clear filters") {
+                guard viewModel.activeFilterCount > 0 else { return }
+                viewModel.clearAllFilters()
+            }
         .accessibilityLabel("Filters")
         .accessibilityValue(viewModel.activeFilterCount == 0 ? "None active" : "\(viewModel.activeFilterCount) active")
         .accessibilityHint("Opens the filter sheet")

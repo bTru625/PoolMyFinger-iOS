@@ -13,7 +13,12 @@ struct HomeView: View {
     @State private var viewModel: HomeViewModel
     /// The shared goal; nil in previews that don't set one (they use the sample dashboard's goal).
     @Environment(GoalStore.self) private var goals: GoalStore?
+    @Environment(LeaderboardSettings.self) private var leaderboards: LeaderboardSettings?
+    @Environment(AppSession.self) private var session: AppSession?
+    /// The one-time "Join the Swim Buddies leaderboard?" alert (first accepted buddy).
+    @State private var isOfferingBuddiesBoard = false
     @Environment(\.goalSheetDestination) private var goalSheet
+    @Environment(\.logSwimDestination) private var logSwim
     @State private var isShowingGoalSheet = false
     /// The Plan a swim sheet, editing a planned swim (long press on it).
     @State private var planSwim: PlanSwimPresentation?
@@ -22,6 +27,12 @@ struct HomeView: View {
     /// A cancel waiting for confirmation (H3, H5).
     @State private var pendingCancel: PendingCancel?
     @State private var toast: PMFToastMessage?
+    /// What's pushed on Home: a swim's page, opened from a notice.
+    @State private var path: [HomeRoute] = []
+    /// Home is the tab on screen. The C.Flo animation waits for it, so it isn't played unseen.
+    @State private var isOnScreen = false
+    /// A Swim Buddy request waiting for "Block?" to be confirmed.
+    @State private var requestToBlock: AppNotice?
 
     private struct PendingCancel: Identifiable {
         let swim: ScheduledSwim
@@ -49,7 +60,7 @@ struct HomeView: View {
     /// the C.Flo phrase in the space under it. It's as tall as the goal ring beside it.
     private var cfloColumn: some View {
         VStack(spacing: PMFSpacing.xs) {
-            CFloCard(score: viewModel.cflo)
+            CFloCard(score: viewModel.cflo, change: isOnScreen ? viewModel.cfloChange : nil, onChangeFinished: viewModel.finishCFloChange)
             if viewModel.phrase.isEmpty {
                 Spacer(minLength: 0)
             } else {
@@ -88,32 +99,90 @@ struct HomeView: View {
             }
 
             NextSwimCard(swim: viewModel.nextSwim(at: now), now: now, onEdit: swimActions.edit,
-                         onInvite: swimActions.invite, onCancel: swimActions.cancel)
+                         onInvite: swimActions.invite, onCancel: swimActions.cancel,
+                         onOpen: { path.append(.swim($0.id)) })
 
             if !upcoming.isEmpty {
                 Divider().overlay(PMFColor.separator)
                 UpcomingSwimsCard(swims: upcoming, now: now, onEdit: swimActions.edit,
-                                  onInvite: swimActions.invite, onCancel: swimActions.cancel)
+                                  onInvite: swimActions.invite, onCancel: swimActions.cancel,
+                                  onOpen: { path.append(.swim($0.id)) })
             }
         }
         .pmfCard(padding: PMFSpacing.m)
     }
 
-    #if DEBUG
-    /// Debug builds only: flips the top card between its goal and no-goal versions.
-    private var goalSwitch: some View {
-        Toggle(isOn: Binding(
-            get: { viewModel.weeklyGoal != nil },
-            set: { viewModel.debugHasGoal = $0 }
-        )) {
-            Text("DEBUG: weekly goal")
-                .font(.caption.monospaced())
-                .foregroundStyle(PMFColor.textSecondary)
+    /// The leaderboard card's lines, and the buddies alert the first time the user has a buddy.
+    private func refreshLeaderboards() async {
+        guard let leaderboards, session?.isSignedIn != false else { return }
+        if !leaderboards.hasLoaded { await leaderboards.load() }
+        await viewModel.loadLeaderboards(leaderboards.visibleBoards)
+        if leaderboards.shouldOfferBuddiesBoard(userID: session?.user?.id) {
+            isOfferingBuddiesBoard = true
         }
-        .tint(PMFColor.primary)
-        .padding(.horizontal, PMFSpacing.xs)
     }
-    #endif
+
+    /// A swim card in a notice was tapped: the swim's page, or the invite's.
+    private func openSwim(_ notice: AppNotice) {
+        if case .swimInvite = notice.kind {
+            path.append(.invite(notice.id))
+        } else if let id = notice.swimID {
+            path.append(.swim(viewModel.plannedSwim(id)?.id ?? id))
+        }
+    }
+
+    /// The swim's page (H3), or a note when the swim has gone.
+    @ViewBuilder
+    private func destination(_ route: HomeRoute) -> some View {
+        switch route {
+        case .swim(let id):
+            if let swim = viewModel.plannedSwim(id) {
+                SwimDetailView(
+                    summary: NoticeSwimSummary(swim), swim: swim,
+                    actions: PlannedSwimActions(edit: swimActions.edit, invite: swimActions.invite, cancel: swimActions.cancel),
+                    loadPool: { await viewModel.pool(for: $0) },
+                    loadBuddies: { await viewModel.buddiesToInvite() },
+                    sendInvite: { buddy in
+                        let sent = await viewModel.invite([buddy.id], to: swim)
+                        showResult(sent ? "Invite sent" : nil)
+                        return sent
+                    },
+                    isLogged: viewModel.hasLogged(swim),
+                    onLogSwim: {
+                        logSwim(plannedSwimID: swim.id)
+                        path.removeAll()
+                    }
+                )
+            } else {
+                SwimUnavailableView()
+            }
+        case .invite(let noticeID):
+            if let notice = viewModel.notice(noticeID), notice.asksQuestion, let invited = notice.invitedSwim {
+                SwimDetailView(
+                    summary: invited, invitedBy: notice.fromText,
+                    onAnswerInvite: { answer in
+                        Task {
+                            let worked = await viewModel.answer(notice, with: answer)
+                            showResult(answer == .accept ? "Swim added to your plan" : nil)
+                            if worked, !path.isEmpty { path.removeLast() }
+                        }
+                    },
+                    loadPool: { await viewModel.pool(for: $0) }
+                )
+            } else {
+                SwimUnavailableView()
+            }
+        }
+    }
+
+    /// Reloads Home when a Feature Tester switch it shows changes (development builds).
+    private var reloadKey: Int {
+        #if DEBUG
+        DebugSettings.shared.revision
+        #else
+        0
+        #endif
+    }
 
     /// A toast after an action: its error when it failed, otherwise `success` (if any).
     private func showResult(_ success: String?) {
@@ -125,7 +194,7 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             // Re-evaluates each minute so "today" in the Month grid rolls over at midnight.
             TimelineView(.everyMinute) { context in
                 ScrollView {
@@ -141,24 +210,48 @@ struct HomeView: View {
                                 .accessibilityAddTraits(.isHeader)
                         }
 
-                        #if DEBUG
-                        goalSwitch
-                        #endif
+                        topCard(now: context.date)
 
-                        if !viewModel.invites.isEmpty || !viewModel.notices.isEmpty {
+                        // This week's leaderboards, when the user can see one (2026-12-05).
+                        if !viewModel.leaderboardLines.isEmpty {
+                            LeaderboardCard(lines: viewModel.leaderboardLines)
+                        }
+
+                        ConsistencyTrackerCard(
+                            viewModel: viewModel, now: context.date,
+                            onOpenSwim: { path.append(.swim($0)) }
+                        )
+
+                        // Notifications sit at the bottom of Home (decided 2026-12-03).
+                        if !viewModel.notices.isEmpty {
                             NoticesCard(
-                                invites: viewModel.invites,
                                 notices: viewModel.notices,
-                                onAccept: { invite in Task { await viewModel.accept(invite); showResult("Swim added to your plan") } },
-                                onDecline: { invite in Task { await viewModel.decline(invite); showResult(nil) } },
+                                swimSummary: { viewModel.swimSummary(for: $0) },
+                                onOpenSwim: openSwim,
+                                onInvite: { notice, answer in
+                                    Task {
+                                        await viewModel.answer(notice, with: answer)
+                                        showResult(answer == .accept ? "Swim added to your plan" : nil)
+                                    }
+                                },
+                                onBuddyRequest: { notice, answer in
+                                    if answer == .block {
+                                        requestToBlock = notice
+                                    } else {
+                                        Task {
+                                            let accepted = await viewModel.answer(notice, with: answer)
+                                            showResult(answer == .accept ? "Swim Buddy added" : nil)
+                                            // A first buddy unlocks the Swim Buddies board.
+                                            if accepted, answer == .accept { await leaderboards?.load() }
+                                        }
+                                    }
+                                },
                                 onAnswer: { notice, answer in Task { await viewModel.answer(notice, with: answer); showResult(nil) } },
                                 onDismiss: { notice in Task { await viewModel.dismiss(notice); showResult(nil) } }
                             )
+                            // Extra room above, so the notifications read apart from the calendar.
+                            .padding(.top, PMFSpacing.xl)
                         }
-
-                        topCard(now: context.date)
-
-                        ConsistencyTrackerCard(viewModel: viewModel, now: context.date)
                     }
                     .padding(.horizontal, PMFSpacing.l)
                     .padding(.vertical, PMFSpacing.l)
@@ -166,6 +259,7 @@ struct HomeView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
+            .navigationDestination(for: HomeRoute.self) { destination($0) }
         }
         .planSwimSheet(item: $planSwim) {
             Task { await viewModel.load() }
@@ -182,23 +276,56 @@ struct HomeView: View {
                 errorMessage: viewModel.actionError
             )
         }
-        .confirmationDialog(
+        .alert(
             pendingCancel?.scope == .future ? "Cancel this swim and every later one in the repeat?" : "Cancel this swim?",
             isPresented: Binding(get: { pendingCancel != nil }, set: { if !$0 { pendingCancel = nil } }),
-            titleVisibility: .visible,
             presenting: pendingCancel
         ) { pending in
             Button(pending.scope == .future ? "Cancel swims" : "Cancel swim", role: .destructive) {
                 Task {
                     await viewModel.cancel(pending.swim, scope: pending.scope)
                     showResult(pending.scope == .future ? "Swims cancelled" : "Swim cancelled")
+                    // Back from the cancelled swim's page.
+                    if viewModel.actionError == nil, !path.isEmpty { path.removeLast() }
                 }
             }
             Button("Keep", role: .cancel) {}
         }
+        .alert(
+            requestToBlock.flatMap(\.fromUsername).map { "Block @\($0)?" } ?? "Block this person?",
+            isPresented: Binding(get: { requestToBlock != nil }, set: { if !$0 { requestToBlock = nil } }),
+            presenting: requestToBlock
+        ) { notice in
+            Button("Block", role: .destructive) {
+                Task {
+                    await viewModel.answer(notice, with: BuddyRequestAnswer.block)
+                    showResult(nil)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Are you sure? They won't be able to send you requests, and they won't be told.")
+        }
         .pmfToast($toast)
-        .task {
+        .onAppear { isOnScreen = true }
+        .onDisappear { isOnScreen = false }
+        .buddiesLeaderboardAlert(
+            isPresented: $isOfferingBuddiesBoard,
+            onAnswer: { leaderboards?.markBuddiesBoardOffered(userID: session?.user?.id) },
+            onJoin: {
+                if await leaderboards?.setBuddiesBoard(true) == false {
+                    toast = .error("Couldn't join the Swim Buddies leaderboard. Try again in Preferences.")
+                }
+            }
+        )
+        // Reloads the card whenever who-sees-what changes (a switch, a first buddy).
+        .task(id: leaderboards?.revision) { await refreshLeaderboards() }
+        .task(id: reloadKey) {
+            viewModel.userID = session?.user?.id
             await viewModel.load()
+            // A buddy may have accepted since, and ranks move: the card and the buddies alert follow.
+            await leaderboards?.load()
+            await refreshLeaderboards()
             if let goals {
                 await goals.loadIfNeeded()
                 viewModel.applyGoal(goals.goal)

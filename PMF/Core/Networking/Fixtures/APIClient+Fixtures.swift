@@ -16,7 +16,10 @@ nonisolated extension APIClient {
 
     /// The FastAPI backend at `API_BASE_URL`, with the signed-in user's access token
     /// (`AppAccessToken.shared`, which `PMFApp` connects to Supabase Auth).
-    static let live = APIClient(baseURL: AppConfig.current.apiBaseURL, tokens: AppAccessToken.shared)
+    /// Keeps the pool schedules for offline use (`sendCached`, `ResponseCache.shared`).
+    static let live = APIClient(
+        baseURL: AppConfig.current.apiBaseURL, tokens: AppAccessToken.shared, cache: .shared
+    )
 
     /// A client whose requests are answered by `server` instead of the network.
     static func fixtures(_ server: FixtureServer) -> APIClient {
@@ -41,7 +44,17 @@ nonisolated enum AppDataSource {
             || environment["XCTestConfigurationFilePath"] != nil
             || environment["XCTestBundlePath"] != nil
             || environment["PMF_FIXTURES"] == "1"
+            || debugSwitch
     }()
+
+    /// Profile > Feature Tester's "Use sample data" (development builds, from the next launch).
+    private static var debugSwitch: Bool {
+        #if DEBUG
+        DebugDefaults.usesSampleData
+        #else
+        false
+        #endif
+    }
 }
 
 /// The access token for `APIClient.live`. `PMFApp` sets `provider` to the Supabase Auth

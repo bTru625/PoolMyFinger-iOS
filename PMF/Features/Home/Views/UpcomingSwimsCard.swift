@@ -17,6 +17,8 @@ struct UpcomingSwimsCard: View {
     var onInvite: ((ScheduledSwim) -> Void)? = nil
     /// Cancels the swim, after asking (H3, H5). nil hides it.
     var onCancel: ((ScheduledSwim, PlannedSwimDeleteScope) -> Void)? = nil
+    /// Opens the swim's page (tap a row). nil does nothing.
+    var onOpen: ((ScheduledSwim) -> Void)? = nil
 
     /// Rows visible before the list scrolls.
     static let visibleRows = 3
@@ -120,7 +122,9 @@ struct UpcomingSwimsCard: View {
         }
         .padding(.vertical, PMFSpacing.s)
         .contentShape(Rectangle())
+        .onTapGesture { onOpen?(swim) }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
         .contextMenu {
             PlannedSwimMenuItems(swim: swim, actions: PlannedSwimActions(edit: onEdit, invite: onInvite, cancel: onCancel))
         }

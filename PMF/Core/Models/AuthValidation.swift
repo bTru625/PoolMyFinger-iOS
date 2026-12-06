@@ -35,10 +35,17 @@ nonisolated enum AuthValidation {
         username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
+    /// Shown when a name contains a blocked word. Never says which word, so the list can't be
+    /// probed.
+    static let blockedUsernameMessage = "That username can't be used. Try another."
+    static let blockedNameMessage = "That name can't be used. Try another."
+
     /// Why a username can't be used, or nil when it's fine.
     /// Rules: 3 to 20 characters; letters, numbers, "_" and "."; starts with a letter or
-    /// number; no ".." (keeps names readable in a buddy request).
-    static func usernameProblem(_ username: String) -> String? {
+    /// number; no ".." (keeps names readable in a buddy request); no word from NameBlocklist.
+    /// `checkWords` is false for a username already saved: only new names are checked
+    /// (decided 2026-12-03).
+    static func usernameProblem(_ username: String, checkWords: Bool = true) -> String? {
         let value = normalizedUsername(username)
         guard usernameLength.contains(value.count) else {
             return "Use \(usernameLength.lowerBound) to \(usernameLength.upperBound) characters."
@@ -53,7 +60,16 @@ nonisolated enum AuthValidation {
         guard !value.contains("..") else {
             return "Don't use two dots in a row."
         }
+        if checkWords, NameFilter.isBlocked(value) {
+            return blockedUsernameMessage
+        }
         return nil
+    }
+
+    /// Why a display name can't be used (a word from NameBlocklist), or nil when it's fine.
+    /// Length is the screen's own rule.
+    static func displayNameProblem(_ name: String) -> String? {
+        NameFilter.isBlocked(name) ? blockedNameMessage : nil
     }
 
     static func passwordProblem(_ password: String) -> String? {

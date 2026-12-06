@@ -30,7 +30,8 @@ struct PoolDetailView: View {
         TimelineView(.everyMinute) { context in
             content(now: context.date)
         }
-        .navigationTitle(pool.name)
+        // The pool's name is the page title in the content, under the back button.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .pmfScreenBackground()
         .sheet(isPresented: $showAboutData) { AboutDataSheet() }
@@ -55,16 +56,23 @@ struct PoolDetailView: View {
 
     private func header(now: Date) -> some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            // The pool's name is already the nav bar title, so it isn't repeated here.
-            Text(pool.address)
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
+            Text(pool.name)
+                .font(PMFFont.screenTitle)
+                .foregroundStyle(PMFColor.text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
 
-            // Neighbourhood on the left, pool type on the right.
-            HStack(spacing: PMFSpacing.s) {
-                PMFChip(text: pool.region.name)
-                Spacer(minLength: 0)
-                PMFChip(text: viewModel.typeLabel, style: .primary)
+            // The address on the left; both tags on the right, in line with it.
+            HStack(alignment: .firstTextBaseline, spacing: PMFSpacing.m) {
+                Text(pool.address)
+                    .font(PMFFont.secondary)
+                    .foregroundStyle(PMFColor.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: PMFSpacing.s) {
+                    PMFChip(text: pool.region.name)
+                    PMFChip(text: viewModel.typeLabel, style: .primary)
+                }
+                .fixedSize()
             }
 
             // Pressing the map opens Apple Maps directions.
@@ -77,8 +85,6 @@ struct PoolDetailView: View {
             }
 
             highlightCard(now: now)
-
-            verifiedNote(now: now)
         }
         .padding(.top, PMFSpacing.s)
     }
@@ -106,7 +112,7 @@ struct PoolDetailView: View {
 
     @ViewBuilder
     private func verifiedNote(now: Date) -> some View {
-        let date = pool.lastVerified.formatted(.dateTime.month(.abbreviated).day())
+        let date = viewModel.verifiedDescription(at: now)
         if viewModel.isStale(at: now) {
             Label(
                 "Hours last confirmed \(date). Confirm on the City's page before you go.",
@@ -189,6 +195,9 @@ struct PoolDetailView: View {
                 .font(.title3.weight(.bold))
                 .foregroundStyle(PMFColor.text)
                 .accessibilityAddTraits(.isHeader)
+
+            // When the hours were last confirmed, right under the title.
+            verifiedNote(now: now)
 
             // Days with no free swim (and no closure or notice) don't get a card.
             let days = viewModel.week(from: now).filter {

@@ -24,7 +24,15 @@ actor FixtureServer {
     nonisolated static let referenceDay = "2026-11-22"
 
     /// The app's server: one in-memory copy, so a swim logged in My Swims shows on Home.
-    nonisolated static let shared = FixtureServer()
+    /// The app's server when it runs on sample data. Development builds serve the set picked
+    /// in Profile > Feature Tester.
+    nonisolated static let shared: FixtureServer = {
+        #if DEBUG
+        FixtureServer(scenario: DebugDefaults.sampleScenario ?? .regular)
+        #else
+        FixtureServer()
+        #endif
+    }()
 
     private let files: [String: String]
     private let shift: FixtureShift
@@ -132,6 +140,9 @@ actor FixtureServer {
             store["profile"] = profile
             return try .json(profile)
         }
+        if method == "GET", let params = Self.match("me/leaderboards/:board", path) {
+            return try leaderboard(params[0])
+        }
         if method == "PUT", let params = Self.match("me/health-workouts/:id", path) {
             return try importHealthWorkout(healthkitID: params[0], body: body)
         }
@@ -227,7 +238,30 @@ actor FixtureServer {
             return try .json([] as [Any])
         }
         if method == "GET", Self.match("me/notifications", path) != nil {
-            return try .json(Self.page([]))
+            // One open buddy_request notice per incoming request, like the backend writes
+            // (2026-12-05); answering the request makes it go.
+            let requests = try list("buddies")
+                .filter { ($0["status"] as? String) == "pending_incoming" }
+                .map { buddy -> [String: Any] in
+                    let username = buddy["username"] as? String ?? ""
+                    let name = (buddy["display_name"] as? String) ?? username
+                    return [
+                        "id": buddy["id"] ?? newID(),
+                        "kind": "buddy_request",
+                        "swim_id": NSNull(),
+                        "on_date": NSNull(),
+                        "message": "\(name) wants to be your Swim Buddy.",
+                        "city_text": NSNull(),
+                        "checked_at": NSNull(),
+                        "data": ["buddy_id": buddy["id"] ?? NSNull(), "username": username,
+                                 "display_name": buddy["display_name"] ?? NSNull()],
+                        "created_at": buddy["since"] ?? Self.iso(.now),
+                        "read_at": NSNull(),
+                        "resolved_at": NSNull(),
+                    ]
+                }
+                .sorted { ($0["created_at"] as? String ?? "") > ($1["created_at"] as? String ?? "") }
+            return try .json(Self.page(requests))
         }
         if method == "POST", Self.match("me/notifications/read", path) != nil {
             return .noContent
@@ -242,6 +276,34 @@ actor FixtureServer {
             return reply
         }
         return .error(404, "Not Found")
+    }
+
+    /// GET /me/leaderboards/{board}: a fictional board, refused (409 `not_on_board`) until the
+    /// profile turned that board on, like the backend. Buddies: you in a mixed week (no badge)
+    /// between two fully Apple Health buddies. Public: a top 20 with you pinned below it.
+    private func leaderboard(_ board: String) throws -> FixtureReply {
+        let profile = try resource("profile") as? [String: Any] ?? [:]
+        let username = profile["username"] as? String ?? "test_swimmer"
+        func row(_ rank: Int, _ name: String, _ meters: Int, _ health: Int, me: Bool = false) -> [String: Any] {
+            ["rank": rank, "name": name, "distance_meters": meters, "health_kit_meters": health, "is_me": me]
+        }
+        let weeks = Calendar.backendWeeks
+        let weekStart = WireFormat.dayString(weeks.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now, calendar: weeks)
+        switch board {
+        case "buddies":
+            guard profile["on_leaderboards"] as? Bool == true else { return .error(409, "not_on_board") }
+            let name = (profile["display_name"] as? String) ?? username
+            return try .json([
+                "board": "buddies", "week_start": weekStart, "me": NSNull(),
+                "entries": [row(1, "Test Ana", 8_200, 8_200), row(2, name, 6_500, 1_500, me: true), row(3, "Test Ben", 2_100, 2_100)],
+            ])
+        case "public":
+            guard profile["on_public_leaderboard"] as? Bool == true else { return .error(409, "not_on_board") }
+            let top = (1...20).map { row($0, String(format: "test_swimmer_%02d", $0), 30_000 - $0 * 1_000, 30_000 - $0 * 1_000) }
+            return try .json(["board": "public", "week_start": weekStart, "entries": top, "me": row(24, username, 6_000, 6_000, me: true)])
+        default:
+            return .error(422, "validation_error")
+        }
     }
 
     /// PUT /me/health-workouts/{healthkit_uuid}: creates the locked Apple Health swim once per
@@ -804,7 +866,7 @@ actor FixtureServer {
 }
 
 /// Which fixture files a server serves. Previews use the variants; the app uses `.regular`.
-nonisolated enum FixtureScenario: Sendable {
+nonisolated enum FixtureScenario: String, CaseIterable, Sendable {
     /// About 14 months of swims, planned swims, C.Flo history, a 5-swims goal, four buddies.
     case regular
     /// Like `regular`, with an 11 km weekly goal.

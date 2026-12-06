@@ -30,8 +30,12 @@ struct APIHomeRepository: HomeRepository {
             .sorted { $0.startedAt < $1.startedAt }
         // A swim across back-to-back sessions is one swim with parts.
         let planned = try await plannedDTOs.map { UserDataMapping.scheduledSwim(from: $0) }
-        let cflo = try await cfloDTOs.compactMap { Self.entry(from: $0) }
+        var cflo = try await cfloDTOs.compactMap { Self.entry(from: $0) }
             .sorted { $0.weekStart < $1.weekStart }
+        #if DEBUG
+        // Profile > Feature Tester's "Raise C.Flo" (development builds).
+        cflo = Self.raising(cflo, by: DebugSettings.shared.cfloBoost, now: .now, calendar: .backendWeeks)
+        #endif
         var progress = Self.weekProgress(sessions, now: .now, calendar: .backendWeeks)
         // The ring shows the backend's figure for this week, in the goal's unit.
         if let goal { progress = Self.applying(currentGoal.valueAchieved, for: goal.kind, to: progress) }
@@ -40,6 +44,7 @@ struct APIHomeRepository: HomeRepository {
             weeklyGoal: goal,
             cfloHistory: cflo,
             swims: sessions.map(\.startedAt),
+            loggedPlannedSwimIDs: Set(sessions.compactMap(\.scheduledSwimID)),
             scheduledSwims: planned,
             firstName: profile.firstName,
             weekProgress: progress,
@@ -72,6 +77,22 @@ struct APIHomeRepository: HomeRepository {
         }
         return progress
     }
+
+    #if DEBUG
+    /// C.Flo with `points` added to this week's score. A history without this week gets a new
+    /// week from the latest score (1000, where C.Flo starts, when there is none), so the trend
+    /// rises. Development builds only.
+    static func raising(_ history: [CFloEntry], by points: Int, now: Date, calendar: Calendar) -> [CFloEntry] {
+        guard points != 0, let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return history }
+        var raised = history
+        if let index = raised.lastIndex(where: { calendar.isDate($0.weekStart, equalTo: thisWeek, toGranularity: .weekOfYear) }) {
+            raised[index].rating += points
+        } else {
+            raised.append(CFloEntry(weekStart: thisWeek, rating: (history.last?.rating ?? 1000) + points))
+        }
+        return raised.sorted { $0.weekStart < $1.weekStart }
+    }
+    #endif
 
     /// nil for a week without a score yet.
     static func entry(from dto: CFloWeekDTO) -> CFloEntry? {

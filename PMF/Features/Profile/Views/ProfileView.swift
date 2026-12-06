@@ -6,7 +6,7 @@
 import SwiftUI
 import UIKit
 
-/// Tab 4. Signed in (P1): account, Swim Buddies and settings. Guests (P2): Log in / Sign up,
+/// Tab 4. Signed in (P1): account, Swim Buddies and settings. Guests (P2): a "Swim with an account" card (the "Log in or Sign up" bar sits above the tab bar),
 /// then Preferences and About. Guests never see locked or greyed-out rows.
 struct ProfileView: View {
     @Environment(AppSession.self) private var session
@@ -16,7 +16,7 @@ struct ProfileView: View {
     @State private var isConfirmingSignOut = false
     @State private var isSigningOut = false
     @State private var signOutErrorMessage: String?
-    /// The shared goal; nil in previews that don't set one (the goal row then reads "Add Goal").
+    /// The shared goal; nil in previews that don't set one (the goal row then shows no value).
     @Environment(GoalStore.self) private var goals: GoalStore?
     @Environment(\.goalSheetDestination) private var goalSheet
     @Environment(\.calendarSettingsDestination) private var calendarSettings
@@ -47,10 +47,11 @@ struct ProfileView: View {
             .refreshable { await loadIfSignedIn() }
             .task(id: session.mode) { await loadIfSignedIn() }
             .sheet(isPresented: $isShowingGoalSheet) { goalSheet() }
-            .confirmationDialog("Sign out?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+            .alert("Sign out?", isPresented: $isConfirmingSignOut) {
                 Button("Sign Out", role: .destructive) {
                     Task { await signOut() }
                 }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("You can keep browsing Swim Times as a guest.")
             }
@@ -75,6 +76,11 @@ struct ProfileView: View {
         accountHeader
 
         ProfileSection {
+            goalRow
+        }
+        .buttonStyle(.plain)
+
+        ProfileSection {
             NavigationLink {
                 SwimBuddiesView(viewModel: buddiesViewModel)
             } label: {
@@ -84,11 +90,7 @@ struct ProfileView: View {
                     badgeText: newRequestsText
                 )
             }
-        }
-        .buttonStyle(.plain)
-
-        ProfileSection {
-            goalRow
+            notificationsRow
         }
         .buttonStyle(.plain)
 
@@ -115,7 +117,6 @@ struct ProfileView: View {
             } label: {
                 ProfileRow(title: "Apple Health", systemImage: "heart")
             }
-            notificationsRow
             aboutRow
         }
         .buttonStyle(.plain)
@@ -141,17 +142,25 @@ struct ProfileView: View {
         .buttonStyle(.plain)
 
         #if DEBUG
-        APICheckCard()
+        // Development builds only: buttons that run features on demand.
+        ProfileSection {
+            NavigationLink {
+                FeatureTesterView()
+            } label: {
+                ProfileRow(title: "Feature Tester", systemImage: "wrench.and.screwdriver")
+            }
+        }
+        .buttonStyle(.plain)
         #endif
     }
 
-    /// "Edit My Goal" with the current goal, or "Add Goal" when there is none. Opens the goal sheet.
+    /// "My Goal", with the current goal when there is one. Opens the goal sheet.
     private var goalRow: some View {
         Button {
             isShowingGoalSheet = true
         } label: {
             ProfileRow(
-                title: goals?.hasGoal == true ? "Edit My Goal" : "Add Goal",
+                title: "My Goal",
                 systemImage: "target",
                 value: goals?.goal?.summary
             )
@@ -204,18 +213,17 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var guestContent: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.m) {
+        // What an account adds, worded like the first-launch welcome. "Log in or Sign up" is in
+        // the bar above the tabs (LogInAccessory, installed by RootView), not in this card.
+        VStack(alignment: .leading, spacing: PMFSpacing.l) {
             Text("Swim with an account")
                 .font(PMFFont.headline)
                 .foregroundStyle(PMFColor.text)
-            Text("Plan swims, log your progress and swim with Swim Buddies.")
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
-            // Opens the sign-in flow (A4, with a link to A2 Sign up) over the tabs.
-            Button("Log in / Sign up") { session.showAuth(.logIn) }
-                .buttonStyle(.pmfPrimary)
-                .padding(.top, PMFSpacing.xs)
+            ForEach(AccountBenefit.withAccount) { benefit in
+                PMFFeatureRow(symbol: benefit.symbol, title: benefit.title, detail: benefit.detail)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .pmfCard(padding: PMFSpacing.l)
 
         ProfileSection {
@@ -238,7 +246,7 @@ struct ProfileView: View {
                 openURL(url)
             }
         } label: {
-            ProfileRow(title: "Notifications", systemImage: "bell", trailing: .external)
+            ProfileRow(title: "Phone Notifications", systemImage: "bell", trailing: .external)
         }
         .accessibilityHint("Opens notification settings for Flowt in the Settings app")
     }
@@ -280,48 +288,6 @@ struct ProfileView: View {
     }
 }
 
-#if DEBUG
-/// Debug builds only: calls GET /me to check that sign-in, the access token and the
-/// backend all line up. Run the backend first (`uv run fastapi dev app/main.py`).
-private struct APICheckCard: View {
-    @Environment(\.apiClient) private var api
-    @State private var result: String?
-    @State private var isChecking = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text("Developer").pmfEyebrow()
-            Text(api.baseURL.absoluteString)
-                .font(PMFFont.secondary)
-                .foregroundStyle(PMFColor.textSecondary)
-            Button(isChecking ? "Checking…" : "Check API (GET /me)") {
-                isChecking = true
-                Task {
-                    defer { isChecking = false }
-                    do {
-                        let me = try await api.send(.me)
-                        result = "OK: \(me.email ?? "no email") (\(me.id.uuidString.prefix(8))…)"
-                    } catch let error as APIError {
-                        result = "Failed: \(error)"
-                    } catch {
-                        result = "Failed: \(error.localizedDescription)"
-                    }
-                }
-            }
-            .buttonStyle(.pmfSecondary)
-            .disabled(isChecking)
-            if let result {
-                Text(result)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(PMFColor.text)
-                    .textSelection(.enabled)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .pmfCard(padding: PMFSpacing.l)
-    }
-}
-#endif
 
 #Preview("Signed in") {
     ProfileView()

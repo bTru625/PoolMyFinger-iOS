@@ -5,10 +5,11 @@
 
 import SwiftUI
 
-/// My Swims tab (F1, signed in only): no page title. From the top: the accomplishments card,
-/// the graphs card (time and distance by week and by month; hidden until something is logged),
-/// then the past swims one week at a time (arrows or swipe between weeks). Tapping one opens its details in a bottom sheet
-/// (edit and delete from its ⋯ menu). "Log a swim" is in the tab bar's bottom accessory (RootView).
+/// My Swims tab (F1, signed in only): a left-aligned large "My Swim History" title (no nav bar). From the top: the past swims one week at a
+/// time (arrows or swipe between weeks; tapping one opens its details in a bottom sheet, with
+/// edit and delete in its ⋯ menu), the accent "Connect Apple Health" card (until connected), the
+/// graphs card (time and distance by week and by month; hidden until something is logged), and
+/// the accomplishments card last. "Log a swim" is in the tab bar's bottom accessory (RootView).
 struct MySwimsView: View {
     @Bindable var viewModel: MySwimsViewModel
     /// Start of the week the Past swims list shows; nil means the newest week.
@@ -16,6 +17,8 @@ struct MySwimsView: View {
     /// Which way the last week change went, so the new week slides in from that side.
     @State private var movedForward = false
     @State private var isConnectingHealth = false
+    @State private var isHidingConnectHealth = false
+    @AppStorage(MySwimsPreferences.showsConnectHealthKey) private var showsConnectHealth = true
     @Environment(AppleHealthLink.self) private var appleHealth: AppleHealthLink?
     @Environment(\.appleHealthDestination) private var appleHealthDestination
 
@@ -24,14 +27,18 @@ struct MySwimsView: View {
             ScrollView {
                 let now = Date()
                 VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                    SwimAccomplishmentsCard(accomplishments: viewModel.accomplishments())
+                    Text("My Swim History")
+                        .font(PMFFont.screenTitle)
+                        .foregroundStyle(PMFColor.text)
+                        .accessibilityAddTraits(.isHeader)
+                    if appleHealth?.isConnected == false, showsConnectHealth {
+                        connectHealthCard
+                    }
+                    pastSwims
                     if viewModel.hasSwims {
                         SwimProgressView(viewModel: viewModel, now: now)
                     }
-                    pastSwims
-                    if appleHealth?.isConnected == false {
-                        connectHealthCard
-                    }
+                    SwimAccomplishmentsCard(accomplishments: viewModel.accomplishments())
                 }
                 .padding(PMFSpacing.l)
             }
@@ -64,7 +71,7 @@ struct MySwimsView: View {
             .navigationDestination(for: MySwimsRoute.self) { route in
                 switch route {
                 case .logSwim:
-                    LogSwimView(repository: viewModel.repository, onSaved: { _ in
+                    LogSwimView(repository: viewModel.repository, preselectedPlannedSwimID: viewModel.pendingPlannedSwimID, onSaved: { _ in
                         await viewModel.load()
                     })
                 }
@@ -76,27 +83,33 @@ struct MySwimsView: View {
 
     /// Shown while this account hasn't connected Apple Health.
     private var connectHealthCard: some View {
-        Button {
-            isConnectingHealth = true
-        } label: {
-            HStack(spacing: PMFSpacing.m) {
+        // Not a Button, so a long press can offer to hide it while a tap still connects.
+        HStack(spacing: PMFSpacing.m) {
                 Image(systemName: "heart.fill")
-                    .foregroundStyle(PMFColor.primary)
+                    .foregroundStyle(PMFColor.onHighlight)
                     .accessibilityHidden(true)
                 Text("Connect Apple Health")
                     .font(PMFFont.body.weight(.semibold))
-                    .foregroundStyle(PMFColor.text)
+                    .foregroundStyle(PMFColor.onHighlight)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(PMFColor.textSecondary)
+                    .foregroundStyle(PMFColor.onHighlight)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .pmfCard(padding: PMFSpacing.l)
+            .padding(PMFSpacing.l)
+            .background(PMFColor.accent, in: RoundedRectangle(cornerRadius: PMFRadius.card, style: .continuous))
             .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+            .onTapGesture { isConnectingHealth = true }
+            .onLongPressGesture { isHidingConnectHealth = true }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: "Hide this button") { isHidingConnectHealth = true }
+            .alert("Would you like to hide this button?", isPresented: $isHidingConnectHealth) {
+                Button("Yes") { showsConnectHealth = false }
+                Button("Cancel", role: .cancel) {}
+            }
     }
 
     // MARK: Past swims

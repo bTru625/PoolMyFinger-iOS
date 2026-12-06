@@ -18,8 +18,10 @@ struct ConnectAppleHealthView: View {
     @State private var viewModel: HealthImportViewModel
     @State private var toastMessage: PMFToastMessage?
     @Environment(AppleHealthLink.self) private var link: AppleHealthLink?
+    @Environment(LeaderboardSettings.self) private var leaderboards: LeaderboardSettings?
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(MySwimsPreferences.showsConnectHealthKey) private var showsConnectButton = true
     #if DEBUG
     /// Debug builds only: treat workouts typed into Health by hand as recorded, so the import
     /// can be tested on the Simulator (HealthImportRules).
@@ -51,6 +53,14 @@ struct ConnectAppleHealthView: View {
                 }
                 #endif
                 statusCard
+                // Hidden once connected: the button is gone from My Swims then anyway.
+                if viewModel.state != .connected, link?.isConnected != true {
+                    Toggle("Show Connect Button on My Swims", isOn: $showsConnectButton)
+                        .tint(PMFColor.primary)
+                        .font(PMFFont.body)
+                        .foregroundStyle(PMFColor.text)
+                        .pmfCard(padding: PMFSpacing.l)
+                }
             }
             .padding(PMFSpacing.l)
         }
@@ -68,9 +78,17 @@ struct ConnectAppleHealthView: View {
             }
         }
         .pmfToast($toastMessage)
-        .sheet(isPresented: $viewModel.offersLeaderboards) {
-            LeaderboardOptInSheet { buddies, publicBoard in
-                await viewModel.saveLeaderboards(buddies: buddies, publicBoard: publicBoard)
+        // Once, after the first connect: the public board, the one Apple Health unlocks
+        // (decided 2026-12-05). The buddies board doesn't need Apple Health.
+        .publicLeaderboardAlert(isPresented: $viewModel.offersLeaderboards) {
+            let saved: Bool
+            if let leaderboards {
+                saved = await leaderboards.setPublicBoard(true)
+            } else {
+                saved = (try? await APILeaderboardSettingsRepository().setPublicBoard(true)) != nil
+            }
+            if !saved {
+                toastMessage = .error("Couldn't join the public leaderboard. Try again in Preferences.")
             }
         }
     }
@@ -151,73 +169,6 @@ struct ConnectAppleHealthView: View {
     }
 }
 
-/// The leaderboard opt-in (L2), once, after the first connect: two switches, both off. Done
-/// saves them; Not now leaves both off (Profile's Leaderboards page can turn them on later).
-struct LeaderboardOptInSheet: View {
-    let onSave: @MainActor (_ buddies: Bool, _ publicBoard: Bool) async -> Bool
-
-    @State private var buddies = false
-    @State private var publicBoard = false
-    @State private var isSaving = false
-    @State private var errorMessage: String?
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                VStack(alignment: .leading, spacing: PMFSpacing.m) {
-                    Toggle("Swim Buddies leaderboard", isOn: $buddies)
-                    Divider().overlay(PMFColor.separator)
-                    Toggle("Public leaderboard", isOn: $publicBoard)
-                    Text("Your username will be visible to everyone on the public leaderboard.")
-                        .font(PMFFont.secondary)
-                        .foregroundStyle(PMFColor.textSecondary)
-                }
-                .font(PMFFont.body)
-                .tint(PMFColor.primary)
-                .pmfCard(padding: PMFSpacing.l)
-
-                if let errorMessage {
-                    Text(errorMessage)
-                        .font(PMFFont.secondary)
-                        .foregroundStyle(PMFColor.accent2)
-                }
-                Spacer()
-            }
-            .padding(PMFSpacing.l)
-            .pmfScreenBackground()
-            .navigationTitle("Leaderboards")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Not now") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(isSaving ? "Saving…" : "Done") {
-                        Task { await save() }
-                    }
-                    .disabled(isSaving)
-                }
-            }
-        }
-        .presentationDetents([.medium])
-    }
-
-    private func save() async {
-        guard buddies || publicBoard else {
-            dismiss()
-            return
-        }
-        isSaving = true
-        defer { isSaving = false }
-        if await onSave(buddies, publicBoard) {
-            dismiss()
-        } else {
-            errorMessage = "Couldn't save. Try again."
-        }
-    }
-}
-
 #Preview("Not connected") {
     NavigationStack {
         ConnectAppleHealthView(
@@ -238,9 +189,7 @@ struct LeaderboardOptInSheet: View {
     }
 }
 
-#Preview("Leaderboard opt-in") {
+#Preview("Public leaderboard alert") {
     Text("Connect Apple Health")
-        .sheet(isPresented: .constant(true)) {
-            LeaderboardOptInSheet { _, _ in true }
-        }
+        .publicLeaderboardAlert(isPresented: .constant(true)) {}
 }

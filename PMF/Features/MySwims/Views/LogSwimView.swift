@@ -31,12 +31,16 @@ struct LogSwimView: View {
         repository: MySwimsRepository,
         locator: PostalCodeLocator = MapKitPostalCodeLocator(),
         editing: SwimSession? = nil,
+        preselectedPlannedSwimID: UUID? = nil,
         onCancel: (() -> Void)? = nil,
         onSaved: @escaping (SwimSession) async -> Void = { _ in }
     ) {
         self.onSaved = onSaved
         self.onCancel = onCancel
-        _viewModel = State(initialValue: LogSwimViewModel(repository: repository, locator: locator, editing: editing))
+        _viewModel = State(initialValue: LogSwimViewModel(
+            repository: repository, locator: locator, editing: editing,
+            preselectedPlannedSwimID: preselectedPlannedSwimID
+        ))
     }
 
     var body: some View {
@@ -53,7 +57,7 @@ struct LogSwimView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(viewModel.isEditing ? "Edit swim" : "Log a swim")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .pmfScreenBackground()
         .toolbar {
             if let onCancel {

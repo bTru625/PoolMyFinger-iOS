@@ -9,7 +9,7 @@ struct RootView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.authService) private var auth
     /// A1 is shown once, the first time the app opens without an account.
-    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+    @AppStorage(AppSession.hasSeenWelcomeKey) private var hasSeenWelcome = false
     @State private var selection: AppTab = .home
     /// Shared between the Swim Times tab and its search accessory under the tab bar.
     @State private var scheduleViewModel = ScheduleViewModel()
@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var mySwimsViewModel = MySwimsViewModel()
     /// The swimmer's weekly goal, shared by Home, Profile and the goal sheet.
     @State private var goalStore = GoalStore()
+    /// Who can see which leaderboard; Preferences, Home and the Leaderboards page read it.
+    @State private var leaderboardSettings = LeaderboardSettings()
     /// A short confirmation shown at the top, e.g. after a password reset.
     @State private var toastMessage: PMFToastMessage?
     /// Whether this account connected Apple Health, and when a sync changed logged swims.
@@ -67,9 +69,12 @@ struct RootView: View {
         // .tabBarMinimizeBehavior(onSwimTimesList ? .never : .onScrollDown)
         // The accessory slot holds search on the Swim Times list and "Log a swim" on the My Swims
         // root. Either way the system slides it down beside the tab bar when that minimizes.
-        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory) {
+        .bottomAccessory(isEnabled: showsSearchAccessory || showsLogSwimAccessory || showsLogInAccessory) {
             if selection == .mySwims {
                 LogSwimAccessory { mySwimsViewModel.logSwim() }
+            } else if selection == .profile {
+                // Opens the sign-in flow (A4, with a link to A2 Sign up) over the tabs.
+                LogInAccessory { session.showAuth(.logIn) }
             } else {
                 ScheduleSearchAccessory(viewModel: scheduleViewModel)
             }
@@ -88,15 +93,29 @@ struct RootView: View {
             AnyView(GoalSheet())
         })
         .environment(goalStore)
+        .environment(leaderboardSettings)
+        // Home's leaderboard card opens the Leaderboards page through this.
+        .environment(\.leaderboardsDestination, LeaderboardsDestination { board in
+            AnyView(LeaderboardsView(initialBoard: board))
+        })
         // Profile, My Swims and onboarding open Connect Apple Health through this, without
         // importing the HealthKit feature.
         .environment(\.appleHealthDestination, appleHealthDestination)
         .environment(appleHealth)
+        // A past swim's page on Home opens Log a swim with that swim picked.
+        .environment(\.logSwimDestination, LogSwimDestination { plannedSwimID in
+            mySwimsViewModel.logSwim(plannedSwimID: plannedSwimID)
+            selection = .mySwims
+        })
         // Home's Next swim card opens its pool through this, without importing Schedule.
         .environment(\.poolDetailDestination, PoolDetailDestination { poolID in
             AnyView(PoolDetailByIDView(poolID: poolID))
         })
         .preferredColorScheme(appearance.colorScheme)
+        #if DEBUG
+        // Profile > Feature Tester runs these (development builds).
+        .environment(\.debugActions, debugActions)
+        #endif
         .onAppear {
             normalizeSelection()
             showWelcomeOnFirstLaunch()
@@ -106,6 +125,7 @@ struct RootView: View {
         .task(id: session.isSignedIn) {
             await syncAppleHealth()
             guard session.isSignedIn else { return }
+            await leaderboardSettings.load()
             try? await APICalendarService().sync()
         }
         // Apple Health swims added since the last sync are saved whenever the app comes back.
@@ -116,28 +136,57 @@ struct RootView: View {
         .onChange(of: session.mode) { _, mode in
             normalizeSelection()
             // A guest has no goal; the next sign-in loads it again.
-            if mode != .signedIn { goalStore.reset() }
+            if mode != .signedIn {
+                goalStore.reset()
+                leaderboardSettings.reset()
+            }
         }
         .pmfToast($toastMessage)
         // One cover for both flows, so when the sign-in flow ends on a new account the screen
         // goes straight from it to onboarding.
-        .fullScreenCover(item: fullScreenFlow) { flow in
-            switch flow {
-            case .auth(let prompt):
-                AuthFlowView(
-                    start: prompt.flowStart,
-                    auth: auth,
-                    onNotice: { toastMessage = .success($0) },
-                    onAccountConfirmed: { session.beginOnboarding() }
-                ) {
-                    session.authPrompt = nil
-                }
-            case .onboarding:
-                OnboardingFlowView {
-                    session.finishOnboarding()
+        .fullScreenCover(item: fullScreenFlow, onDismiss: fullScreenFlowDismissed) { flow in
+            Group {
+                switch flow {
+                case .auth(let prompt):
+                    AuthFlowView(
+                        start: prompt.flowStart,
+                        auth: auth,
+                        onNotice: { toastMessage = .success($0) },
+                        onAccountConfirmed: { session.beginOnboarding() }
+                    ) {
+                        session.authPrompt = nil
+                    }
+                case .onboarding:
+                    OnboardingFlowView {
+                        session.finishOnboarding()
+                    }
                 }
             }
+            #if DEBUG
+            .devTestExitButton()
+            #endif
         }
+        #if DEBUG
+        // "Exit Dev Test" on a screen the Feature Tester opened: close it and show Home.
+        .onChange(of: DebugSettings.shared.exitCount) {
+            session.authPrompt = nil
+            if session.needsOnboarding { session.finishOnboarding() }
+            selection = .home
+        }
+        #endif
+    }
+
+    /// The sign-in or onboarding cover closed.
+    private func fullScreenFlowDismissed() {
+        #if DEBUG
+        DebugSettings.shared.endDevTest()
+        #endif
+    }
+
+    /// Guests on Profile: "Log in or Sign up" above the tabs. It also keeps the guest tab bar full
+    /// width on both tabs, as the search bar does on Swim Times (decided 2026-12-05).
+    private var showsLogInAccessory: Bool {
+        !session.isSignedIn && selection == .profile
     }
 
     private var onSwimTimesList: Bool {
@@ -183,6 +232,36 @@ struct RootView: View {
             AnyView(ConnectAppleHealthView(service: service, userID: session.user?.id, onFinished: onFinished))
         }
     }
+
+    #if DEBUG
+    /// Profile > Feature Tester's actions in features Profile can't import (development builds).
+    private var debugActions: DebugActions {
+        let service = healthKitService
+        let session = self.session
+        let link = appleHealth
+        return DebugActions(
+            syncAppleHealth: {
+                guard let userID = session.user?.id else { return "Not signed in" }
+                let store = HealthSyncStore(userID: userID)
+                guard store.isConnected else { return "Apple Health isn't connected" }
+                guard service.isAvailable else { return "Apple Health isn't available on this device" }
+                do {
+                    let result = try await HealthSync(service: service, repository: APIHealthSyncRepository(), store: store).run()
+                    if result.changedSwims { link.noteSwimsChanged() }
+                    return HealthImportViewModel.toastText(for: result) ?? "No new swims"
+                } catch {
+                    return "Sync failed: \(error.localizedDescription)"
+                }
+            },
+            resetAppleHealthSync: {
+                guard let userID = session.user?.id else { return "Not signed in" }
+                let store = HealthSyncStore(userID: userID)
+                store.anchor = nil
+                return "The next sync reads every swim again"
+            }
+        )
+    }
+    #endif
 
     /// Reads and saves the Apple Health swims added since the last sync, when this account
     /// connected Apple Health (claude/pmf-healthkit-decisions.md). Shows how many arrived.

@@ -56,5 +56,3 @@ enum PMFColor {
     /// Hairline card border.
     static let separator     = primary.opacity(0.12)
 }
-
-

@@ -153,23 +153,20 @@ final class PoolDetailViewModel {
     }
 
     /// Apple Maps directions to the pool: by coordinates when known, otherwise by address.
-    var directionsURL: URL? {
-        var components = URLComponents(string: "https://maps.apple.com/")
-        let destination: String
-        if let latitude = pool.latitude, let longitude = pool.longitude {
-            destination = "\(latitude),\(longitude)"
-        } else {
-            destination = "\(pool.address), Montréal, QC"
-        }
-        components?.queryItems = [
-            URLQueryItem(name: "daddr", value: destination),
-            URLQueryItem(name: "q", value: pool.name),
-        ]
-        return components?.url
-    }
+    var directionsURL: URL? { pool.directionsURL }
 
     /// "Indoor", "Outdoor" or "Indoor & outdoor".
     var typeLabel: String { pool.typeLabel }
 
     func isStale(at now: Date) -> Bool { pool.isStale(at: now) }
+
+    /// When the hours were last confirmed: "today at 2:30 PM" (the phone's 12/24-hour setting)
+    /// when that was today, otherwise the date, "Dec 3".
+    func verifiedDescription(at now: Date, calendar: Calendar = .current) -> String {
+        let verified = pool.lastVerified
+        if calendar.isDate(verified, inSameDayAs: now) {
+            return "today at \(verified.formatted(date: .omitted, time: .shortened))"
+        }
+        return verified.formatted(.dateTime.month(.abbreviated).day())
+    }
 }

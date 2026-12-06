@@ -20,6 +20,10 @@ struct PMFPeriodAxes: ViewModifier {
     let yStride: Double
     /// Periods visible at once before the chart scrolls sideways.
     var visibleCount = 6
+    /// Press and hold on a bar selects it (the chart's own selection, so sideways scrolling still
+    /// works). With this on, the selected bar's label turns accent (its text doesn't change) and
+    /// the current period's label goes back to the quiet colour while something is selected.
+    var highlightsSelection = false
     @Binding var selection: String?
 
     func body(content: Content) -> some View {
@@ -31,9 +35,11 @@ struct PMFPeriodAxes: ViewModifier {
                 AxisMarks { value in
                     AxisValueLabel {
                         if let id = value.as(String.self), let label = labelByID[id] {
-                            // The current period's label is in the accent colour.
+                            // Accent marks the tapped period; with nothing tapped it marks the
+                            // current one.
+                            let marked = highlightsSelection && selection != nil ? selection : currentID
                             Text(label)
-                                .foregroundStyle(id == currentID ? PMFColor.accent : PMFColor.textSecondary)
+                                .foregroundStyle(id == marked ? PMFColor.accent : PMFColor.textSecondary)
                         }
                     }
                 }

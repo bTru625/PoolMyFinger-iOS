@@ -55,9 +55,13 @@ enum CatalogMapping {
         guard shownAccess.contains(dto.access) else { return nil }
         var slots: [FreeSwimSlot] = []
         var exceptions: [ScheduleException] = []
+        let today = calendar.startOfDay(for: now)
         for day in dto.days {
             guard let date = WireFormat.day(day.date, calendar: calendar),
-                  let weekday = WireFormat.dayOfWeek(day.weekday)
+                  let weekday = WireFormat.dayOfWeek(day.weekday),
+                  // A saved copy from an earlier day (offline) still holds days that have passed;
+                  // their slots would otherwise come back as next week's.
+                  date >= today
             else { continue }
             if day.closed {
                 exceptions.append(ScheduleException(
@@ -72,7 +76,7 @@ enum CatalogMapping {
                     date: date, kind: .notice, reason: notice
                 ))
             }
-            for session in day.sessions {
+            for session in withoutDuplicates(day.sessions) {
                 guard let slot = slot(from: session, weekday: weekday) else { continue }
                 if !slots.contains(where: { $0.backendID == slot.backendID && $0.dayOfWeek == slot.dayOfWeek }) {
                     slots.append(slot)
@@ -84,7 +88,6 @@ enum CatalogMapping {
         }
         if let closure = dto.closure, !exceptions.contains(where: { $0.kind == .closed && $0.isAllDay }) {
             // The City's pool-wide notice has no dates; the days say whether it is closed.
-            let today = calendar.startOfDay(for: now)
             exceptions.append(ScheduleException(
                 id: stableID(kind: 3, poolID: dto.id, number: dayNumber(today, calendar: calendar)),
                 date: today, kind: .notice, reason: closure.notice
@@ -105,6 +108,55 @@ enum CatalogMapping {
             sourceURL: URL(string: dto.sourceUrl),
             exceptions: exceptions
         )
+    }
+
+    // MARK: Duplicate sessions (temporary, 2026-12-05)
+
+    /// The day's sessions with duplicates removed. TEMPORARY: some pools come from the backend
+    /// with the same swim time twice under different slot ids; the backend team will fix the
+    /// source after the demo, then this can go.
+    ///
+    /// Duplicates are sessions on the same day with the same start time, end time and audience
+    /// (decided 2026-12-05; the same times for a different audience are two real sessions).
+    /// One of each group is kept, where the first of the group was: a cancelled one if any
+    /// (`cancelled` or `pool_closed`, so a City cancellation is never hidden), then one with lane
+    /// information, then the lowest slot id, so the same one wins on every load.
+    static func withoutDuplicates(_ sessions: [SessionDTO]) -> [SessionDTO] {
+        var kept: [SessionDTO] = []
+        var positions: [DuplicateKey: Int] = [:]
+        for session in sessions {
+            let key = DuplicateKey(session)
+            if let index = positions[key] {
+                if precedes(session, kept[index]) { kept[index] = session }
+            } else {
+                positions[key] = kept.count
+                kept.append(session)
+            }
+        }
+        return kept
+    }
+
+    /// Same start, end and audience. Times compare as minutes, so "17:00" and "17:00:00" match.
+    private struct DuplicateKey: Hashable {
+        let start: String
+        let end: String
+        let audience: String
+
+        init(_ session: SessionDTO) {
+            start = WireFormat.minutes(fromTime: session.startTime).map(String.init) ?? session.startTime
+            end = WireFormat.minutes(fromTime: session.endTime).map(String.init) ?? session.endTime
+            audience = session.audience
+        }
+    }
+
+    /// True when `candidate` should be shown instead of `current`.
+    private static func precedes(_ candidate: SessionDTO, _ current: SessionDTO) -> Bool {
+        let rank = { (session: SessionDTO) -> (Int, Int, Int) in
+            let cancelled = ["cancelled", "pool_closed"].contains(session.state) ? 0 : 1
+            let lanes = ["yes", "no"].contains(session.lanes) ? 0 : 1
+            return (cancelled, lanes, session.slotId)
+        }
+        return rank(candidate) < rank(current)
     }
 
     /// A session as the app's weekly slot (`dayOfWeek` from the day it falls on).

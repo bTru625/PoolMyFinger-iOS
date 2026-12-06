@@ -15,23 +15,25 @@ struct PoolCardView: View {
     var onPlanSlot: ((PoolDetailSlot) -> Void)? = nil
 
     @State private var isExpanded = false
+    /// "Today's Past Swim Times", collapsed until opened.
+    @State private var showsPastToday = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            // Neighbourhood on the left, pool type on the right.
-            HStack(spacing: PMFSpacing.s) {
-                PMFChip(text: pool.region.name)
-                Spacer(minLength: 0)
-                PMFChip(text: pool.typeLabel, style: .primary)
-            }
-
-            VStack(alignment: .leading, spacing: PMFSpacing.xs) {
-                Text(pool.name)
-                    .font(.headline)
-                    .foregroundStyle(PMFColor.text)
+            // Pool type in the top right corner beside the name; address under it, then the
+            // neighbourhood.
+            VStack(alignment: .leading, spacing: PMFSpacing.s) {
+                HStack(alignment: .top, spacing: PMFSpacing.s) {
+                    Text(pool.name)
+                        .font(.headline)
+                        .foregroundStyle(PMFColor.text)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    PMFChip(text: pool.typeLabel, style: .primary)
+                }
                 Text(pool.address)
                     .font(PMFFont.secondary)
                     .foregroundStyle(PMFColor.textSecondary)
+                PMFChip(text: pool.region.name)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -81,7 +83,7 @@ struct PoolCardView: View {
         case .doneForToday:
             statusPill("No more free swim today", icon: "moon", highlighted: false, isClosed: true)
         case .noFreeSwimToday:
-            statusPill("No free swim today", icon: "xmark.circle", highlighted: false, isClosed: true)
+            statusPill("No more swims today", icon: "xmark.circle", highlighted: false, isClosed: true)
         }
     }
 
@@ -143,6 +145,47 @@ struct PoolCardView: View {
         }
     }
 
+    /// Today: the slots still ahead, then the past ones (over, or ending within 15 minutes) in a
+    /// collapsed section.
+    @ViewBuilder
+    private func todayCards(_ day: PoolDetailDay) -> some View {
+        let split = TodaySlots.split(day.slots, at: now)
+        if day.closure != nil {
+            emptyNote("Closed today")
+        } else if day.slots.isEmpty {
+            emptyNote("No free swim today")
+        } else {
+            if split.current.isEmpty {
+                emptyNote("No more free swim today")
+            } else {
+                VStack(spacing: PMFSpacing.m) {
+                    ForEach(split.current) { slotCard($0) }
+                }
+            }
+            if !split.past.isEmpty {
+                Button {
+                    withAnimation(.snappy) { showsPastToday.toggle() }
+                } label: {
+                    HStack {
+                        Text("Today's Past Swim Times")
+                        Spacer()
+                        Image(systemName: "chevron.down")
+                            .rotationEffect(.degrees(showsPastToday ? 180 : 0))
+                    }
+                    .font(PMFFont.chip)
+                    .foregroundStyle(PMFColor.textSecondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(showsPastToday ? "Expanded" : "Collapsed")
+                if showsPastToday {
+                    VStack(spacing: PMFSpacing.m) {
+                        ForEach(split.past) { slotCard($0) }
+                    }
+                }
+            }
+        }
+    }
+
     private func emptyNote(_ text: String) -> some View {
         Text(text)
             .font(PMFFont.secondary)
@@ -154,7 +197,7 @@ struct PoolCardView: View {
         return VStack(alignment: .leading, spacing: PMFSpacing.m) {
             if showsToday {
                 if let todayDay = detail.today(from: now) {
-                    slotCards(todayDay, closedNote: "Closed today", emptyText: "No free swim today")
+                    todayCards(todayDay)
                 } else {
                     emptyNote("No free swim today")
                 }

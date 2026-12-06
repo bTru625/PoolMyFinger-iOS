@@ -33,7 +33,8 @@ final class HealthImportViewModel {
     private(set) var isSyncing = false
     /// Set when the last sync failed after connecting; the next one retries.
     private(set) var syncError: String?
-    /// True once, right after the first connect: the leaderboard opt-in sheet shows.
+    /// True once, right after the first connect: the public leaderboard alert shows (2026-12-05;
+    /// the buddies board is offered on Home when a first buddy accepts).
     var offersLeaderboards = false
 
     private let service: any HealthKitService
@@ -88,16 +89,6 @@ final class HealthImportViewModel {
         } catch {
             syncError = "Couldn't add your swims from Apple Health. They'll be added next time."
             return nil
-        }
-    }
-
-    /// Saves the leaderboard opt-in. Returns true when saved.
-    func saveLeaderboards(buddies: Bool, publicBoard: Bool) async -> Bool {
-        do {
-            try await repository.setLeaderboards(buddies: buddies, publicBoard: publicBoard)
-            return true
-        } catch {
-            return false
         }
     }
 

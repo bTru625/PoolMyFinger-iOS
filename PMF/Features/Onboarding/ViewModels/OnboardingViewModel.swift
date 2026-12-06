@@ -61,12 +61,20 @@ final class OnboardingViewModel {
     }
 
     var nameProblem: String? {
-        name.trimmingCharacters(in: .whitespacesAndNewlines).count > Self.nameLimit
-            ? "Use \(Self.nameLimit) characters or fewer." : nil
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).count > Self.nameLimit {
+            return "Use \(Self.nameLimit) characters or fewer."
+        }
+        // Only a new name is checked for blocked words; one already saved is left as it is.
+        guard let cleanName, cleanName != savedProfile?.displayName else { return nil }
+        return AuthValidation.displayNameProblem(cleanName)
     }
 
     /// Why the username can't be used, or nil when it's fine (the username is required).
-    var usernameProblem: String? { AuthValidation.usernameProblem(username) }
+    /// A username already saved isn't checked for blocked words again.
+    var usernameProblem: String? {
+        let isSaved = AuthValidation.normalizedUsername(username) == savedProfile?.username
+        return AuthValidation.usernameProblem(username, checkWords: !isSaved)
+    }
 
     /// `usernameProblem`, but only once something has been typed.
     var usernameHint: String? { username.isEmpty ? nil : usernameProblem }

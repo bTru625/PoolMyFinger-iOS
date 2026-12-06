@@ -54,6 +54,8 @@ final class LogSwimViewModel {
     private let now: () -> Date
     /// The saved swim being edited; nil when logging a new one.
     private let editing: SwimSession?
+    /// A planned swim to pick once the list has loaded (Home's "Log this swim").
+    private var preselectedPlannedSwimID: UUID?
     /// Id of a new swim, so saving again after a failure replaces it instead of adding another.
     private let newID = UUID()
 
@@ -61,8 +63,10 @@ final class LogSwimViewModel {
         repository: MySwimsRepository,
         locator: PostalCodeLocator = MapKitPostalCodeLocator(),
         editing: SwimSession? = nil,
+        preselectedPlannedSwimID: UUID? = nil,
         now: @escaping () -> Date = { .now }
     ) {
+        self.preselectedPlannedSwimID = preselectedPlannedSwimID
         self.repository = repository
         self.locator = locator
         self.editing = editing
@@ -108,6 +112,11 @@ final class LogSwimViewModel {
             loggable.sort { $0.startsAt > $1.startsAt }
         }
         loggablePlannedSwims = loggable
+        // Picking it fills in its date, start time and pool (`applyPlannedSwim`).
+        if let id = preselectedPlannedSwimID {
+            preselectedPlannedSwimID = nil
+            if loggable.contains(where: { $0.id == id }) { plannedSwimID = id }
+        }
         usedPoolIDs = LogSwimRules.usedPoolIDs(sessions: sessions, planned: planned)
         hasLoaded = true
 

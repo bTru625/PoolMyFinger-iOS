@@ -18,8 +18,6 @@ protocol HealthSyncRepository: Sendable {
     /// Adds a logged swim, or replaces the one with the same id.
     func saveSession(_ session: SwimSession) async throws
     func deleteSession(id: UUID) async throws
-    /// Turns the two leaderboard opt-ins on or off (PATCH /me/profile).
-    func setLeaderboards(buddies: Bool, publicBoard: Bool) async throws
 }
 
 struct APIHealthSyncRepository: HealthSyncRepository {
@@ -50,10 +48,5 @@ struct APIHealthSyncRepository: HealthSyncRepository {
 
     func deleteSession(id: UUID) async throws {
         _ = try await client.send(Endpoint<EmptyResponse>.deleteSwim(id: id))
-    }
-
-    func setLeaderboards(buddies: Bool, publicBoard: Bool) async throws {
-        let patch = ProfilePatchDTO(onLeaderboards: buddies, onPublicLeaderboard: publicBoard)
-        _ = try await client.send(try .updateMyProfile(patch))
     }
 }

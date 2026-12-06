@@ -10,11 +10,25 @@ import SwiftUI
 /// anywhere on it opens the explanation sheet. It's the top-left block of Home's top card,
 /// with `CFloPhraseCard` underneath.
 /// Shows a number only; the score itself comes from the dashboard data.
+///
+/// When the score rose (`change`), it plays a short animation (decided 2026-12-05): "+5" fades
+/// in at the top right with two buzzes, the digits roll from the old score to the new one like
+/// an odometer, then "+5" fades out with two more buzzes. The "+5" is `accent` with
+/// `onHighlight` text (6.9:1 in light mode, 9.6:1 in dark; coral text straight on the card would
+/// be only 1.9:1 in light mode).
 struct CFloCard: View {
     /// nil when there's no score to show.
     let score: Int?
+    /// A rise to play now; nil shows the score as it is. `onChangeFinished` is called when it's done.
+    var change: CFloChange?
+    var onChangeFinished: () -> Void = {}
 
     @State private var showInfo = false
+    /// The digits while the animation plays; nil otherwise (then `score` shows).
+    @State private var playingScore: Int?
+    @State private var badgeText = ""
+    @State private var isBadgeVisible = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 48
 
     var body: some View {
@@ -26,10 +40,11 @@ struct CFloCard: View {
                     .pmfEyebrow()
 
                 Group {
-                    if let score {
-                        Text(String(score))
+                    if let shown = playingScore ?? score {
+                        Text(String(shown))
                             .foregroundStyle(PMFColor.text)
                             .monospacedDigit()
+                            .contentTransition(.numericText(value: Double(shown)))
                     } else {
                         Text("—")
                             .foregroundStyle(PMFColor.textSecondary)
@@ -43,16 +58,60 @@ struct CFloCard: View {
             .padding(.horizontal, PMFSpacing.l)
             .padding(.vertical, PMFSpacing.s)
             .frame(maxWidth: .infinity)
+            .overlay(alignment: .topTrailing) { changeBadge }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(score.map { "C.Flo score \($0)" } ?? "C.Flo, no score yet")
+        .task(id: change) { await play() }
+        .accessibilityLabel((playingScore ?? score).map { "C.Flo score \($0)" } ?? "C.Flo, no score yet")
         .accessibilityHint("Explains what C.Flo is")
         .sheet(isPresented: $showInfo) {
             CFloInfoSheet()
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
         }
+    }
+}
+
+extension CFloCard {
+    /// The "+5" in the top right corner.
+    private var changeBadge: some View {
+        Text(badgeText)
+            .font(.caption.weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(PMFColor.onHighlight)
+            .padding(.horizontal, PMFSpacing.s)
+            .padding(.vertical, PMFSpacing.xs)
+            .background(PMFColor.accent, in: Capsule())
+            .padding(.top, PMFSpacing.xs)
+            .padding(.trailing, PMFSpacing.s)
+            .opacity(isBadgeVisible ? 1 : 0)
+            .accessibilityHidden(true)
+    }
+
+    /// Fade in with two buzzes, roll the digits, fade out with two buzzes.
+    private func play() async {
+        guard let change else { return }
+        badgeText = change.text
+        playingScore = change.from
+        AccessibilityNotification.Announcement("Your C.Flo score increased by \(change.points)").post()
+        withAnimation(.easeOut(duration: 0.4)) { isBadgeVisible = true }
+        PMFHaptics.shared.doubleBuzz()
+        do {
+            try await Task.sleep(for: .milliseconds(700))
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 1.4)) { playingScore = change.to }
+            try await Task.sleep(for: .milliseconds(1_900))
+            withAnimation(.easeIn(duration: 0.4)) { isBadgeVisible = false }
+            PMFHaptics.shared.doubleBuzz()
+            try await Task.sleep(for: .milliseconds(450))
+        } catch {
+            // Cancelled (the tab changed): start again from the top next time.
+            isBadgeVisible = false
+            playingScore = nil
+            return
+        }
+        playingScore = nil
+        onChangeFinished()
     }
 }
 
@@ -110,6 +169,13 @@ struct CFloInfoSheet: View {
     .frame(width: 180, height: 180)
     .padding()
     .pmfScreenBackground()
+}
+
+#Preview("Rise: +184") {
+    CFloCard(score: 1184, change: CFloChange(from: 1000, to: 1184, weekStart: .now))
+        .frame(width: 180)
+        .padding()
+        .pmfScreenBackground()
 }
 
 #Preview("No score") {

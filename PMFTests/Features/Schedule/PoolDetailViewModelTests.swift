@@ -278,4 +278,45 @@ struct PoolDetailHighlightTests {
     @Test func noPickedWeekdaysGivesNoDays() {
         #expect(PoolDetailViewModel(pool: pool()).days(onWeekdays: [], from: now, calendar: calendar).isEmpty)
     }
+
+    // MARK: Today's past swim times (pool card)
+
+    @Test func pastSlotsGoInTheirOwnGroup() {
+        let today = PoolDetailViewModel(pool: pool()).week(from: now, calendar: calendar)[0]
+        let split = TodaySlots.split(today.slots, at: now, calendar: calendar)
+
+        // 1:00 pm: 9:00 is over, 12:30 to 1:30 still has more than 15 minutes, 5:00 pm is ahead.
+        #expect(split.past.map(\.slot.startMinutes) == [9 * 60])
+        #expect(split.current.map(\.slot.startMinutes) == [12 * 60 + 30, 17 * 60])
+    }
+
+    @Test func aSlotEndingWithinFifteenMinutesCountsAsPast() {
+        let later = calendar.date(byAdding: .minute, value: 20, to: now)!
+        let today = PoolDetailViewModel(pool: pool()).week(from: later, calendar: calendar)[0]
+        let split = TodaySlots.split(today.slots, at: later, calendar: calendar)
+
+        // 1:20 pm: the 12:30 to 1:30 slot ends in 10 minutes.
+        #expect(split.past.map(\.slot.startMinutes) == [9 * 60, 12 * 60 + 30])
+        #expect(split.current.map(\.slot.startMinutes) == [17 * 60])
+    }
+
+    @Test func aSlotEndingInExactlyFifteenMinutesCountsAsPast() {
+        let later = calendar.date(byAdding: .minute, value: 15, to: now)!
+        let today = PoolDetailViewModel(pool: pool()).week(from: later, calendar: calendar)[0]
+        #expect(TodaySlots.split(today.slots, at: later, calendar: calendar).past.count == 2)
+    }
+
+    // MARK: Hours last confirmed
+
+    @Test func hoursConfirmedTodayShowTheTime() {
+        let text = PoolDetailViewModel(pool: pool()).verifiedDescription(at: now, calendar: calendar)
+        #expect(text.hasPrefix("today at "))
+    }
+
+    @Test func hoursConfirmedEarlierShowTheDate() {
+        let nextDay = calendar.date(byAdding: .day, value: 1, to: now)!
+        let text = PoolDetailViewModel(pool: pool()).verifiedDescription(at: nextDay, calendar: calendar)
+        #expect(!text.hasPrefix("today"))
+        #expect(text.contains("20"))
+    }
 }

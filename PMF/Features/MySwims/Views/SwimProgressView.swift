@@ -10,8 +10,9 @@ import SwiftUI
 /// (every month since the first swim). A Weeks / Months picker sits on top and a Time / Distance
 /// picker under the graph; switching between time and distance slides the graph sideways, toward
 /// the side of the picker the new option is on. The current week or month is dimmer (still in
-/// progress) and its axis label is in the accent colour; tapping a bar shows that period's
-/// figure. The page hides this card until the swimmer has logged a swim.
+/// progress) and its axis label is in the accent colour; tapping a bar turns its axis label
+/// accent (the text stays) and the current period's label goes back to the quiet colour; the line
+/// above the graph shows the tapped period's figure. The page hides this card until the swimmer has logged a swim.
 struct SwimProgressView: View {
     @Bindable var viewModel: MySwimsViewModel
     let now: Date
@@ -37,12 +38,10 @@ struct SwimProgressView: View {
     var body: some View {
         let periods = isWeeks ? viewModel.weeklyTotals(through: now) : viewModel.monthlyTotals(through: now)
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Picker("Period", selection: $viewModel.progressPeriod) {
-                ForEach(ProgressPeriod.allCases) { period in
-                    Text(period.title).tag(period)
-                }
-            }
-            .pickerStyle(.segmented)
+            PMFAccentSegmented(
+                title: "Period", options: ProgressPeriod.allCases, label: \.title,
+                selection: $viewModel.progressPeriod
+            )
 
             if !periods.isEmpty {
                 ZStack {
@@ -171,6 +170,7 @@ struct SwimProgressView: View {
             currentID: currentID,
             yStride: yStep,
             visibleCount: Self.visibleCount,
+            highlightsSelection: true,
             selection: $selectedID
         ))
         .frame(height: 190)
