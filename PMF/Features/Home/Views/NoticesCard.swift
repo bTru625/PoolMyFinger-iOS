@@ -14,6 +14,9 @@ import SwiftUI
 
 struct NoticesCard: View {
     let notices: [AppNotice]
+    /// The "Notifications" heading above the cards. Off on the Notifications page, whose large
+    /// title says it.
+    var showsTitle = true
     /// The swim a notice is about, for the card inside it. nil shows none.
     var swimSummary: (AppNotice) -> NoticeSwimSummary? = { _ in nil }
     /// A swim card was tapped.
@@ -25,10 +28,12 @@ struct NoticesCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PMFSpacing.m) {
-            Text("Notifications")
-                .font(.headline)
-                .foregroundStyle(PMFColor.text)
-                .accessibilityAddTraits(.isHeader)
+            if showsTitle {
+                Text("Notifications")
+                    .font(.headline)
+                    .foregroundStyle(PMFColor.text)
+                    .accessibilityAddTraits(.isHeader)
+            }
             ForEach(notices) { notice in
                 noticeRow(notice)
             }

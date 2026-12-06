@@ -33,6 +33,14 @@ struct CalendarDayCell: Identifiable, Hashable {
     /// The day's first planned swim (merged across back-to-back sessions), if any.
     var plannedSwimID: UUID?
     var plannedStart: Date?
+    /// The planned swim is over and wasn't logged (the day isn't a swam day).
+    var plannedIsPast = false
+    var plannedEnd: Date?
+    var plannedPoolName: String?
+    /// Swim Buddies are coming to the planned swim.
+    var plannedHasBuddies = false
+    /// The pool of the day's first logged swim.
+    var loggedPoolName: String?
 
     var id: Date { date }
     var hasPlannedSwim: Bool { plannedSwimID != nil }
@@ -388,10 +396,14 @@ final class HomeViewModel {
         let swimDays = Set(dashboard.swims.map { calendar.startOfDay(for: $0) })
         let today = calendar.startOfDay(for: now)
         var loggedByDay: [Date: (minutes: Int, metres: Int)] = [:]
+        var loggedPoolByDay: [Date: (date: Date, name: String)] = [:]
         for amount in dashboard.swimAmounts {
             let day = calendar.startOfDay(for: amount.date)
             loggedByDay[day, default: (0, 0)].minutes += amount.minutes
             loggedByDay[day, default: (0, 0)].metres += amount.metres
+            if let name = amount.poolName, loggedPoolByDay[day].map({ amount.date < $0.date }) ?? true {
+                loggedPoolByDay[day] = (amount.date, name)
+            }
         }
         // The earliest planned swim of each day.
         var plannedByDay: [Date: ScheduledSwim] = [:]
@@ -412,7 +424,12 @@ final class HomeViewModel {
                 minutes: loggedByDay[date]?.minutes ?? 0,
                 metres: loggedByDay[date]?.metres ?? 0,
                 plannedSwimID: plannedByDay[date]?.id,
-                plannedStart: plannedByDay[date]?.startsAt
+                plannedStart: plannedByDay[date]?.startsAt,
+                plannedIsPast: plannedByDay[date].map { $0.endsAt <= now } ?? false,
+                plannedEnd: plannedByDay[date]?.endsAt,
+                plannedPoolName: plannedByDay[date]?.poolName,
+                plannedHasBuddies: plannedByDay[date].map { !$0.swimmingWith.isEmpty } ?? false,
+                loggedPoolName: loggedPoolByDay[date]?.name
             )
         }
 

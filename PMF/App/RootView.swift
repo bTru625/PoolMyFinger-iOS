@@ -15,6 +15,8 @@ struct RootView: View {
     @State private var scheduleViewModel = ScheduleViewModel()
     /// Owns My Swims navigation (the tab pushes Log a swim through it).
     @State private var mySwimsViewModel = MySwimsViewModel()
+    /// The tab Log a swim was opened from (Home's shortcuts), to go back to when it closes.
+    @State private var logSwimReturnTab: AppTab?
     /// The swimmer's weekly goal, shared by Home, Profile and the goal sheet.
     @State private var goalStore = GoalStore()
     /// Who can see which leaderboard; Preferences, Home and the Leaderboards page read it.
@@ -103,10 +105,21 @@ struct RootView: View {
         .environment(\.appleHealthDestination, appleHealthDestination)
         .environment(appleHealth)
         // A past swim's page on Home opens Log a swim with that swim picked.
+        // Log a swim stays a page in My Swims; back (or saving) returns to the tab it was opened from.
         .environment(\.logSwimDestination, LogSwimDestination { plannedSwimID in
+            if selection != .mySwims { logSwimReturnTab = selection }
             mySwimsViewModel.logSwim(plannedSwimID: plannedSwimID)
             selection = .mySwims
         })
+        .onChange(of: mySwimsViewModel.navigationPath.count) { _, count in
+            guard count == 0, let origin = logSwimReturnTab else { return }
+            logSwimReturnTab = nil
+            selection = origin
+        }
+        // Leaving My Swims by hand forgets where Log a swim was opened from.
+        .onChange(of: selection) { _, tab in
+            if tab != .mySwims { logSwimReturnTab = nil }
+        }
         // Home's Next swim card opens its pool through this, without importing Schedule.
         .environment(\.poolDetailDestination, PoolDetailDestination { poolID in
             AnyView(PoolDetailByIDView(poolID: poolID))

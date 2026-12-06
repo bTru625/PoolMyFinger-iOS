@@ -33,6 +33,10 @@ struct HomeView: View {
     @State private var isOnScreen = false
     /// A Swim Buddy request waiting for "Block?" to be confirmed.
     @State private var requestToBlock: AppNotice?
+    /// The size of the Home screen, to tell landscape from portrait.
+    @State private var screenSize: CGSize = .zero
+    /// The goal ring's side while the phone was upright, kept so landscape draws it the same size.
+    @State private var portraitRingSide: CGFloat?
 
     private struct PendingCancel: Identifiable {
         let swim: ScheduledSwim
@@ -70,6 +74,16 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
+    private var isLandscape: Bool { screenSize.width > screenSize.height && screenSize.height > 0 }
+
+    /// The ring's side in landscape: what it was upright (measured), or worked out from the
+    /// shorter screen side when Home first opened sideways.
+    private var ringSide: CGFloat {
+        if let portraitRingSide { return portraitRingSide }
+        let upright = min(screenSize.width, screenSize.height)
+        return max(120, (upright - 2 * PMFSpacing.l - 2 * PMFSpacing.m - PMFSpacing.m) / 2)
+    }
+
     /// One container card. The top differs by version, the rest is shared:
     /// - With a weekly goal: the C.Flo block on the left and the goal ring on the right.
     /// - Without one: the C.Flo score and, beside it, the phrase (or what to do to get a score),
@@ -79,10 +93,25 @@ struct HomeView: View {
     private func topCard(now: Date) -> some View {
         let upcoming = viewModel.upcomingSwims(at: now)
         return VStack(spacing: PMFSpacing.m) {
-            if let goal = viewModel.weeklyGoal {
+            if let goal = viewModel.weeklyGoal, isLandscape {
+                // Sideways: the score far left, the phrase in the middle and the ring far right,
+                // the ring the same size as upright.
+                HStack(spacing: PMFSpacing.m) {
+                    CFloCard(score: viewModel.cflo, change: isOnScreen ? viewModel.cfloChange : nil, onChangeFinished: viewModel.finishCFloChange)
+                        .frame(width: ringSide)
+                    CFloPhraseCard(text: viewModel.phrase)
+                        .frame(maxWidth: .infinity)
+                    WeeklyGoalCard(progress: goal)
+                        .frame(width: ringSide, height: ringSide)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else if let goal = viewModel.weeklyGoal {
                 HStack(spacing: PMFSpacing.m) {
                     cfloColumn
                     WeeklyGoalCard(progress: goal)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                            if !isLandscape, width > 0 { portraitRingSide = width }
+                        }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -122,6 +151,55 @@ struct HomeView: View {
         }
     }
 
+    /// The notifications as cards, for the Notifications page.
+    private var noticesCard: some View {
+        NoticesCard(
+            notices: viewModel.notices,
+            showsTitle: false,
+            swimSummary: { viewModel.swimSummary(for: $0) },
+            onOpenSwim: openSwim,
+            onInvite: { notice, answer in
+                Task {
+                    await viewModel.answer(notice, with: answer)
+                    showResult(answer == .accept ? "Swim added to your plan" : nil)
+                }
+            },
+            onBuddyRequest: { notice, answer in
+                if answer == .block {
+                    requestToBlock = notice
+                } else {
+                    Task {
+                        let accepted = await viewModel.answer(notice, with: answer)
+                        showResult(answer == .accept ? "Swim Buddy added" : nil)
+                        // A first buddy unlocks the Swim Buddies board.
+                        if accepted, answer == .accept { await leaderboards?.load() }
+                    }
+                }
+            },
+            onAnswer: { notice, answer in Task { await viewModel.answer(notice, with: answer); showResult(nil) } },
+            onDismiss: { notice in Task { await viewModel.dismiss(notice); showResult(nil) } }
+        )
+    }
+
+    /// The Notifications page (pushed from the bell on Home): large title, each notice its own card.
+    private var notificationsPage: some View {
+        ScrollView {
+            if viewModel.notices.isEmpty {
+                Text("No notifications")
+                    .font(PMFFont.body)
+                    .foregroundStyle(PMFColor.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, PMFSpacing.xxl)
+            } else {
+                noticesCard
+                    .padding(PMFSpacing.l)
+            }
+        }
+        .navigationTitle("Notifications")
+        .navigationBarTitleDisplayMode(.large)
+        .pmfScreenBackground()
+    }
+
     /// A swim card in a notice was tapped: the swim's page, or the invite's.
     private func openSwim(_ notice: AppNotice) {
         if case .swimInvite = notice.kind {
@@ -135,6 +213,8 @@ struct HomeView: View {
     @ViewBuilder
     private func destination(_ route: HomeRoute) -> some View {
         switch route {
+        case .notifications:
+            notificationsPage
         case .swim(let id):
             if let swim = viewModel.plannedSwim(id) {
                 SwimDetailView(
@@ -149,8 +229,8 @@ struct HomeView: View {
                     },
                     isLogged: viewModel.hasLogged(swim),
                     onLogSwim: {
+                        // Log a swim opens in My Swims; back from it returns here, to this page.
                         logSwim(plannedSwimID: swim.id)
-                        path.removeAll()
                     }
                 )
             } else {
@@ -193,22 +273,70 @@ struct HomeView: View {
         }
     }
 
+    /// The welcome line (it waits for the data, so "Welcome" doesn't flash before "Welcome back")
+    /// and, only while there are notifications, the bell with its count.
+    private var welcomeRow: some View {
+        HStack(alignment: .top, spacing: PMFSpacing.s) {
+            if viewModel.hasLoaded {
+                Text(viewModel.welcomeText)
+                    .font(PMFFont.screenTitle)
+                    .foregroundStyle(PMFColor.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+            } else {
+                Spacer(minLength: 0)
+            }
+            if !viewModel.notices.isEmpty {
+                Button { path.append(.notifications) } label: {
+                    Image(systemName: "bell.fill")
+                        .font(.title3)
+                        .foregroundStyle(PMFColor.primary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                        .overlay(alignment: .topTrailing) {
+                            Text(viewModel.notices.count > 99 ? "99+" : "\(viewModel.notices.count)")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(PMFColor.onHighlight)
+                                .padding(.horizontal, 5)
+                                .frame(minWidth: 18, minHeight: 18)
+                                .background(PMFColor.accent, in: Capsule())
+                                .offset(x: -2, y: 4)
+                                .accessibilityHidden(true)
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Notifications")
+                .accessibilityValue(viewModel.notices.count == 1 ? "1 notification" : "\(viewModel.notices.count) notifications")
+            }
+        }
+        .padding(.horizontal, PMFSpacing.xs)
+        .padding(.top, PMFSpacing.xxl)
+    }
+
+    /// The Month calendar, with its taps wired to Home.
+    private func calendarCard(now: Date) -> some View {
+        ConsistencyTrackerCard(
+            viewModel: viewModel, now: now,
+            onOpenSwim: { path.append(.swim($0)) },
+            isWide: isLandscape,
+            onClearPastSwim: { clearPastSwim($0) },
+            onLogPastSwim: { logSwim(plannedSwimID: $0) }
+        )
+    }
+
+    /// Asks to delete a past, unlogged planned swim.
+    private func clearPastSwim(_ id: UUID) {
+        guard let swim = viewModel.plannedSwim(id) else { return }
+        pendingCancel = PendingCancel(swim: swim, scope: .this)
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             // Re-evaluates each minute so "today" in the Month grid rolls over at midnight.
             TimelineView(.everyMinute) { context in
                 ScrollView {
                     VStack(alignment: .leading, spacing: PMFSpacing.l) {
-                        // Waits for the data, so "Welcome" doesn't flash before "Welcome back".
-                        if viewModel.hasLoaded {
-                            Text(viewModel.welcomeText)
-                                .font(PMFFont.screenTitle)
-                                .foregroundStyle(PMFColor.text)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, PMFSpacing.xs)
-                                .padding(.top, PMFSpacing.xxl)
-                                .accessibilityAddTraits(.isHeader)
-                        }
+                        welcomeRow
 
                         topCard(now: context.date)
 
@@ -217,41 +345,7 @@ struct HomeView: View {
                             LeaderboardCard(lines: viewModel.leaderboardLines)
                         }
 
-                        ConsistencyTrackerCard(
-                            viewModel: viewModel, now: context.date,
-                            onOpenSwim: { path.append(.swim($0)) }
-                        )
-
-                        // Notifications sit at the bottom of Home (decided 2026-12-03).
-                        if !viewModel.notices.isEmpty {
-                            NoticesCard(
-                                notices: viewModel.notices,
-                                swimSummary: { viewModel.swimSummary(for: $0) },
-                                onOpenSwim: openSwim,
-                                onInvite: { notice, answer in
-                                    Task {
-                                        await viewModel.answer(notice, with: answer)
-                                        showResult(answer == .accept ? "Swim added to your plan" : nil)
-                                    }
-                                },
-                                onBuddyRequest: { notice, answer in
-                                    if answer == .block {
-                                        requestToBlock = notice
-                                    } else {
-                                        Task {
-                                            let accepted = await viewModel.answer(notice, with: answer)
-                                            showResult(answer == .accept ? "Swim Buddy added" : nil)
-                                            // A first buddy unlocks the Swim Buddies board.
-                                            if accepted, answer == .accept { await leaderboards?.load() }
-                                        }
-                                    }
-                                },
-                                onAnswer: { notice, answer in Task { await viewModel.answer(notice, with: answer); showResult(nil) } },
-                                onDismiss: { notice in Task { await viewModel.dismiss(notice); showResult(nil) } }
-                            )
-                            // Extra room above, so the notifications read apart from the calendar.
-                            .padding(.top, PMFSpacing.xl)
-                        }
+                        calendarCard(now: context.date)
                     }
                     .padding(.horizontal, PMFSpacing.l)
                     .padding(.vertical, PMFSpacing.l)
@@ -259,6 +353,11 @@ struct HomeView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .pmfScreenBackground()
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { screenSize = $0 }
+            // The Notifications page closes itself when the last notice is answered.
+            .onChange(of: viewModel.notices.isEmpty) { _, isEmpty in
+                if isEmpty, path.last == .notifications { path.removeLast() }
+            }
             .navigationDestination(for: HomeRoute.self) { destination($0) }
         }
         .planSwimSheet(item: $planSwim) {
@@ -320,6 +419,10 @@ struct HomeView: View {
         )
         // Reloads the card whenever who-sees-what changes (a switch, a first buddy).
         .task(id: leaderboards?.revision) { await refreshLeaderboards() }
+        // Coming back to Home (after logging a swim, say) refreshes it.
+        .task(id: isOnScreen) {
+            if isOnScreen, viewModel.hasLoaded { await viewModel.load() }
+        }
         .task(id: reloadKey) {
             viewModel.userID = session?.user?.id
             await viewModel.load()
