@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "2630"
+   LastUpgradeVersion = "2720"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -17,7 +17,6 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8B1E2BB130A121D600113214"
                BuildableName = "PMF.app"
-               BlueprintName = "PMF"
                ReferencedContainer = "container:PMF.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -29,6 +28,18 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8B1E2BD730A1300000113214"
+               BuildableName = "PMFTests.xctest"
+               ReferencedContainer = "container:PMF.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Release"
@@ -39,14 +50,14 @@
       ignoresPersistentStateOnLaunch = "NO"
       debugDocumentVersioning = "YES"
       debugServiceExtension = "internal"
-      allowLocationSimulation = "YES">
+      allowLocationSimulation = "YES"
+      queueDebuggingEnabled = "No">
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B1E2BB130A121D600113214"
             BuildableName = "PMF.app"
-            BlueprintName = "PMF"
             ReferencedContainer = "container:PMF.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -63,7 +74,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8B1E2BB130A121D600113214"
             BuildableName = "PMF.app"
-            BlueprintName = "PMF"
             ReferencedContainer = "container:PMF.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
