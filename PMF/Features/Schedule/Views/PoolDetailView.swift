@@ -62,17 +62,19 @@ struct PoolDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
 
-            // The address on the left; both tags on the right, in line with it.
-            HStack(alignment: .firstTextBaseline, spacing: PMFSpacing.m) {
+            // The address on its own line under the name, then the tags. Sharing one row squeezed
+            // the address into a one-letter column next to a long borough name.
+            VStack(alignment: .leading, spacing: PMFSpacing.s) {
                 Text(pool.address)
                     .font(PMFFont.secondary)
                     .foregroundStyle(PMFColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: PMFSpacing.s) {
-                    PMFChip(text: pool.region.name)
-                    PMFChip(text: viewModel.typeLabel, style: .primary)
+                // Both tags side by side, or stacked when they don't fit on one line.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: PMFSpacing.s) { tags }
+                    VStack(alignment: .leading, spacing: PMFSpacing.s) { tags }
                 }
-                .fixedSize()
             }
 
             // Pressing the map opens Apple Maps directions.
@@ -87,6 +89,12 @@ struct PoolDetailView: View {
             highlightCard(now: now)
         }
         .padding(.top, PMFSpacing.s)
+    }
+
+    @ViewBuilder
+    private var tags: some View {
+        PMFChip(text: pool.region.name)
+        PMFChip(text: viewModel.typeLabel, style: .primary)
     }
 
     @ViewBuilder

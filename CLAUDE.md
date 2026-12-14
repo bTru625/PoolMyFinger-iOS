@@ -183,7 +183,7 @@ Screen IDs (A1, S4, H3 ...) match the team's wireframes and the Notion screens l
 
 ### 7.2 Pool detail (S4)
 
-Header with icon, borough and indoor or outdoor tags (the name is the nav bar title), address, small map preview and Directions. Full week of free-swim times starting today, each slot its own card (swimmer-type label on slots when known). Closure and changed-day notices. Last verified date, stale disclaimer and data credit. Link to the pool's City page. Report a problem (form TBD; **not in the first demo**, decided 2026-12-03). **Signed in:** tapping a slot opens Plan a swim. **Guests** see plain times. Pool length is not shown.
+Header: the pool name as a large title, the address on its own line under it, then the borough and indoor or outdoor tags (side by side, stacked when a long borough name doesn't leave room; decided 2026-12-07, replacing the address and tags on one row), then the small map preview (pressing it opens Directions). Full week of free-swim times starting today, each slot its own card (swimmer-type label on slots when known). Closure and changed-day notices. Last verified date, stale disclaimer and data credit. Link to the pool's City page. Report a problem (form TBD; **not in the first demo**, decided 2026-12-03). **Signed in:** tapping a slot opens Plan a swim. **Guests** see plain times. Pool length is not shown.
 
 ### 7.3 Plan a swim (S5, bottom sheet; decided 2026-11-29)
 
@@ -348,6 +348,7 @@ Do not build past these without checking with Brett and the team.
 
 ## Changelog
 
+- 2026-12-07 (Shayan, via Claude): pool detail header: the address gets its own line under the pool name and the tags go under it, stacking when they don't fit; on one row a long borough name squeezed the address into a one-letter column (section 7.2).
 - 2026-12-06 (Brett, via Claude): Log Workout sheets: Add Exercise's Repeats card reads "None" until the plus is pressed (then × 2, × 3 ...); a new set starts at × 2 with both buttons usable, and its label reads "Don't repeat set" when taken down to one round (section 7.5).
 - 2026-12-06 (Brett, via Claude): Home calendar cells are a fixed square (a clear square with the content laid over it and clipped), so a past unlogged swim's Clear row can no longer make its cell taller than the others; the Clear button is a little shorter (section 7.4).
 - 2026-12-06 (Brett, via Claude): the wide calendar cell's Clear button is the word only, no x icon (section 7.4).
